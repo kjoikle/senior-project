@@ -1,0 +1,44 @@
+"""Interfaces for every replaceable capability.
+
+Steps and the pipeline depend on these; vendor code lives only in adapters that
+implement them.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator, Callable
+from typing import Protocol
+
+from privacy_layer.core.types import (
+    ConversationState,
+    Finding,
+    MaskedPrompt,
+    MaskedText,
+    Span,
+)
+
+
+class Detector(Protocol):
+    def detect(self, text: str) -> list[Span]: ...
+
+
+class RiskAnalyzer(Protocol):
+    async def analyze(self, prompt: MaskedPrompt) -> list[Finding]: ...
+
+
+class Router(Protocol):
+    def stream(self, prompt: MaskedPrompt) -> AsyncIterator[MaskedText]: ...
+
+
+class ConversationStore(Protocol):
+    def create(self) -> ConversationState: ...
+
+    def get(self, conversation_id: str) -> ConversationState:
+        """Raises KeyError if the conversation does not exist."""
+        ...
+
+    def save(self, state: ConversationState) -> None: ...
+
+
+# Future compress / noise / stylometric steps: same type in, same type out.
+Transform = Callable[[MaskedPrompt], MaskedPrompt]

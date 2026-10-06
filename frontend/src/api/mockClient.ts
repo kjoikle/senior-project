@@ -1,0 +1,114 @@
+// In-browser fake backend. Behaves like the planned HTTP API: owns the
+// conversations, streams events for a turn, and commits the turn only after
+// `done`. Conversations persist in sessionStorage so reloads rehydrate.
+
+import type { ChatClient, ChatRequest, ConversationCreated, ConversationView, Event } from "./client";
+import { NotFoundError } from "./client";
+import { DEMO_CONVERSATION_ID, SCRIPTED_TURN, seedConversation, unmaskForMock } from "./mock/fixtures";
+
+const STORAGE_KEY = "privacy-layer:mock-conversations";
+
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (ms <= 0) return resolve();
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    });
+  });
+
+function newId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
+}
+
+export class MockChatClient implements ChatClient {
+  private readonly delayMs: number;
+  private conversations: Map<string, ConversationView>;
+
+  constructor({ delayMs = 30 }: { delayMs?: number } = {}) {
+    this.delayMs = delayMs;
+    this.conversations = this.load();
+    if (!this.conversations.has(DEMO_CONVERSATION_ID)) {
+      this.conversations.set(DEMO_CONVERSATION_ID, seedConversation());
+    }
+  }
+
+  async health(): Promise<boolean> {
+    return true;
+  }
+
+  async createConversation(): Promise<ConversationCreated> {
+    const id = newId();
+    this.conversations.set(id, { id, turns: [], entity_counts: {}, inferences: [] });
+    this.persist();
+    return { id };
+  }
+
+  async getConversation(id: string): Promise<ConversationView> {
+    await sleep(this.delayMs * 5);
+    const view = this.conversations.get(id);
+    if (!view) throw new NotFoundError(`Unknown conversation ${id}`);
+    return structuredClone(view);
+  }
+
+  async *sendMessage(request: ChatRequest, signal?: AbortSignal): AsyncIterable<Event> {
+    const view = this.conversations.get(request.conversation_id);
+    if (!view) {
+      yield { type: "error", message: `Unknown conversation ${request.conversation_id}` };
+      return;
+    }
+    const turnId = newId();
+    const { userMasked, replyMasked, findings } = SCRIPTED_TURN;
+
+    yield { type: "masked", turn_id: turnId, text: userMasked };
+    await sleep(this.delayMs * 10, signal);
+
+    // Stream the clear reply word by word; findings land partway through,
+    // like the real risk branch that runs concurrently with tokens.
+    const words = unmaskForMock(replyMasked).split(/(?<=\s)/);
+    const findingsAt = Math.floor(words.length / 3);
+    for (const [i, word] of words.entries()) {
+      if (i === findingsAt) {
+        for (const finding of findings) yield { type: "finding", finding };
+      }
+      yield { type: "token", text: word };
+      await sleep(this.delayMs, signal);
+    }
+    yield { type: "masked_reply", text: replyMasked };
+
+    // Commit only after the whole turn succeeded.
+    view.turns.push({
+      id: turnId,
+      user: { role: "user", clear: request.text, masked: userMasked },
+      assistant: { role: "assistant", clear: unmaskForMock(replyMasked), masked: replyMasked },
+      findings: [...findings],
+    });
+    for (const [type, n] of Object.entries(SCRIPTED_TURN.newEntities)) {
+      view.entity_counts[type] = (view.entity_counts[type] ?? 0) + n;
+    }
+    if (!view.inferences.some((i) => i.attribute === SCRIPTED_TURN.inference.attribute)) {
+      view.inferences.push(SCRIPTED_TURN.inference);
+    }
+    this.persist();
+    yield { type: "done" };
+  }
+
+  private load(): Map<string, ConversationView> {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) return new Map(Object.entries(JSON.parse(raw) as Record<string, ConversationView>));
+    } catch {
+      // Storage unavailable or corrupt: start fresh.
+    }
+    return new Map();
+  }
+
+  private persist(): void {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(this.conversations)));
+    } catch {
+      // Best effort; the mock still works in memory.
+    }
+  }
+}

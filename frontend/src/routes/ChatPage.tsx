@@ -1,0 +1,62 @@
+import { ListChecks } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+
+import { DEMO_CONVERSATION_ID } from "@/api/mock/fixtures";
+import { CenteredMessage } from "@/components/AppShell";
+import { Composer } from "@/components/chat/Composer";
+import { MessageList } from "@/components/chat/MessageList";
+import { FindingsPanel } from "@/components/findings/FindingsPanel";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { config } from "@/config";
+import { useConversation } from "@/state/useConversation";
+
+export function ChatPage() {
+  const { id = "" } = useParams();
+  const { cache, loadState, busy, send } = useConversation(id);
+
+  if (loadState === "loading") return <CenteredMessage>Loading…</CenteredMessage>;
+  if (loadState === "not-found") return <CenteredMessage>This conversation doesn't exist (the backend may have restarted). <Link className="ml-1 underline" to="/">Start a new chat</Link></CenteredMessage>;
+  if (loadState === "failed") return <CenteredMessage>Couldn't reach the privacy layer backend.</CenteredMessage>;
+
+  const panel = <FindingsPanel conversationId={id} turns={cache.turns} entityCounts={cache.view?.entity_counts ?? {}} />;
+  const findingCount = cache.turns.reduce((n, t) => n + t.findings.length, 0);
+
+  return (
+    <div className="flex h-full">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex justify-end px-4 pt-3 lg:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="sm">
+                <ListChecks /> Findings ({findingCount})
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="overflow-y-auto">
+              <SheetTitle className="sr-only">Privacy findings</SheetTitle>
+              {panel}
+            </SheetContent>
+          </Sheet>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {cache.turns.length === 0 ? (
+            <CenteredMessage>
+              <div className="flex flex-col gap-2">
+                <p>Personal details are masked before your message leaves this machine.</p>
+                {config.apiMode === "mock" && (
+                  <Link className="underline" to={`/c/${DEMO_CONVERSATION_ID}`}>
+                    Open the demo conversation
+                  </Link>
+                )}
+              </div>
+            </CenteredMessage>
+          ) : (
+            <MessageList turns={cache.turns} />
+          )}
+        </div>
+        <Composer onSend={send} disabled={busy} />
+      </div>
+      <aside className="hidden w-80 shrink-0 overflow-y-auto border-l bg-muted/30 lg:block xl:w-96">{panel}</aside>
+    </div>
+  );
+}

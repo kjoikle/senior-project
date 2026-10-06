@@ -1,0 +1,51 @@
+[project]
+name = "privacy-layer"
+version = "0.0.1"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.10", "import-linter>=2.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["privacy_layer*"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+# Needed so MaskedMessage(content=<plain str>) is a type error.
+init_typed = true
+
+[tool.importlinter]
+root_package = "privacy_layer"
+
+# Imports point inward: core <- steps <- pipeline <- app, and adapters see only core.
+[[tool.importlinter.contracts]]
+name = "core imports nothing project-local"
+type = "forbidden"
+source_modules = ["privacy_layer.core"]
+forbidden_modules = ["privacy_layer.steps", "privacy_layer.pipeline", "privacy_layer.adapters", "privacy_layer.app"]
+
+[[tool.importlinter.contracts]]
+name = "steps import only core"
+type = "forbidden"
+source_modules = ["privacy_layer.steps"]
+forbidden_modules = ["privacy_layer.pipeline", "privacy_layer.adapters", "privacy_layer.app"]
+
+[[tool.importlinter.contracts]]
+name = "pipeline never names an adapter"
+type = "forbidden"
+source_modules = ["privacy_layer.pipeline"]
+forbidden_modules = ["privacy_layer.adapters", "privacy_layer.app"]
+
+[[tool.importlinter.contracts]]
+name = "adapters import only core"
+type = "forbidden"
+source_modules = ["privacy_layer.adapters"]
+forbidden_modules = ["privacy_layer.steps", "privacy_layer.pipeline", "privacy_layer.app"]
