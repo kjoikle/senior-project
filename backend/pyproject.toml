@@ -6,6 +6,8 @@ dependencies = ["pydantic>=2.6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "mypy>=1.10", "import-linter>=2.0"]
+# Also needs a spaCy model, downloaded separately (see README.md).
+presidio = ["presidio-analyzer>=2.2"]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -17,6 +19,12 @@ include = ["privacy_layer*"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
+
+# Presidio is an optional extra; without it, mypy still has to pass (handoff
+# definition of done). When installed, its shipped types are checked as usual.
+[[tool.mypy.overrides]]
+module = ["presidio_analyzer", "presidio_analyzer.*"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 # Needed so MaskedMessage(content=<plain str>) is a type error.

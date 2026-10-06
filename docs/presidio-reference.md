@@ -1,7 +1,7 @@
 # Presidio Reference for the Mask/Unmask Layer
 
-Research notes, not an implementation plan. They cover what Presidio can and can't do, and
-how that maps onto the existing skeleton (`backend/privacy_layer/`). Open questions are at the end.
+What Presidio can and can't do, how it maps onto the pipeline, and how it is wired in today
+(§5). Open work lives in [todo.md](todo.md); setup steps are in [backend/README.md](../backend/README.md).
 
 Presidio version checked: **presidio-analyzer 2.2.364 (Jul 2026)**, Python 3.10–3.14.
 Docs moved to **https://presidio.dataprivacystack.org/**. The old microsoft.github.io links redirect there.
@@ -10,12 +10,12 @@ Docs moved to **https://presidio.dataprivacystack.org/**. The old microsoft.gith
 
 ## 1. Where Presidio fits in this architecture
 
-The skeleton already owns everything except detection:
+Our own code owns everything except detection:
 
-| Concern | Owner today | Presidio's role |
+| Concern | Owner | Presidio's role |
 |---|---|---|
-| Find sensitive spans | `Detector` port → `FakeDetector` | **presidio-analyzer** goes here, as a `PresidioDetector` adapter |
-| Replace spans with placeholders | `steps/masking.py::mask()` + `Vault` | presidio-anonymizer *could*, but our own code already does it (see §4) |
+| Find sensitive spans | `Detector` port → `adapters/presidio_detector.py::PresidioDetector` | **presidio-analyzer** |
+| Replace spans with placeholders | `steps/masking.py::mask()` + `Vault` | None. presidio-anonymizer *could*, but our code already does it (see §3) |
 | Stable placeholder mapping | `core/vault.py::Vault` | No native equivalent. Presidio's anonymizer has no memory across calls |
 | Restore originals (streaming) | `steps/unmasking.py::unmask()` | Nothing. Presidio's `DeanonymizeEngine` only supports `decrypt` and has no streaming |
 
@@ -61,11 +61,12 @@ analyze one new message per turn.
 |---|---|---|
 | PERSON | spaCy NER | Main one. Quality depends on the model |
 | LOCATION | spaCy NER (GPE/LOC/FAC) | Catches cities and countries. **Street addresses are inconsistent** |
-| ORGANIZATION | spaCy NER (ORG) | **Low-scored by default**: `low_score_entity_names: [ORG]` × `low_confidence_score_multiplier: 0.4`, so roughly 0.34. Any threshold ≥0.35 drops it. The frontend mock fixtures use `[ORGANIZATION_1]` |
+| ORGANIZATION | spaCy NER (ORG) | **Ignored entirely by default**: Presidio's `conf/default.yaml` lists it in `labels_to_ignore` (false positives). We re-enable it with our own NLP config (§5); it then scores 0.85 like other NER types |
 | NRP | NER (nationality/religious/political group) | Sensitive-category signal |
-| DATE_TIME | NER + patterns | **Very noisy.** Flags "yesterday", "a week", "9am". Masking these hurts LLM usefulness |
+| DATE_TIME | NER + patterns | **Very noisy.** Flags "yesterday", "a week", "night", "9am". Masking these hurts LLM usefulness |
 | EMAIL_ADDRESS | regex + validation | High precision |
-| PHONE_NUMBER | `phonenumbers` lib | Good |
+| PHONE_NUMBER | `phonenumbers` lib | **Scores 0.4** unless context words ("phone", "call me") boost it |
+| UK_NHS | regex + checksum | **Matches US-format phone numbers** (e.g. 212-555-0199) at score 1.0 |
 | URL | regex + TLD check | **Overlaps** EMAIL_ADDRESS (the domain part) |
 | IP_ADDRESS, MAC_ADDRESS | regex | |
 | CREDIT_CARD, IBAN_CODE, CRYPTO | regex + checksum | High precision |
@@ -100,7 +101,7 @@ from the recognizer appear nearby. This matters for low-base-score entities like
 
 ---
 
-## 3. presidio-anonymizer: capabilities (and why we likely skip most of it)
+## 3. presidio-anonymizer: capabilities (and why we don't use it)
 
 Operators: `replace` (`new_value`), `redact`, `hash` (sha256/512 + salt), `mask` (char masking),
 `encrypt` (AES key), `custom` (lambda), `keep`, `surrogate_ahds` (cloud, realistic fakes).
@@ -110,87 +111,80 @@ Presidio's own sample for reversible placeholders is the **InstanceCounterAnonym
 `Operator` with a shared `entity_mapping` dict that produces `<PERSON_0>`. That's the same idea as
 our `Vault`. Ours already does it, with `[ENTITY_N]` and stable mappings across turns.
 
-**The one useful piece is overlap resolution.** `AnonymizerEngine` resolves conflicts as follows:
+**Overlap resolution.** `AnalyzerEngine` only dedups same-type results, so **cross-type overlaps
+come back from `analyze()`**. For example, `maya.chen@gmail.com` yields EMAIL_ADDRESS plus URL
+matches for `maya.ch` and `gmail.com`. `AnonymizerEngine` resolves these as follows:
 - Same span, different types → keep the higher score
 - One span contains another → keep the larger one, even if its score is lower
 - Partial overlap → split and anonymize both pieces separately (yields `<PERSON><LOCATION>`)
 
-`AnalyzerEngine` itself only dedups same-type results. **Cross-type overlaps come back from
-`analyze()`.** Today `mask()` sorts by `start` and drops any span that starts inside the
-previous one. That's "first wins", not "larger/higher-score wins". Example: `john@acme.com` → EMAIL
-(0–13) and URL (5–13). Start-sort keeps EMAIL, which is fine here, but a later-starting larger span would be lost.
+We don't use it. `mask()` resolves overlaps itself (`_resolve_overlaps`), so the rule applies to
+every `Detector`: **longest span wins, then higher score**, and any span overlapping a kept one is
+dropped. This differs from Presidio on partial overlaps; see [todo.md](todo.md).
 
 ---
 
-## 4. Project-specific gotchas to keep in mind
+## 4. Project-specific constraints
 
-1. **Tests must pass with Presidio uninstalled** (handoff "definition of done"). Presidio has to
-   go in an optional extra (e.g. `[presidio]`), be imported only in `adapters/presidio_detector.py`,
-   and be referenced only from `app.py`. Adapter tests need `pytest.importorskip("presidio_analyzer")`.
-2. **import-linter**: the adapter can import only `core`. That's fine because it only needs `Span`.
-3. **mypy strict**: verify whether presidio ships `py.typed`. If not, add a
-   `[[tool.mypy.overrides]] module = "presidio_analyzer.*" ignore_missing_imports = true`.
-4. **Startup cost / fail closed**: `AnalyzerEngine()` loads the spaCy model (seconds, about 0.5–1GB RAM).
-   Build it once in `build_pipeline()`. A missing model should crash at startup, not per request.
-   The spaCy model is a separate download (`python -m spacy download en_core_web_lg`), not a pip dep.
-5. **Sync in async**: `analyze()` is CPU-bound and synchronous, and `handle_turn` is async. It will
-   block the event loop for roughly 10–100ms per message. That's acceptable for a single local user,
-   but worth knowing about (`asyncio.to_thread` is an option).
-6. **Python 3.14**: the mypy cache shows 3.14 is in use. Presidio supports it, but **check that spaCy
-   and its model have 3.14 wheels**. This is historically the thing that lags.
-7. **Vault keying is `(entity_type, original)`**, so:
-   - "Maya Chen" and later "Maya" become two different placeholders. Presidio does no coreference.
-   - "alice" vs "Alice" become two placeholders.
-   - The same string detected as PERSON in one turn and ORGANIZATION in another becomes two placeholders.
-   These are UX/consistency issues ("user trust tracks consistency"). Presidio won't fix them.
-   It would be policy in our adapter, the masking step, or the vault.
-8. **Detection is turn-local.** Each new message is analyzed in isolation. A name the NER caught in
-   turn 1 may be missed in turn 3 ("Maya said…" with less context). An option is to also mask any
-   string already in the vault, a "known entities" pass (deny-list from the vault).
-9. **Only user messages are masked.** Assistant replies come back as placeholders. If the LLM invents
-   or echoes new PII, nothing scans it, and it doesn't go upstream again except via history (which
-   stores the provider's masked reply). That's probably fine, but worth confirming.
-10. **Placeholder format tolerance** (`unmasking.py` TODO) is independent of Presidio.
-11. **Scores**: `Span.score` exists but `mask()` ignores it. Thresholding could live in the adapter
-    (`score_threshold=`) or the step.
-12. **`entity_counts` in `ConversationView`** is keyed by entity type. Whatever entity set we choose
-    is what the report page shows.
+1. **Tests and mypy must pass with Presidio uninstalled** (handoff "definition of done"). Presidio
+   is the optional `[presidio]` extra and is imported only in `adapters/presidio_detector.py`.
+   `tests/test_presidio_detector.py` skips when Presidio or the spaCy model is missing. A mypy
+   override (`ignore_missing_imports` for `presidio_analyzer`) keeps mypy green without it. When
+   Presidio is installed, its shipped `py.typed` types are checked normally.
+2. **import-linter**: the adapter imports only `core` (it needs `Span`).
+3. **Startup cost / fail closed**: building the engine loads the spaCy model (seconds, about 0.5–1GB
+   RAM). It happens once in `app.py::build_pipeline()`. A missing model or an unknown entity name
+   raises at construction, not per request. The model is a separate download; see the backend README.
+4. **Python 3.14** works: spaCy 3.8 and `en_core_web_lg` install and run on 3.14.4.
+5. **Vault keying is `(entity_type, original)`**, so "Maya Chen" vs "Maya", "Alice" vs "alice",
+   and the same string under two types all get different placeholders. Presidio does no coreference.
+6. **Detection is turn-local**: each new user message is analyzed in isolation.
+7. **`entity_counts` in `ConversationView`** is keyed by entity type, so the configured entity set is
+   what the report page shows.
+
+Items 5 and 6 and other known gaps are tracked in [todo.md](todo.md).
 
 ---
 
-## 5. Quick reference snippet (adapter shape only, illustrative)
+## 5. How it is wired in
 
-```python
-# adapters/presidio_detector.py (imports core only)
-from presidio_analyzer import AnalyzerEngine
-from privacy_layer.core.types import Span
+| File | Role |
+|---|---|
+| `adapters/presidio_detector.py` | `PresidioConfig` (frozen dataclass) and `PresidioDetector(config)` |
+| `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, plus a `PRESETS` dict |
+| `app.py` | Picks the live preset: `PresidioDetector(presidio_presets.DEFAULT)` |
+| `steps/masking.py` | Overlap resolution plus placeholder substitution via `Vault` |
+| `try_mask.py` | Dev CLI: `python -m privacy_layer.try_mask [--preset NAME] "text"` |
 
-class PresidioDetector:
-    def __init__(self, entities: list[str] | None, threshold: float, allow_list: list[str]) -> None:
-        self._engine = AnalyzerEngine()
-        ...
-    def detect(self, text: str) -> list[Span]:
-        return [Span(start=r.start, end=r.end, entity_type=r.entity_type, score=r.score)
-                for r in self._engine.analyze(text=text, language="en", entities=..., score_threshold=..., allow_list=...)]
+**`PresidioConfig` fields:**
+- `entities`: entity types to detect
+- `threshold`: global minimum score
+- `thresholds`: per-entity overrides
+- `allow_list`: strings never masked
+- `spacy_model`
+
+**Behavior:**
+- `detect()` calls `analyze()` with the lowest configured threshold, then filters each result
+  against its own entity's threshold.
+- The NLP config is Presidio's default with ORGANIZATION removed from `labels_to_ignore`. It's
+  hardcoded in `_nlp_configuration()`. The TODO there notes loading Presidio's YAML instead.
+  `model_to_presidio_entity_mapping` in that config translates spaCy labels (GPE, NORP, ORG…) into
+  Presidio entity types.
+
+**`DEFAULT` preset:**
+- Entities: PERSON, LOCATION, ORGANIZATION, NRP, EMAIL_ADDRESS, PHONE_NUMBER, URL, IP_ADDRESS,
+  CREDIT_CARD, IBAN_CODE, US_SSN, US_PASSPORT, US_DRIVER_LICENSE, US_BANK_NUMBER, US_ITIN.
+- Global threshold 0.5, with PHONE_NUMBER lowered to 0.4.
+- Excluded:
+  - DATE_TIME: too noisy.
+  - UK_NHS: false positives on US phone numbers.
+
+**Example output** (`try_mask`, `DEFAULT` preset):
+```
+Hi, I'm [PERSON_1]. I work night shifts at [ORGANIZATION_1] in [LOCATION_1].
+Email [EMAIL_ADDRESS_1], call [PHONE_NUMBER_1]. I'm [NRP_1].
 ```
 
----
-
-## 6. Decisions so far
-
-- **Entities:** core identifiers (PERSON, EMAIL_ADDRESS, PHONE_NUMBER, LOCATION, CREDIT_CARD,
-  US_SSN and other IDs, IP_ADDRESS, URL), **ORGANIZATION**, and **NRP**. DATE_TIME is excluded.
-  The entity set **must be easy to toggle for testing**. Note that including ORGANIZATION means
-  dealing with its 0.4 score multiplier, either through the NLP config or a per-entity threshold.
-- **NLP model:** undecided. You want a comparison. This argues for model choice being a constructor
-  or config input to the adapter (spaCy lg / transformers / GLiNER), not hardcoded.
-- **Consistency fixes** (partial names, case, known-entity re-masking): **deferred**.
-- **Language:** English only. **Evaluation metrics** come later and are out of scope for now.
-  Still, `return_decision_process` and `Span.score` will be useful when eval arrives.
-
-## 7. Still open (to settle when we plan)
-- Where cross-type overlap resolution lives: the adapter, `mask()`, or reusing presidio-anonymizer's resolver
-- Score threshold policy: one global threshold or per-entity
-- Whether `analyze()` runs off the event loop
-- Python 3.14 compatibility of spaCy/models, to be verified at install time
+**Decisions:** English only. Model choice stays configurable per preset, for a later comparison.
+Consistency fixes and evaluation metrics are deferred.
 

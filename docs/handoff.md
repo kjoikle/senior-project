@@ -231,6 +231,8 @@ cd backend && python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest && .venv/bin/mypy privacy_layer tests && .venv/bin/lint-imports
 ```
 
+For a full install with Presidio, see `backend/README.md`.
+
 ---
 
 ## Build order
@@ -242,7 +244,9 @@ cd backend && python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
    frontend already runs against a mock of exactly these. Router with a direct-to-provider implementation. End-to-end streaming from
    UI to provider and back, no privacy steps yet.
 3. Masking step + vault. Round trip correct under streaming, including split
-   placeholders.
+   placeholders. **(Done at a basic level: `PresidioDetector` behind `Detector`,
+   wired in `app.py`; see `docs/presidio-reference.md`. Open work in
+   `docs/todo.md`.)**
 4. Risk step, non-blocking, findings rendered in the UI. Then conversation-level
    `Inference`s: a local model reads the whole (masked) conversation and
    reports what could be inferred about the user beyond PII. The type and the

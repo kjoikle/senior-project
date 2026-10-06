@@ -1,0 +1,104 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+A local privacy layer for cloud LLM users. A background service masks PII in outgoing prompts,
+analyzes what could still be inferred, routes the masked request upstream, and unmasks the
+streamed reply. `docs/handoff.md` is the authoritative architecture doc: it separates
+**invariants** (must hold) from **current choices** (replaceable). Read it before any structural
+change.
+
+## Keep docs/todo.md current
+
+`docs/todo.md` tracks known gaps and future work, ranked High / Medium / Low (severity
+definitions are at the top of that file). Whenever you finish an item, delete it. Whenever you
+discover a gap, leak or deferred decision, add it with a severity. A `TODO` in code should have a
+matching entry there. Also update `docs/presidio-reference.md` §5 when detector wiring or presets change.
+
+## Commands
+
+Backend (run from `backend/`, Python 3.11+, venv at `backend/.venv`):
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
+.venv/bin/python -m spacy download en_core_web_lg      # model is NOT a pip dependency
+
+.venv/bin/pytest                                         # all tests
+.venv/bin/pytest tests/test_masking.py::test_longest_overlapping_span_wins   # single test
+.venv/bin/mypy privacy_layer tests                       # strict mode
+.venv/bin/lint-imports                                   # import-direction contracts
+
+.venv/bin/python -m privacy_layer.try_mask [--preset NAME] "text"   # detector/mask/unmask smoke test
+```
+
+All three checks (pytest, mypy, lint-imports) must also pass with **only** `.[dev]` installed, without
+Presidio: this is the handoff doc's "definition of done". `tests/test_presidio_detector.py` skips
+itself in that case, and a mypy override in `pyproject.toml` ignores the missing `presidio_analyzer`.
+
+Frontend (run from `frontend/`):
+
+```sh
+npm run dev            # http://localhost:5173, mock backend by default (demo at /c/demo)
+npm test               # vitest run
+npx vitest run src/state/conversation.test.ts -t "name"   # single test
+npm run typecheck
+npm run build
+npm run gen:types      # regenerate src/api/types.gen.ts from backend pydantic models (needs backend venv)
+```
+
+## Architecture
+
+**Fixed turn shape**, implemented as straight-line code in `backend/privacy_layer/pipeline.py`
+(`Pipeline.handle_turn`): mask → transforms* → route → unmask, with risk analysis as a concurrent
+side branch that never blocks tokens. A turn is committed to history only after `done`; any error
+commits nothing (fail closed).
+
+**Clear vs. masked text is a type distinction.** `MaskedText` is a `NewType` over `str`, only
+`steps/masking.py::mask()` produces it, and the `Router` only accepts `MaskedPrompt` (which holds
+only `MaskedText`). mypy strict mode plus the pydantic plugin's `init_typed` make sending clear text
+upstream a type error. Don't weaken this with casts.
+
+**Ports and adapters with one composition root.**
+- `core/ports.py` holds the `Protocol` interfaces: `Detector`, `RiskAnalyzer`, `Router`, `ConversationStore`.
+- Vendor libraries (Presidio, Ollama, provider SDKs) are confined to `adapters/`.
+- `app.py` is the **only** file that names concrete implementations. Swapping a component is an
+  edit there and nowhere else. No registries, plugin loading, or config-driven step ordering.
+- Protocols are structural, so adapters don't declare the ports they implement. mypy only checks an
+  adapter against its port where `app.py` passes it into `Pipeline`.
+
+**Import direction**, enforced by import-linter contracts in `backend/pyproject.toml`:
+`core` imports nothing project-local; `steps` → core; `pipeline` → core + steps; `adapters` → core
+only; `app.py` → everything.
+
+**Vault.** `core/vault.py` holds the placeholder ↔ original mapping. It lives in `ConversationState`
+and never leaves the backend (never sent to the UI or the router).
+- Placeholders are stable per conversation, keyed `(entity_type, original)`.
+- The `[ENTITY_N]` format (`PLACEHOLDER_PATTERN`) is a contract shared by `mask()`, `unmask()`, and
+  `frontend/src/lib/placeholders.ts`. Change all three together.
+- `unmask()` buffers from an unclosed `[` so placeholders split across stream chunks restore correctly.
+
+**Detection** is `adapters/presidio_detector.py::PresidioDetector(PresidioConfig)`. Named configs
+(entity set, global and per-entity score thresholds, spaCy model) live in
+`adapters/presidio_presets.py`, and `app.py` picks one. Overlapping spans are resolved in `mask()`,
+not the adapter, so the rule applies to every `Detector`. Presidio behavior notes are in
+`docs/presidio-reference.md`.
+
+**Wire types.** All boundary models live in `core/types.py`. Pydantic models that cross to the UI
+subclass `OutboundModel`. The frontend's `src/api/types.gen.ts` is generated from them via
+`privacy_layer/export_schema.py`, so never hand-edit it; rerun `npm run gen:types` after changing models.
+
+**Frontend is a client, not a participant.** It makes no privacy decisions and holds only a disposable
+render cache.
+- It sends only the new message, and rehydrates from `GET /conversations/{id}`.
+- `src/config.ts` is the only reader of `import.meta.env`.
+- `src/api/index.ts` is the only file choosing a `ChatClient` (`mock` vs. `http` via `VITE_API_MODE`).
+- `src/state/conversation.ts` is a pure reducer from events to UI state.
+
+## Current status
+
+Build-order steps are in `docs/handoff.md`:
+- **Done:** the skeleton, and basic Presidio masking.
+- **Not built yet:** the HTTP layer in `app.py` (`POST /conversations`, `POST /chat` as SSE,
+  `GET /conversations/{id}`, `GET /health`). `httpClient.ts` is a stub until it exists, so the
+  frontend runs on its mock.
+- **Still fakes in `app.py`:** `EchoRouter` and `FakeRiskAnalyzer`.

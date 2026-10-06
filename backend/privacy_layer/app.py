@@ -12,14 +12,16 @@ live here (not implemented yet; the frontend mocks it):
 
 from __future__ import annotations
 
-from privacy_layer.adapters.fakes import EchoRouter, FakeDetector, FakeRiskAnalyzer
+from privacy_layer.adapters import presidio_presets
+from privacy_layer.adapters.fakes import EchoRouter, FakeRiskAnalyzer
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
+from privacy_layer.adapters.presidio_detector import PresidioDetector
 from privacy_layer.pipeline import Pipeline
 
 
 def build_pipeline() -> Pipeline:
     return Pipeline(
-        detector=FakeDetector({}),
+        detector=PresidioDetector(presidio_presets.DEFAULT),
         risk=FakeRiskAnalyzer(),
         router=EchoRouter(),
         store=InMemoryConversationStore(),
