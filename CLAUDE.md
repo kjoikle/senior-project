@@ -8,11 +8,13 @@ streamed reply. `docs/handoff.md` is the authoritative architecture doc: it sepa
 **invariants** (must hold) from **current choices** (replaceable). Read it before any structural
 change.
 
-## Keep docs/todo.md current
+## Keep docs/todos/ current
 
-`docs/todo.md` tracks known gaps and future work, ranked High / Medium / Low (severity
-definitions are at the top of that file). Whenever you finish an item, delete it. Whenever you
-discover a gap, leak or deferred decision, add it with a severity. A `TODO` in code should have a
+`docs/todos/README.md` is the overview: big initiatives and ideas, severity definitions and
+conventions. Granular gaps live in one file per layer (`masking.md`, `detector.md`, `pipeline.md`,
+`frontend.md`) with IDs like `MASK-3` and a High / Medium / Low severity. Whenever you finish an
+item, delete it (and its link from any initiative). Whenever you discover a gap, leak or deferred
+decision, add it to the matching layer file with a severity. A `TODO` in code should have a
 matching entry there. Also update `docs/presidio-reference.md` §5 when detector wiring or presets change.
 
 ## Commands
@@ -29,6 +31,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
 .venv/bin/lint-imports                                   # import-direction contracts
 
 .venv/bin/python -m privacy_layer.try_mask [--preset NAME] "text"   # detector/mask/unmask smoke test
+.venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload        # serve the HTTP API
 ```
 
 All three checks (pytest, mypy, lint-imports) must also pass with **only** `.[dev]` installed, without
@@ -39,6 +42,7 @@ Frontend (run from `frontend/`):
 
 ```sh
 npm run dev            # http://localhost:5173, mock backend by default (demo at /c/demo)
+VITE_API_MODE=http npm run dev   # against the real backend on :8000
 npm test               # vitest run
 npx vitest run src/state/conversation.test.ts -t "name"   # single test
 npm run typecheck
@@ -50,8 +54,9 @@ npm run gen:types      # regenerate src/api/types.gen.ts from backend pydantic m
 
 **Fixed turn shape**, implemented as straight-line code in `backend/privacy_layer/pipeline.py`
 (`Pipeline.handle_turn`): mask → transforms* → route → unmask, with risk analysis as a concurrent
-side branch that never blocks tokens. A turn is committed to history only after `done`; any error
-commits nothing (fail closed).
+side branch that never blocks tokens. A turn is committed to `ConversationState.turns` only after
+`done`; any error commits nothing (fail closed). Every turn's stream starts with `masked` (the user
+message as sent) and ends with `masked_reply` then `done`.
 
 **Clear vs. masked text is a type distinction.** `MaskedText` is a `NewType` over `str`, only
 `steps/masking.py::mask()` produces it, and the `Router` only accepts `MaskedPrompt` (which holds
@@ -63,12 +68,14 @@ upstream a type error. Don't weaken this with casts.
 - Vendor libraries (Presidio, Ollama, provider SDKs) are confined to `adapters/`.
 - `app.py` is the **only** file that names concrete implementations. Swapping a component is an
   edit there and nowhere else. No registries, plugin loading, or config-driven step ordering.
+- `api.py` is the HTTP layer (FastAPI, SSE). `create_app(pipeline)` takes a built `Pipeline` and
+  talks only to it (`create_conversation`, `view`, `handle_turn`), so tests serve it on fakes.
 - Protocols are structural, so adapters don't declare the ports they implement. mypy only checks an
   adapter against its port where `app.py` passes it into `Pipeline`.
 
 **Import direction**, enforced by import-linter contracts in `backend/pyproject.toml`:
-`core` imports nothing project-local; `steps` → core; `pipeline` → core + steps; `adapters` → core
-only; `app.py` → everything.
+`core` imports nothing project-local; `steps` → core; `pipeline` → core + steps; `api` → core +
+pipeline; `adapters` → core only; `app.py` → everything.
 
 **Vault.** `core/vault.py` holds the placeholder ↔ original mapping. It lives in `ConversationState`
 and never leaves the backend (never sent to the UI or the router).
@@ -97,8 +104,7 @@ render cache.
 ## Current status
 
 Build-order steps are in `docs/handoff.md`:
-- **Done:** the skeleton, and basic Presidio masking.
-- **Not built yet:** the HTTP layer in `app.py` (`POST /conversations`, `POST /chat` as SSE,
-  `GET /conversations/{id}`, `GET /health`). `httpClient.ts` is a stub until it exists, so the
-  frontend runs on its mock.
-- **Still fakes in `app.py`:** `EchoRouter` and `FakeRiskAnalyzer`.
+- **Done:** the skeleton, basic Presidio masking, and the HTTP layer (`api.py`) with a real
+  `httpClient.ts`. The UI runs end to end with `VITE_API_MODE=http`.
+- **Still fakes in `app.py`:** `EchoRouter` (replies with the masked prompt, so the UI shows the
+  user's message restored) and `FakeRiskAnalyzer`.

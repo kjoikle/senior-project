@@ -85,6 +85,7 @@ backend/privacy_layer/
   steps/        masking, unmasking       -> imports core only
   pipeline.py   handle_turn()            -> imports core + steps
   adapters/     fakes, stores, vendors   -> imports core + vendor libs
+  api.py        HTTP + SSE endpoints     -> imports core + pipeline
   app.py        composition root         -> imports everything
 ```
 
@@ -191,7 +192,8 @@ The UI sends only the new message. The backend is one long-lived process whose
 `ConversationStore` holds a `ConversationState` per conversation:
 
 ```
-ConversationState { id, history: [HistoryEntry{role, clear, masked}], vault }
+ConversationState { id, turns: [TurnRecord{id, user, assistant, findings}], vault }
+HistoryEntry      { role, clear, masked }   # TurnRecord.user / .assistant
 ```
 
 - Both sides of every message are kept. The masked side is a frozen record of
@@ -239,14 +241,15 @@ For a full install with Presidio, see `backend/README.md`.
 
 1. `core/` types, ports, pipeline. Fakes for every port. Tests pass with no
    vendor dependencies installed. **(Done: skeleton.)**
-2. HTTP layer in `app.py`: `POST /conversations`, `POST /chat` (SSE),
-   `GET /conversations/{id}` (`ConversationView`), `GET /health`. The
-   frontend already runs against a mock of exactly these. Router with a direct-to-provider implementation. End-to-end streaming from
-   UI to provider and back, no privacy steps yet.
+2. HTTP layer: `POST /conversations`, `POST /chat` (SSE),
+   `GET /conversations/{id}` (`ConversationView`), `GET /health`. Router with a
+   direct-to-provider implementation. End-to-end streaming from UI to provider
+   and back. **(HTTP layer done: `api.py`, served from `app.py`, and the
+   frontend's `httpClient.ts`. The router is still `EchoRouter`.)**
 3. Masking step + vault. Round trip correct under streaming, including split
    placeholders. **(Done at a basic level: `PresidioDetector` behind `Detector`,
    wired in `app.py`; see `docs/presidio-reference.md`. Open work in
-   `docs/todo.md`.)**
+   `docs/todos/`.)**
 4. Risk step, non-blocking, findings rendered in the UI. Then conversation-level
    `Inference`s: a local model reads the whole (masked) conversation and
    reports what could be inferred about the user beyond PII. The type and the

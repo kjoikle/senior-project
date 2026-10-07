@@ -26,6 +26,18 @@ Presidio is optional for the test suite. Installing only `.[dev]` skips the
 Presidio tests, which is the "tests run without vendor libraries" check from
 the handoff doc. `app.py` does need it.
 
+## Running the server
+
+```sh
+.venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload
+```
+
+Endpoints are in `privacy_layer/api.py`. The router is still `EchoRouter`, which replies with the
+masked prompt, so each reply is your own message with the placeholders restored. To use it from
+the UI, run `VITE_API_MODE=http npm run dev` in `frontend/`. Allowed UI origins default to
+`http://localhost:5173` and `http://127.0.0.1:5173`; override them with
+`PRIVACY_LAYER_CORS_ORIGINS` (comma-separated). State is in memory and lost on restart.
+
 ## Checks
 
 ```sh

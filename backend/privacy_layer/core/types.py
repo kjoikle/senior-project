@@ -185,7 +185,17 @@ class HistoryEntry:
 
 
 @dataclass
+class TurnRecord:
+    """One committed turn: the user message, the reply, and the risk findings."""
+
+    id: str
+    user: HistoryEntry
+    assistant: HistoryEntry
+    findings: list[Finding] = field(default_factory=list)
+
+
+@dataclass
 class ConversationState:
     id: str
-    history: list[HistoryEntry] = field(default_factory=list)
+    turns: list[TurnRecord] = field(default_factory=list)
     vault: Vault = field(default_factory=Vault)

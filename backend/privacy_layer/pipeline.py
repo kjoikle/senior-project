@@ -15,20 +15,29 @@ are swapped in app.py; new same-type steps go in `transforms`.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator, Sequence
+import uuid
+from collections.abc import AsyncGenerator, AsyncIterator, Sequence
 from dataclasses import dataclass, field
 
 from privacy_layer.core.ports import ConversationStore, Detector, RiskAnalyzer, Router, Transform
 from privacy_layer.core.types import (
     ChatRequest,
+    ConversationCreated,
+    ConversationView,
     DoneEvent,
     Event,
+    Finding,
     FindingEvent,
     HistoryEntry,
+    MaskedEvent,
     MaskedMessage,
     MaskedPrompt,
+    MaskedReplyEvent,
     MaskedText,
+    MessageView,
     TokenEvent,
+    TurnRecord,
+    TurnView,
 )
 from privacy_layer.steps.masking import mask
 from privacy_layer.steps.unmasking import unmask
@@ -43,15 +52,50 @@ class Pipeline:
     transforms: Sequence[Transform] = ()
     _locks: dict[str, asyncio.Lock] = field(default_factory=dict, init=False)
 
-    async def handle_turn(self, request: ChatRequest) -> AsyncIterator[Event]:
+    def create_conversation(self) -> ConversationCreated:
+        return ConversationCreated(id=self.store.create().id)
+
+    def has_conversation(self, conversation_id: str) -> bool:
+        try:
+            self.store.get(conversation_id)
+        except KeyError:
+            return False
+        return True
+
+    def view(self, conversation_id: str) -> ConversationView:
+        """The read model for the UI. Raises KeyError for an unknown id."""
+        state = self.store.get(conversation_id)
+        return ConversationView(
+            id=state.id,
+            turns=[
+                TurnView(
+                    id=t.id,
+                    user=_message_view(t.user),
+                    assistant=_message_view(t.assistant),
+                    findings=list(t.findings),
+                )
+                for t in state.turns
+            ],
+            entity_counts=state.vault.entity_counts(),
+            inferences=[],
+        )
+
+    async def handle_turn(self, request: ChatRequest) -> AsyncGenerator[Event, None]:
         """Run one turn. Raises on any failure; the turn is then not recorded."""
         lock = self._locks.setdefault(request.conversation_id, asyncio.Lock())
         async with lock:
             state = self.store.get(request.conversation_id)
+            turn_id = uuid.uuid4().hex
 
             masked_user = mask(request.text, self.detector, state.vault)
+            yield MaskedEvent(turn_id=turn_id, text=masked_user)
+
             prompt = MaskedPrompt(
-                messages=[MaskedMessage(role=e.role, content=e.masked) for e in state.history]
+                messages=[
+                    MaskedMessage(role=entry.role, content=entry.masked)
+                    for t in state.turns
+                    for entry in (t.user, t.assistant)
+                ]
                 + [MaskedMessage(role="user", content=masked_user)]
             )
             for transform in self.transforms:
@@ -60,6 +104,7 @@ class Pipeline:
             risk_task = asyncio.create_task(self.risk.analyze(prompt))
             masked_reply: list[str] = []
             clear_reply: list[str] = []
+            findings: list[Finding] = []  # set once the risk branch finishes
 
             async def recorded(chunks: AsyncIterator[MaskedText]) -> AsyncIterator[MaskedText]:
                 async for chunk in chunks:
@@ -74,22 +119,34 @@ class Pipeline:
                     yield TokenEvent(text=text)
                     if risk_task.done() and not findings_sent:
                         findings_sent = True
-                        for finding in risk_task.result():
+                        findings = risk_task.result()
+                        for finding in findings:
                             yield FindingEvent(finding=finding)
                 if not findings_sent:
-                    for finding in await risk_task:
+                    findings = await risk_task
+                    for finding in findings:
                         yield FindingEvent(finding=finding)
             finally:
                 risk_task.cancel()
 
+            yield MaskedReplyEvent(text=MaskedText("".join(masked_reply)))
+
             # Commit only after the whole turn succeeded.
-            state.history += [
-                HistoryEntry(role="user", clear=request.text, masked=masked_user),
-                HistoryEntry(
-                    role="assistant",
-                    clear="".join(clear_reply),
-                    masked=MaskedText("".join(masked_reply)),
-                ),
-            ]
+            state.turns.append(
+                TurnRecord(
+                    id=turn_id,
+                    user=HistoryEntry(role="user", clear=request.text, masked=masked_user),
+                    assistant=HistoryEntry(
+                        role="assistant",
+                        clear="".join(clear_reply),
+                        masked=MaskedText("".join(masked_reply)),
+                    ),
+                    findings=findings,
+                )
+            )
             self.store.save(state)
             yield DoneEvent()
+
+
+def _message_view(entry: HistoryEntry) -> MessageView:
+    return MessageView(role=entry.role, clear=entry.clear, masked=entry.masked)

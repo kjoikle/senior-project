@@ -1,0 +1,76 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { NotFoundError, type Event } from "./client";
+import { HttpChatClient, parseSse } from "./httpClient";
+
+const BASE = "http://backend.test";
+
+function streamOf(...chunks: string[]): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  return new ReadableStream({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+      controller.close();
+    },
+  });
+}
+
+async function collect<T>(items: AsyncIterable<T>): Promise<T[]> {
+  const out: T[] = [];
+  for await (const item of items) out.push(item);
+  return out;
+}
+
+const frame = (event: Event) => `data: ${JSON.stringify(event)}\n\n`;
+
+describe("parseSse", () => {
+  it("reassembles an event split across chunks", async () => {
+    expect(await collect(parseSse(streamOf('data: {"a"', ':1}\n', "\n")))).toEqual(['{"a":1}']);
+  });
+
+  it("splits two events that arrive in one chunk", async () => {
+    expect(await collect(parseSse(streamOf("data: one\n\ndata: two\n\n")))).toEqual(["one", "two"]);
+  });
+
+  it("joins multi-line data and skips comments", async () => {
+    expect(await collect(parseSse(streamOf(": ping\n\ndata: a\ndata: b\n\n")))).toEqual(["a\nb"]);
+  });
+
+  it("drops a trailing unterminated event", async () => {
+    expect(await collect(parseSse(streamOf("data: one\n\ndata: cut")))).toEqual(["one"]);
+  });
+});
+
+describe("HttpChatClient", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("streams the events of POST /chat", async () => {
+    const events: Event[] = [
+      { type: "masked", turn_id: "t1", text: "I'm [PERSON_1]" },
+      { type: "token", text: "I'm Alice" },
+      { type: "masked_reply", text: "I'm [PERSON_1]" },
+      { type: "done" },
+    ];
+    const fetchMock = vi.fn(async () => new Response(streamOf(...events.map(frame))));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const received = await collect(new HttpChatClient(BASE).sendMessage({ conversation_id: "c1", text: "I'm Alice" }));
+
+    expect(received).toEqual(events);
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE}/chat`, expect.objectContaining({ method: "POST", body: '{"conversation_id":"c1","text":"I\'m Alice"}' }));
+  });
+
+  it("throws NotFoundError for an unknown conversation", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"detail":"Unknown conversation"}', { status: 404 })));
+
+    await expect(new HttpChatClient(BASE).getConversation("nope")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("throws on other failures", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("boom", { status: 500, statusText: "Internal Server Error" })));
+
+    await expect(new HttpChatClient(BASE).createConversation()).rejects.toThrow("500 Internal Server Error");
+  });
+});

@@ -1,7 +1,8 @@
-// Real backend client. Not implemented until the backend's HTTP layer exists
-// (handoff build order step 2). Switch to it with VITE_API_MODE=http.
+// Real backend client: the endpoints in backend/privacy_layer/api.py. Switch to
+// it with VITE_API_MODE=http.
 
 import type { ChatClient, ChatRequest, ConversationCreated, ConversationView, Event } from "./client";
+import { NotFoundError } from "./client";
 
 export class HttpChatClient implements ChatClient {
   constructor(private readonly baseUrl: string) {}
@@ -15,18 +16,68 @@ export class HttpChatClient implements ChatClient {
   }
 
   async createConversation(): Promise<ConversationCreated> {
-    throw new Error("HttpChatClient.createConversation: not implemented");
+    const res = await fetch(`${this.baseUrl}/conversations`, { method: "POST" });
+    await ensureOk(res);
+    return (await res.json()) as ConversationCreated;
   }
 
-  async getConversation(_id: string): Promise<ConversationView> {
-    // TODO: GET /conversations/{id}; throw NotFoundError on 404.
-    throw new Error("HttpChatClient.getConversation: not implemented");
+  async getConversation(id: string): Promise<ConversationView> {
+    const res = await fetch(`${this.baseUrl}/conversations/${encodeURIComponent(id)}`);
+    await ensureOk(res);
+    return (await res.json()) as ConversationView;
   }
 
-  // eslint-disable-next-line require-yield
-  async *sendMessage(_request: ChatRequest, _signal?: AbortSignal): AsyncIterable<Event> {
-    // TODO: POST /chat, parse the SSE body (fetch + ReadableStream, since
-    // EventSource can't POST), yield each `data:` line as an Event.
-    throw new Error("HttpChatClient.sendMessage: not implemented");
+  async *sendMessage(request: ChatRequest, signal?: AbortSignal): AsyncIterable<Event> {
+    // EventSource can't POST, so read the SSE body off a plain fetch.
+    const res = await fetch(`${this.baseUrl}/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(request),
+      signal,
+    });
+    await ensureOk(res);
+    if (!res.body) throw new Error("POST /chat returned no body");
+    for await (const data of parseSse(res.body)) {
+      yield JSON.parse(data) as Event;
+    }
   }
+}
+
+async function ensureOk(res: Response): Promise<void> {
+  if (res.ok) return;
+  if (res.status === 404) throw new NotFoundError(await res.text());
+  throw new Error(`${res.status} ${res.statusText}`.trim());
+}
+
+/** Yields the `data` payload of each server-sent event in `body`. Events may be
+ * split across chunks or share one. Comments and data-less events are skipped. */
+export async function* parseSse(body: ReadableStream<Uint8Array>): AsyncIterable<string> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      // The backend frames events with "\n\n" only (api.py::_sse).
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+      let end: number;
+      while ((end = buffer.indexOf("\n\n")) !== -1) {
+        const data = dataOf(buffer.slice(0, end));
+        buffer = buffer.slice(end + 2);
+        if (data !== null) yield data;
+      }
+      if (done) return; // A trailing unterminated event is incomplete; drop it.
+    }
+  } finally {
+    // Stops the download if the caller stopped iterating early.
+    await reader.cancel().catch(() => {});
+  }
+}
+
+function dataOf(event: string): string | null {
+  const lines = event
+    .split("\n")
+    .filter((line) => line.startsWith("data:"))
+    .map((line) => line.slice(5).replace(/^ /, ""));
+  return lines.length ? lines.join("\n") : null;
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
 
 import pytest
 
@@ -14,6 +15,10 @@ from privacy_layer.core.types import (
     Event,
     Finding,
     FindingEvent,
+    MaskedEvent,
+    MaskedPrompt,
+    MaskedReplyEvent,
+    MaskedText,
     Span,
     TokenEvent,
 )
@@ -80,17 +85,54 @@ def test_placeholders_are_stable_across_turns() -> None:
     assert second.startswith(first)
 
 
-def test_history_keeps_clear_and_masked_side_by_side() -> None:
+def test_turn_keeps_clear_and_masked_side_by_side() -> None:
     pipeline = make_pipeline()
     conversation = pipeline.store.create()
 
     run_turn(pipeline, conversation.id, "Alice moved to Boston.")
 
-    history = pipeline.store.get(conversation.id).history
-    assert [e.role for e in history] == ["user", "assistant"]
-    assert history[0].clear == "Alice moved to Boston."
-    assert "Alice" not in history[0].masked
-    assert history[1].clear == "Alice moved to Boston."
+    [turn] = pipeline.store.get(conversation.id).turns
+    assert turn.user.clear == "Alice moved to Boston."
+    assert "Alice" not in turn.user.masked
+    assert turn.assistant.clear == "Alice moved to Boston."
+    assert turn.findings == [Finding(category="location", description="city named")]
+
+
+def test_event_order_masked_first_masked_reply_last() -> None:
+    pipeline = make_pipeline()
+    conversation = pipeline.store.create()
+
+    events = run_turn(pipeline, conversation.id, "Alice moved to Boston.")
+
+    first, *_, masked_reply, done = events
+    assert isinstance(first, MaskedEvent)
+    assert first.text == "[PERSON_1] moved to [LOCATION_1]."
+    assert isinstance(masked_reply, MaskedReplyEvent)
+    assert masked_reply.text == "[PERSON_1] moved to [LOCATION_1]."
+    assert isinstance(done, DoneEvent)
+    [turn] = pipeline.store.get(conversation.id).turns
+    assert turn.id == first.turn_id
+
+
+def test_view_reports_turns_and_entity_counts() -> None:
+    pipeline = make_pipeline()
+    conversation = pipeline.create_conversation()
+
+    run_turn(pipeline, conversation.id, "Alice moved to Boston.")
+    run_turn(pipeline, conversation.id, "Alice likes it.")
+
+    view = pipeline.view(conversation.id)
+    assert [t.user.clear for t in view.turns] == ["Alice moved to Boston.", "Alice likes it."]
+    assert view.turns[1].user.masked == "[PERSON_1] likes it."
+    assert view.entity_counts == {"PERSON": 1, "LOCATION": 1}
+
+
+def test_view_of_unknown_conversation_raises() -> None:
+    pipeline = make_pipeline()
+
+    assert not pipeline.has_conversation("nope")
+    with pytest.raises(KeyError):
+        pipeline.view("nope")
 
 
 def test_failed_turn_is_not_recorded() -> None:
@@ -104,4 +146,19 @@ def test_failed_turn_is_not_recorded() -> None:
     with pytest.raises(RuntimeError):
         run_turn(pipeline, conversation.id, "Alice")
 
-    assert pipeline.store.get(conversation.id).history == []
+    assert pipeline.store.get(conversation.id).turns == []
+
+
+def test_router_failure_mid_stream_is_not_recorded() -> None:
+    class BrokenRouter:
+        async def stream(self, prompt: MaskedPrompt) -> AsyncIterator[MaskedText]:
+            yield MaskedText("partial ")
+            raise RuntimeError("provider down")
+
+    pipeline = make_pipeline(router=BrokenRouter())
+    conversation = pipeline.store.create()
+
+    with pytest.raises(RuntimeError):
+        run_turn(pipeline, conversation.id, "Alice")
+
+    assert pipeline.store.get(conversation.id).turns == []

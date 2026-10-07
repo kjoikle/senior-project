@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.import_linter_cache/
+node_modules/
+.*
+dist/
+build/
+!.env.example
+!.gitignore

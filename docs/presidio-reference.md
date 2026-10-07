@@ -1,7 +1,7 @@
 # Presidio Reference for the Mask/Unmask Layer
 
 What Presidio can and can't do, how it maps onto the pipeline, and how it is wired in today
-(§5). Open work lives in [todo.md](todo.md); setup steps are in [backend/README.md](../backend/README.md).
+(§5). Open work lives in [todos/](todos/README.md); setup steps are in [backend/README.md](../backend/README.md).
 
 Presidio version checked: **presidio-analyzer 2.2.364 (Jul 2026)**, Python 3.10–3.14.
 Docs moved to **https://presidio.dataprivacystack.org/**. The old microsoft.github.io links redirect there.
@@ -120,7 +120,7 @@ matches for `maya.ch` and `gmail.com`. `AnonymizerEngine` resolves these as foll
 
 We don't use it. `mask()` resolves overlaps itself (`_resolve_overlaps`), so the rule applies to
 every `Detector`: **longest span wins, then higher score**, and any span overlapping a kept one is
-dropped. This differs from Presidio on partial overlaps; see [todo.md](todo.md).
+dropped. This differs from Presidio on partial overlaps; see MASK-2 in [todos/masking.md](todos/masking.md).
 
 ---
 
@@ -142,7 +142,7 @@ dropped. This differs from Presidio on partial overlaps; see [todo.md](todo.md).
 7. **`entity_counts` in `ConversationView`** is keyed by entity type, so the configured entity set is
    what the report page shows.
 
-Items 5 and 6 and other known gaps are tracked in [todo.md](todo.md).
+Items 5 and 6 are tracked as MASK-1, MASK-3 and MASK-5 in [todos/masking.md](todos/masking.md).
 
 ---
 

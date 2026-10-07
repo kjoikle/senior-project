@@ -2,10 +2,10 @@
 name = "privacy-layer"
 version = "0.0.1"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.6"]
+dependencies = ["pydantic>=2.6", "fastapi>=0.115", "uvicorn>=0.30"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "mypy>=1.10", "import-linter>=2.0"]
+dev = ["pytest>=8", "mypy>=1.10", "import-linter>=2.0", "httpx2"]
 # Also needs a spaCy model, downloaded separately (see README.md).
 presidio = ["presidio-analyzer>=2.2"]
 
@@ -33,27 +33,33 @@ init_typed = true
 [tool.importlinter]
 root_package = "privacy_layer"
 
-# Imports point inward: core <- steps <- pipeline <- app, and adapters see only core.
+# Imports point inward: core <- steps <- pipeline <- api <- app, and adapters see only core.
 [[tool.importlinter.contracts]]
 name = "core imports nothing project-local"
 type = "forbidden"
 source_modules = ["privacy_layer.core"]
-forbidden_modules = ["privacy_layer.steps", "privacy_layer.pipeline", "privacy_layer.adapters", "privacy_layer.app"]
+forbidden_modules = ["privacy_layer.steps", "privacy_layer.pipeline", "privacy_layer.adapters", "privacy_layer.api", "privacy_layer.app"]
 
 [[tool.importlinter.contracts]]
 name = "steps import only core"
 type = "forbidden"
 source_modules = ["privacy_layer.steps"]
-forbidden_modules = ["privacy_layer.pipeline", "privacy_layer.adapters", "privacy_layer.app"]
+forbidden_modules = ["privacy_layer.pipeline", "privacy_layer.adapters", "privacy_layer.api", "privacy_layer.app"]
 
 [[tool.importlinter.contracts]]
 name = "pipeline never names an adapter"
 type = "forbidden"
 source_modules = ["privacy_layer.pipeline"]
-forbidden_modules = ["privacy_layer.adapters", "privacy_layer.app"]
+forbidden_modules = ["privacy_layer.adapters", "privacy_layer.api", "privacy_layer.app"]
 
 [[tool.importlinter.contracts]]
 name = "adapters import only core"
 type = "forbidden"
 source_modules = ["privacy_layer.adapters"]
-forbidden_modules = ["privacy_layer.steps", "privacy_layer.pipeline", "privacy_layer.app"]
+forbidden_modules = ["privacy_layer.steps", "privacy_layer.pipeline", "privacy_layer.api", "privacy_layer.app"]
+
+[[tool.importlinter.contracts]]
+name = "the HTTP layer never names an adapter"
+type = "forbidden"
+source_modules = ["privacy_layer.api"]
+forbidden_modules = ["privacy_layer.adapters", "privacy_layer.app"]

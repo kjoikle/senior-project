@@ -34,3 +34,7 @@ class Vault:
 
     def original_for(self, placeholder: str) -> str | None:
         return self._by_placeholder.get(placeholder)
+
+    def entity_counts(self) -> dict[str, int]:
+        """Entity type -> number of distinct originals masked under it."""
+        return dict(self._counters)
