@@ -44,6 +44,13 @@ streamed chunks:
 .venv/bin/python -m privacy_layer.try_mask --preset high_recall "Call me at 212-555-0199 tomorrow"
 ```
 
+To run about 50 examples and edge cases through the same CLI and write a report (original → masked,
+plus the detected spans) to `scripts/mask_examples.out.txt`:
+
+```sh
+.venv/bin/python scripts/mask_examples.py
+```
+
 Presets (entity types, score thresholds, spaCy model) live in
 `privacy_layer/adapters/presidio_presets.py`. `app.py` picks which one the
 pipeline uses.

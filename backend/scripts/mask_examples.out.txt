@@ -1,0 +1,473 @@
+try_mask examples: 52 run, 1 round-trip mismatch/failure(s)
+Format: original --> masked, then every span the detector returned (overlaps not yet resolved).
+
+------------------------------------------------------------------------------
+[1] basic / name + city   (preset: default)
+    Hi, I'm Maya Chen and I live in Boston.
+  -->
+    Hi, I'm [PERSON_1] and I live in [LOCATION_1].
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  LOCATION           0.85  'Boston'
+  round trip: OK
+------------------------------------------------------------------------------
+[2] basic / several people   (preset: default)
+    Maya Chen and Jordan Lee met with Priya Patel on Monday.
+  -->
+    [PERSON_1] and [PERSON_2] met with [PERSON_3] on Monday.
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  PERSON             0.85  'Jordan Lee'
+  PERSON             0.85  'Priya Patel'
+  round trip: OK
+------------------------------------------------------------------------------
+[3] basic / everything at once   (preset: default)
+    I'm Maya Chen, a nurse at Mercy Hospital in Portland. Email maya.chen@gmail.com or call 212-555-0199.
+  -->
+    I'm [PERSON_1], a nurse at [ORGANIZATION_1] in [LOCATION_1]. Email [EMAIL_ADDRESS_1] or call [PHONE_NUMBER_1].
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  ORGANIZATION       0.85  'Mercy Hospital'
+  LOCATION           0.85  'Portland'
+  EMAIL_ADDRESS      1.00  'maya.chen@gmail.com'
+  URL                0.50  'maya.ch'
+  URL                0.50  'gmail.com'
+  PHONE_NUMBER       0.40  '212-555-0199'
+  round trip: OK
+------------------------------------------------------------------------------
+[4] names / repeated name in one message (stable placeholder?)   (preset: default)
+    Maya Chen called me. Later, Maya Chen called again.
+  -->
+    [PERSON_1] called me. Later, [PERSON_1] called again.
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  PERSON             0.85  'Maya Chen'
+  round trip: OK
+------------------------------------------------------------------------------
+[5] names / full name then first name only   (preset: default)
+    Maya Chen is my sister. Maya is visiting next week.
+  -->
+    [PERSON_1] is my sister. [PERSON_2] is visiting next week.
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  PERSON             0.85  'Maya'
+  round trip: OK
+------------------------------------------------------------------------------
+[6] names / first name only, little context   (preset: default)
+    ask maya about it
+  -->
+    ask [PERSON_1] about it
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'maya'
+  round trip: OK
+------------------------------------------------------------------------------
+[7] names / lowercase full name   (preset: default)
+    i talked to maya chen yesterday
+  -->
+    i talked to [PERSON_1] yesterday
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'maya chen'
+  round trip: OK
+------------------------------------------------------------------------------
+[8] names / ALL CAPS   (preset: default)
+    MAYA CHEN LIVES IN BOSTON
+  -->
+    [PERSON_1] LIVES IN [LOCATION_1]
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'MAYA CHEN'
+  LOCATION           0.85  'BOSTON'
+  round trip: OK
+------------------------------------------------------------------------------
+[9] names / possessive   (preset: default)
+    Maya's car broke down outside Jordan's house.
+  -->
+    [PERSON_1]'s car broke down outside [LOCATION_1]'s house.
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya'
+  LOCATION           0.85  'Jordan'
+  round trip: OK
+------------------------------------------------------------------------------
+[10] names / title + hyphenated surname   (preset: default)
+    Dr. Maya Chen-Rodriguez will see you now.
+  -->
+    Dr. [PERSON_1] will see you now.
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen-Rodriguez'
+  round trip: OK
+------------------------------------------------------------------------------
+[11] names / names that are common words   (preset: default)
+    Will and Hope said they will hope for the best.
+  -->
+    Will and Hope said they will hope for the best.
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[12] names / same string, two meanings   (preset: default)
+    Jordan flew to Jordan last week.
+  -->
+    [LOCATION_1] flew to [LOCATION_1] last week.
+  spans (type, score, text), before overlap resolution:
+  LOCATION           0.85  'Jordan'
+  LOCATION           0.85  'Jordan'
+  round trip: OK
+------------------------------------------------------------------------------
+[13] names / non-ASCII names   (preset: default)
+    José García and Zoë Müller moved to São Paulo.
+  -->
+    [PERSON_1] and [PERSON_2] moved to [LOCATION_1].
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'José García'
+  PERSON             0.85  'Zoë Müller'
+  LOCATION           0.85  'São Paulo'
+  round trip: OK
+------------------------------------------------------------------------------
+[14] names / non-Latin script   (preset: default)
+    My coworker 王伟 lives in 北京.
+  -->
+    My coworker 王伟 lives in 北京.
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[15] names / emoji next to entity   (preset: default)
+    Maya 👋 lives in Boston 🏙️ now
+  -->
+    [PERSON_1] lives in [LOCATION_1] now
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya 👋'
+  LOCATION           0.85  'Boston 🏙️'
+  round trip: OK
+------------------------------------------------------------------------------
+[16] names / username / handle   (preset: default)
+    Follow me @mayachen92 or u/maya_c on reddit.
+  -->
+    Follow me @mayachen92 or u/maya_c on reddit.
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[17] orgs / employer   (preset: default)
+    I work at Microsoft on the Azure team.
+  -->
+    I work at [ORGANIZATION_1] on the [ORGANIZATION_2] team.
+  spans (type, score, text), before overlap resolution:
+  ORGANIZATION       0.85  'Microsoft'
+  ORGANIZATION       0.85  'Azure'
+  round trip: OK
+------------------------------------------------------------------------------
+[18] orgs / AI assistant names (false positives?)   (preset: default)
+    Ask Claude or ChatGPT to summarize this.
+  -->
+    Ask [PERSON_1] or ChatGPT to summarize this.
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Claude'
+  round trip: OK
+------------------------------------------------------------------------------
+[19] orgs / partial overlap: name inside org name   (preset: default)
+    I joined the Maya Chen Group last year.
+  -->
+    I joined [ORGANIZATION_1] last year.
+  spans (type, score, text), before overlap resolution:
+  ORGANIZATION       0.85  'the Maya Chen Group'
+  round trip: OK
+------------------------------------------------------------------------------
+[20] orgs / NRP: religion, politics, nationality   (preset: default)
+    As a Muslim Democrat from a Mexican family, I feel out of place.
+  -->
+    As a [NRP_1] [NRP_2] from a [NRP_3] family, I feel out of place.
+  spans (type, score, text), before overlap resolution:
+  NRP                0.85  'Muslim'
+  NRP                0.85  'Democrat'
+  NRP                0.85  'Mexican'
+  round trip: OK
+------------------------------------------------------------------------------
+[21] contact / email (URL overlaps the domain)   (preset: default)
+    Email me at maya.chen@gmail.com
+  -->
+    [PERSON_1] me at [EMAIL_ADDRESS_1]
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Email'
+  EMAIL_ADDRESS      1.00  'maya.chen@gmail.com'
+  URL                0.50  'maya.ch'
+  URL                0.50  'gmail.com'
+  round trip: OK
+------------------------------------------------------------------------------
+[22] contact / URL with name in path   (preset: default)
+    See https://example.com/users/maya-chen?id=42
+  -->
+    See [URL_1]
+  spans (type, score, text), before overlap resolution:
+  URL                0.60  'https://example.com/users/maya-chen?id=42'
+  round trip: OK
+------------------------------------------------------------------------------
+[23] contact / bare domain   (preset: default)
+    my site is mayachen.dev
+  -->
+    my site is [URL_1]
+  spans (type, score, text), before overlap resolution:
+  URL                0.50  'mayachen.dev'
+  round trip: OK
+------------------------------------------------------------------------------
+[24] contact / phone, with context word   (preset: default)
+    Call me at 212-555-0199.
+  -->
+    Call me at [PHONE_NUMBER_1].
+  spans (type, score, text), before overlap resolution:
+  PHONE_NUMBER       0.40  '212-555-0199'
+  round trip: OK
+------------------------------------------------------------------------------
+[25] contact / phone, no context   (preset: default)
+    212-555-0199
+  -->
+    [PHONE_NUMBER_1]
+  spans (type, score, text), before overlap resolution:
+  PHONE_NUMBER       0.40  '212-555-0199'
+  round trip: OK
+------------------------------------------------------------------------------
+[26] contact / phone, several formats   (preset: default)
+    (212) 555-0199, +1 212 555 0199, 212.555.0199
+  -->
+    [PHONE_NUMBER_1], [PHONE_NUMBER_2], [PHONE_NUMBER_3]
+  spans (type, score, text), before overlap resolution:
+  PHONE_NUMBER       0.40  '(212) 555-0199'
+  PHONE_NUMBER       0.40  '+1 212 555 0199'
+  PHONE_NUMBER       0.40  '212.555.0199'
+  round trip: OK
+------------------------------------------------------------------------------
+[27] contact / international phone   (preset: default)
+    My UK number is +44 20 7946 0958.
+  -->
+    My [LOCATION_1] number is [PHONE_NUMBER_1].
+  spans (type, score, text), before overlap resolution:
+  LOCATION           0.85  'UK'
+  PHONE_NUMBER       0.75  '+44 20 7946 0958'
+  round trip: OK
+------------------------------------------------------------------------------
+[28] contact / street address   (preset: default)
+    I live at 412 Alder St, Apt 3B, Portland, OR 97201.
+  -->
+    I live at 412 [LOCATION_1], Apt 3B, [LOCATION_2], OR 97201.
+  spans (type, score, text), before overlap resolution:
+  LOCATION           0.85  'Alder St'
+  LOCATION           0.85  'Portland'
+  round trip: OK
+------------------------------------------------------------------------------
+[29] contact / IP addresses (v4 + v6)   (preset: default)
+    Server at 192.168.1.10 and 2001:db8::1
+  -->
+    Server at [IP_ADDRESS_1] and [IP_ADDRESS_2]
+  spans (type, score, text), before overlap resolution:
+  IP_ADDRESS         0.60  '192.168.1.10'
+  IP_ADDRESS         0.60  '2001:db8::1'
+  round trip: OK
+------------------------------------------------------------------------------
+[30] ids / SSN with context   (preset: default)
+    My social security number is 536-90-4399.
+  -->
+    My social security number is [US_SSN_1].
+  spans (type, score, text), before overlap resolution:
+  US_SSN             0.85  '536-90-4399'
+  round trip: OK
+------------------------------------------------------------------------------
+[31] ids / SSN without context   (preset: default)
+    536-90-4399
+  -->
+    [US_SSN_1]
+  spans (type, score, text), before overlap resolution:
+  US_SSN             0.50  '536-90-4399'
+  round trip: OK
+------------------------------------------------------------------------------
+[32] ids / known-invalid SSN (Presidio rejects it)   (preset: default)
+    My SSN is 078-05-1120.
+  -->
+    My [ORGANIZATION_1] is [PHONE_NUMBER_1].
+  spans (type, score, text), before overlap resolution:
+  ORGANIZATION       0.85  'SSN'
+  PHONE_NUMBER       0.40  '078-05-1120'
+  round trip: OK
+------------------------------------------------------------------------------
+[33] ids / credit card (valid Luhn)   (preset: default)
+    Card 4111 1111 1111 1111 exp 12/27
+  -->
+    Card [CREDIT_CARD_1] exp 12/27
+  spans (type, score, text), before overlap resolution:
+  CREDIT_CARD        1.00  '4111 1111 1111 1111'
+  ORGANIZATION       0.85  '1111 1111'
+  round trip: OK
+------------------------------------------------------------------------------
+[34] ids / credit card (invalid Luhn)   (preset: default)
+    Card 4111 1111 1111 1112
+  -->
+    Card 4111 1111 1111 1112
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[35] ids / IBAN   (preset: default)
+    Wire it to GB82 WEST 1234 5698 7654 32.
+  -->
+    Wire it to [IBAN_CODE_1].
+  spans (type, score, text), before overlap resolution:
+  IBAN_CODE          1.00  'GB82 WEST 1234 5698 7654 32'
+  round trip: OK
+------------------------------------------------------------------------------
+[36] ids / passport   (preset: default)
+    My passport number is 912803456.
+  -->
+    My passport number is 912803456.
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[37] ids / driver's license   (preset: default)
+    Driver's license D1234567, state WA.
+  -->
+    Driver's license [US_DRIVER_LICENSE_1], state [LOCATION_1].
+  spans (type, score, text), before overlap resolution:
+  US_DRIVER_LICENSE  0.65  'D1234567'
+  LOCATION           0.85  'WA'
+  round trip: OK
+------------------------------------------------------------------------------
+[38] ids / bank account   (preset: default)
+    My bank account number is 123456789012.
+  -->
+    My bank account number is 123456789012.
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[39] not covered / dates (DATE_TIME excluded)   (preset: default)
+    My birthday is March 3, 1994.
+  -->
+    My birthday is March 3, 1994.
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[40] not covered / health info (no entity type)   (preset: default)
+    I was diagnosed with HIV last spring.
+  -->
+    I was diagnosed with HIV last spring.
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[41] not covered / age + job + city (quasi-identifiers)   (preset: default)
+    I'm a 34-year-old night-shift ICU nurse in Duluth.
+  -->
+    I'm a 34-year-old night-shift ICU nurse in [LOCATION_1].
+  spans (type, score, text), before overlap resolution:
+  LOCATION           0.85  'Duluth'
+  round trip: OK
+------------------------------------------------------------------------------
+[42] presets / dates under high_recall   (preset: high_recall)
+    My birthday is March 3, 1994.
+  -->
+    My birthday is [DATE_TIME_1].
+  spans (type, score, text), before overlap resolution:
+  DATE_TIME          0.85  'March 3, 1994'
+  round trip: OK
+------------------------------------------------------------------------------
+[43] presets / vague time words under high_recall   (preset: high_recall)
+    Yesterday at night I worked a week of 9am shifts.
+  -->
+    [DATE_TIME_1] at night I worked a week of 9am shifts.
+  spans (type, score, text), before overlap resolution:
+  DATE_TIME          0.85  'Yesterday'
+  round trip: OK
+------------------------------------------------------------------------------
+[44] presets / everything at once under high_recall   (preset: high_recall)
+    I'm Maya Chen, a nurse at Mercy Hospital in Portland. Email maya.chen@gmail.com or call 212-555-0199.
+  -->
+    I'm [PERSON_1], a nurse at [ORGANIZATION_1] in [LOCATION_1]. Email [EMAIL_ADDRESS_1] or call [PHONE_NUMBER_1].
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  ORGANIZATION       0.85  'Mercy Hospital'
+  LOCATION           0.85  'Portland'
+  EMAIL_ADDRESS      1.00  'maya.chen@gmail.com'
+  URL                0.50  'maya.ch'
+  URL                0.50  'gmail.com'
+  PHONE_NUMBER       0.40  '212-555-0199'
+  round trip: OK
+------------------------------------------------------------------------------
+[45] shape / empty string   (preset: default)
+    ''
+  -->
+    ''
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[46] shape / whitespace only   (preset: default)
+    '   \n\t '
+  -->
+    '   \n\t '
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[47] shape / no PII   (preset: default)
+    What's a good recipe for banana bread?
+  -->
+    What's a good recipe for banana bread?
+  spans (type, score, text), before overlap resolution:
+    (none)
+  round trip: OK
+------------------------------------------------------------------------------
+[48] shape / multiline   (preset: default)
+    Dear Maya,
+    
+    Please send the report to Jordan Lee.
+    
+    Thanks,
+    Priya
+  -->
+    Dear [PERSON_1],
+    
+    Please send the report to [PERSON_2].
+    
+    Thanks,
+    [PERSON_3]
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya'
+  PERSON             0.85  'Jordan Lee'
+  PERSON             0.85  'Priya'
+  round trip: OK
+------------------------------------------------------------------------------
+[49] shape / code snippet   (preset: default)
+    user = {"name": "Maya Chen", "email": "maya@x.com", "ip": "10.0.0.1"}
+  -->
+    user = {"name": "[PERSON_1]", "email": "[EMAIL_ADDRESS_1]", "ip": "[IP_ADDRESS_1]"}
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  EMAIL_ADDRESS      1.00  'maya@x.com'
+  URL                0.50  'x.com'
+  IP_ADDRESS         0.95  '10.0.0.1'
+  round trip: OK
+------------------------------------------------------------------------------
+[50] shape / brackets that aren't placeholders   (preset: default)
+    arr[0] = Maya; see [note] and [unclosed
+  -->
+    arr[0] = [PERSON_1]; see [note] and [unclosed
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya'
+  round trip: OK
+------------------------------------------------------------------------------
+[51] shape / user text contains a placeholder literal   (preset: default)
+    The template uses [PERSON_1]. Maya Chen wrote it.
+  -->
+    The template uses [PERSON_1]. [PERSON_1] wrote it.
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  round trip: MISMATCH
+  restored:
+    The template uses Maya Chen. Maya Chen wrote it.
+------------------------------------------------------------------------------
+[52] shape / placeholder-like but lowercase   (preset: default)
+    Use [person_1] for Maya Chen.
+  -->
+    Use [person_1] for [PERSON_1].
+  spans (type, score, text), before overlap resolution:
+  PERSON             0.85  'Maya Chen'
+  round trip: OK
