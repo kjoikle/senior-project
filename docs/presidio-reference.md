@@ -119,8 +119,9 @@ matches for `maya.ch` and `gmail.com`. `AnonymizerEngine` resolves these as foll
 - Partial overlap → split and anonymize both pieces separately (yields `<PERSON><LOCATION>`)
 
 We don't use it. `mask()` resolves overlaps itself (`_resolve_overlaps`), so the rule applies to
-every `Detector`: **longest span wins, then higher score**, and any span overlapping a kept one is
-dropped. This differs from Presidio on partial overlaps; see MASK-2 in [todos/masking.md](todos/masking.md).
+every `Detector`: transitively overlapping spans are **merged into one span covering all of them**,
+typed by the longest (then highest-scoring) member. Containment gives the same result as Presidio;
+on partial overlaps we mask the union instead of splitting it, so no fragment is left in clear text.
 
 ---
 
@@ -136,13 +137,13 @@ dropped. This differs from Presidio on partial overlaps; see MASK-2 in [todos/ma
    RAM). It happens once in `app.py::build_pipeline()`. A missing model or an unknown entity name
    raises at construction, not per request. The model is a separate download; see the backend README.
 4. **Python 3.14** works: spaCy 3.8 and `en_core_web_lg` install and run on 3.14.4.
-5. **Vault keying is `(entity_type, original)`**, so "Maya Chen" vs "Maya", "Alice" vs "alice",
-   and the same string under two types all get different placeholders. Presidio does no coreference.
-6. **Detection is turn-local**: each new user message is analyzed in isolation.
+5. **The vault does the coreference Presidio doesn't**: lookups ignore case, whitespace and entity
+   type, and a multi-word PERSON's name parts alias its placeholder ("Maya" → the `[PERSON_1]` of
+   "Maya Chen"). Ambiguous shared parts are MASK-8 in [todos/masking.md](todos/masking.md).
+6. **Detection is turn-local**, but `mask()` also masks every spelling already in the vault (whole
+   word, any case), so an entity caught once is not lost when a later turn has less context.
 7. **`entity_counts` in `ConversationView`** is keyed by entity type, so the configured entity set is
    what the report page shows.
-
-Items 5 and 6 are tracked as MASK-1, MASK-3 and MASK-5 in [todos/masking.md](todos/masking.md).
 
 ---
 
@@ -153,8 +154,9 @@ Items 5 and 6 are tracked as MASK-1, MASK-3 and MASK-5 in [todos/masking.md](tod
 | `adapters/presidio_detector.py` | `PresidioConfig` (frozen dataclass) and `PresidioDetector(config)` |
 | `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, plus a `PRESETS` dict |
 | `app.py` | Picks the live preset: `PresidioDetector(presidio_presets.DEFAULT)` |
-| `steps/masking.py` | Overlap resolution plus placeholder substitution via `Vault` |
+| `steps/masking.py` | Re-masking of known vault spellings, overlap merging, placeholder substitution via `Vault` |
 | `try_mask.py` | Dev CLI: `python -m privacy_layer.try_mask [--preset NAME] "text"` |
+| `scripts/fix_examples.py` | Multi-turn cases with PASS/FAIL checks, one shared vault per case |
 
 **`PresidioConfig` fields:**
 - `entities`: entity types to detect
@@ -166,6 +168,8 @@ Items 5 and 6 are tracked as MASK-1, MASK-3 and MASK-5 in [todos/masking.md](tod
 **Behavior:**
 - `detect()` calls `analyze()` with the lowest configured threshold, then filters each result
   against its own entity's threshold.
+- A custom `PatternRecognizer` adds USERNAME (`@handle` and `u/name`, score 0.6), registered in
+  `PresidioDetector.__init__`. Lookbehinds keep email domains and URL paths out.
 - The NLP config is Presidio's default with ORGANIZATION removed from `labels_to_ignore`. It's
   hardcoded in `_nlp_configuration()`. The TODO there notes loading Presidio's YAML instead.
   `model_to_presidio_entity_mapping` in that config translates spaCy labels (GPE, NORP, ORG…) into
@@ -173,8 +177,10 @@ Items 5 and 6 are tracked as MASK-1, MASK-3 and MASK-5 in [todos/masking.md](tod
 
 **`DEFAULT` preset:**
 - Entities: PERSON, LOCATION, ORGANIZATION, NRP, EMAIL_ADDRESS, PHONE_NUMBER, URL, IP_ADDRESS,
-  CREDIT_CARD, IBAN_CODE, US_SSN, US_PASSPORT, US_DRIVER_LICENSE, US_BANK_NUMBER, US_ITIN.
-- Global threshold 0.5, with PHONE_NUMBER lowered to 0.4.
+  CREDIT_CARD, IBAN_CODE, US_SSN, US_PASSPORT, US_DRIVER_LICENSE, US_BANK_NUMBER, US_ITIN, USERNAME.
+- Global threshold 0.5, with PHONE_NUMBER, US_PASSPORT and US_BANK_NUMBER lowered to 0.4.
+  Passport and bank numbers reach 0.4 only with a context word ("passport", "account"); without
+  one they score about 0.05.
 - Excluded:
   - DATE_TIME: too noisy.
   - UK_NHS: false positives on US phone numbers.
@@ -186,5 +192,5 @@ Email [EMAIL_ADDRESS_1], call [PHONE_NUMBER_1]. I'm [NRP_1].
 ```
 
 **Decisions:** English only. Model choice stays configurable per preset, for a later comparison.
-Consistency fixes and evaluation metrics are deferred.
+Evaluation metrics are deferred (DET-4).
 

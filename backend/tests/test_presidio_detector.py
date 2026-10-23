@@ -44,3 +44,28 @@ def test_per_entity_threshold_overrides_global() -> None:
 def test_unknown_entity_fails_at_construction() -> None:
     with pytest.raises(ValueError, match="NOT_A_THING"):
         PresidioDetector(PresidioConfig(entities=["PERSON", "NOT_A_THING"], threshold=0.5))
+
+
+def test_passport_and_bank_numbers_need_a_context_word() -> None:
+    config = PresidioConfig(
+        entities=["US_PASSPORT", "US_BANK_NUMBER"],
+        threshold=0.5,
+        thresholds={"US_PASSPORT": 0.4, "US_BANK_NUMBER": 0.4},
+    )
+
+    assert types_found(config, "My passport number is 912803456.") == {"US_PASSPORT"}
+    assert types_found(config, "My bank account number is 123456789012.") == {"US_BANK_NUMBER"}
+    assert types_found(config, "Order 912803456 shipped, ref 123456789012.") == set()
+
+
+def test_usernames_are_detected_but_email_domains_are_not() -> None:
+    detector = PresidioDetector(PresidioConfig(entities=["USERNAME", "EMAIL_ADDRESS"], threshold=0.5))
+    text = "Follow @mayachen92 or u/maya_c, or email maya.chen@gmail.com"
+
+    found = {(s.entity_type, text[s.start : s.end]) for s in detector.detect(text)}
+
+    assert found == {
+        ("USERNAME", "@mayachen92"),
+        ("USERNAME", "u/maya_c"),
+        ("EMAIL_ADDRESS", "maya.chen@gmail.com"),
+    }

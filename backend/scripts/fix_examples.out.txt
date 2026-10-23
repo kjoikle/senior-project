@@ -1,0 +1,231 @@
+fix_examples: 18 cases, 0 failure(s), 2 known gap(s) not counted
+Turns of a case share one vault. 'restored' is the masked turn echoed back through unmask.
+
+------------------------------------------------------------------------------
+[1] DET-1 / passport with context   (preset: default)
+  turn 1:  My passport number is 912803456.
+    masked:   My passport number is [US_PASSPORT_1].
+    restored: My passport number is 912803456.
+  vault:
+    [US_PASSPORT_1]        -> '912803456'   (matches: '912803456')
+  checks:
+    PASS  absent  '912803456'
+    PASS  exact   'My passport number is [US_PASSPORT_1].'
+  result: PASS
+------------------------------------------------------------------------------
+[2] DET-1 / bank account with context   (preset: default)
+  turn 1:  My bank account number is 123456789012.
+    masked:   My bank account number is [US_BANK_NUMBER_1].
+    restored: My bank account number is 123456789012.
+  vault:
+    [US_BANK_NUMBER_1]     -> '123456789012'   (matches: '123456789012')
+  checks:
+    PASS  absent  '123456789012'
+    PASS  exact   'My bank account number is [US_BANK_NUMBER_1].'
+  result: PASS
+------------------------------------------------------------------------------
+[3] DET-1 / bare numbers without context stay (no false positives)   (preset: default)
+  turn 1:  Order 912803456 shipped, ref 123456789012.
+    masked:   Order 912803456 shipped, ref 123456789012.
+    restored: Order 912803456 shipped, ref 123456789012.
+  vault:
+    (empty)
+  checks:
+    PASS  present '912803456'
+    PASS  present '123456789012'
+  result: PASS
+------------------------------------------------------------------------------
+[4] DET-2 / @handle and u/name   (preset: default)
+  turn 1:  Follow me @mayachen92 or u/maya_c on reddit.
+    masked:   Follow me [USERNAME_1] or [USERNAME_2] on reddit.
+    restored: Follow me @mayachen92 or u/maya_c on reddit.
+  vault:
+    [USERNAME_1]           -> '@mayachen92'   (matches: '@mayachen92')
+    [USERNAME_2]           -> 'u/maya_c'   (matches: 'u/maya_c')
+  checks:
+    PASS  absent  'mayachen92'
+    PASS  absent  'maya_c'
+    PASS  exact   'Follow me [USERNAME_1] or [USERNAME_2] on reddit.'
+  result: PASS
+------------------------------------------------------------------------------
+[5] DET-2 / email is not a handle   (preset: default)
+  turn 1:  Email me at maya.chen@gmail.com
+    masked:   [PERSON_1] me at [EMAIL_ADDRESS_1]
+    restored: Email me at maya.chen@gmail.com
+  vault:
+    [EMAIL_ADDRESS_1]      -> 'maya.chen@gmail.com'   (matches: 'maya.chen@gmail.com')
+    [PERSON_1]             -> 'Email'   (matches: 'email')
+  checks:
+    PASS  absent  'gmail'
+    PASS  count   USERNAME == 0 (got 0)
+  result: PASS
+------------------------------------------------------------------------------
+[6] MASK-2 / name inside an org name (real NER)   (preset: default)
+  turn 1:  I joined the Maya Chen Group last year.
+    masked:   I joined [ORGANIZATION_1] last year.
+    restored: I joined the Maya Chen Group last year.
+  vault:
+    [ORGANIZATION_1]       -> 'the Maya Chen Group'   (matches: 'the maya chen group')
+  checks:
+    PASS  absent  'Maya'
+    PASS  absent  'Chen'
+  result: PASS
+------------------------------------------------------------------------------
+[7] MASK-2 / partial overlap (fake detector: 'Maya' PERSON, 'a Chen Group' ORG)   (fake detector)
+  turn 1:  Maya Chen Group
+    masked:   [ORGANIZATION_1]
+    restored: Maya Chen Group
+  vault:
+    [ORGANIZATION_1]       -> 'Maya Chen Group'   (matches: 'maya chen group')
+  checks:
+    PASS  absent  'May'
+  result: PASS
+------------------------------------------------------------------------------
+[8] MASK-3 / full name, then first name only   (preset: default)
+  turn 1:  I'm Maya Chen.
+    masked:   I'm [PERSON_1].
+    restored: I'm Maya Chen.
+  turn 2:  ask maya about it
+    masked:   ask [PERSON_1] about it
+    restored: ask Maya Chen about it
+  vault:
+    [PERSON_1]             -> 'Maya Chen'   (matches: 'chen', 'maya', 'maya chen')
+  checks:
+    PASS  absent  'maya'
+    PASS  count   PERSON == 1 (got 1)
+  result: PASS
+------------------------------------------------------------------------------
+[9] MASK-3 / first name, then full name (one person, restores to full)   (preset: default)
+  turn 1:  Maya is my sister.
+    masked:   [PERSON_1] is my sister.
+    restored: Maya is my sister.
+  turn 2:  Maya Chen is visiting next week.
+    masked:   [PERSON_1] is visiting next week.
+    restored: Maya Chen is visiting next week.
+  vault:
+    [PERSON_1]             -> 'Maya Chen'   (matches: 'chen', 'maya', 'maya chen')
+  checks:
+    PASS  absent  'maya'
+    PASS  count   PERSON == 1 (got 1)
+  result: PASS
+------------------------------------------------------------------------------
+[10] MASK-3 / same message: full then first name   (preset: default)
+  turn 1:  Maya Chen is my sister. Maya is visiting next week.
+    masked:   [PERSON_1] is my sister. [PERSON_1] is visiting next week.
+    restored: Maya Chen is my sister. Maya Chen is visiting next week.
+  vault:
+    [PERSON_1]             -> 'Maya Chen'   (matches: 'chen', 'maya', 'maya chen')
+  checks:
+    PASS  absent  'maya'
+    PASS  count   PERSON == 1 (got 1)
+  result: PASS
+------------------------------------------------------------------------------
+[11] MASK-3 / two people sharing a first name stay distinct   (preset: default)
+  turn 1:  Maya Chen and Maya Patel are cousins.
+    masked:   [PERSON_1] and [PERSON_2] are cousins.
+    restored: Maya Chen and Maya Patel are cousins.
+  vault:
+    [PERSON_1]             -> 'Maya Chen'   (matches: 'chen', 'maya', 'maya chen')
+    [PERSON_2]             -> 'Maya Patel'   (matches: 'maya patel', 'patel')
+  checks:
+    PASS  absent  'Chen'
+    PASS  absent  'Patel'
+    PASS  count   PERSON == 2 (got 2)
+  result: PASS
+------------------------------------------------------------------------------
+[12] MASK-3 / case variants   (preset: default)
+  turn 1:  I talked to Alice yesterday.
+    masked:   I talked to [PERSON_1] yesterday.
+    restored: I talked to Alice yesterday.
+  turn 2:  alice said hi
+    masked:   [PERSON_1] said hi
+    restored: Alice said hi
+  turn 3:  WHERE IS ALICE?
+    masked:   WHERE IS [PERSON_1]?
+    restored: WHERE IS Alice?
+  vault:
+    [PERSON_1]             -> 'Alice'   (matches: 'alice')
+  checks:
+    PASS  absent  'alice'
+    PASS  count   PERSON == 1 (got 1)
+  result: PASS
+------------------------------------------------------------------------------
+[13] MASK-1 / first name with little context in a later turn   (preset: default)
+  turn 1:  Priya Patel is my manager.
+    masked:   [PERSON_1] is my manager.
+    restored: Priya Patel is my manager.
+  turn 2:  tell priya the deadline moved
+    masked:   tell [PERSON_1] the deadline moved
+    restored: tell Priya Patel the deadline moved
+  vault:
+    [PERSON_1]             -> 'Priya Patel'   (matches: 'patel', 'priya', 'priya patel')
+  checks:
+    PASS  absent  'priya'
+    PASS  count   PERSON == 1 (got 1)
+  result: PASS
+------------------------------------------------------------------------------
+[14] MASK-1 / possessive in a later turn   (preset: default)
+  turn 1:  I'm Maya Chen.
+    masked:   I'm [PERSON_1].
+    restored: I'm Maya Chen.
+  turn 2:  Maya's car broke down.
+    masked:   [PERSON_1]'s car broke down.
+    restored: Maya Chen's car broke down.
+  vault:
+    [PERSON_1]             -> 'Maya Chen'   (matches: 'chen', 'maya', 'maya chen')
+  checks:
+    PASS  absent  'maya'
+    PASS  count   PERSON == 1 (got 1)
+  result: PASS
+------------------------------------------------------------------------------
+[15] MASK-1 / word containing a known name is left alone   (preset: default)
+  turn 1:  I'm Maya Chen.
+    masked:   I'm [PERSON_1].
+    restored: I'm Maya Chen.
+  turn 2:  I bought a chenille sweater.
+    masked:   I bought a chenille sweater.
+    restored: I bought a chenille sweater.
+  vault:
+    [PERSON_1]             -> 'Maya Chen'   (matches: 'chen', 'maya', 'maya chen')
+  checks:
+    PASS  present 'chenille'
+  result: PASS
+------------------------------------------------------------------------------
+[16] MASK-5 / PERSON in one turn, LOCATION in the next   (preset: default)
+  turn 1:  Jordan is my best friend.
+    masked:   [PERSON_1] is my best friend.
+    restored: Jordan is my best friend.
+  turn 2:  I flew to Jordan last week.
+    masked:   I flew to [PERSON_1] last week.
+    restored: I flew to Jordan last week.
+  vault:
+    [PERSON_1]             -> 'Jordan'   (matches: 'jordan')
+  checks:
+    PASS  absent  'Jordan'
+    PASS  distinct placeholders == 1 (got 1)
+  result: PASS
+------------------------------------------------------------------------------
+[17] DET-9 / names that are common words   (preset: default)   KNOWN GAP
+  turn 1:  Will and Hope said they will hope for the best.
+    masked:   Will and Hope said they will hope for the best.
+    restored: Will and Hope said they will hope for the best.
+  vault:
+    (empty)
+  checks:
+    FAIL  absent  'Will and'
+    FAIL  absent  'Hope said'
+  result: FAIL (known gap)
+------------------------------------------------------------------------------
+[18] MASK-8 / shared first name resolves to the first person   (preset: default)   KNOWN GAP
+  turn 1:  Maya Chen and Maya Patel are cousins.
+    masked:   [PERSON_1] and [PERSON_2] are cousins.
+    restored: Maya Chen and Maya Patel are cousins.
+  turn 2:  Maya called.
+    masked:   [PERSON_1] called.
+    restored: Maya Chen called.
+  vault:
+    [PERSON_1]             -> 'Maya Chen'   (matches: 'chen', 'maya', 'maya chen')
+    [PERSON_2]             -> 'Maya Patel'   (matches: 'maya patel', 'patel')
+  checks:
+    FAIL  distinct placeholders == 3 (got 2)
+  result: FAIL (known gap)

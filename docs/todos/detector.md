@@ -2,13 +2,12 @@
 
 Granular items for `adapters/presidio_detector.py` and `adapters/presidio_presets.py`. Severity
 levels and conventions are in [README.md](README.md). Initiatives: Tune the Presidio detector
-(DET-1, 2, 3, 6) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
+(DET-3, 6, 9) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
 [presidio-reference.md](../presidio-reference.md).
 
 | ID    | Item                                                      | Severity |
 | ----- | --------------------------------------------------------- | -------- |
-| DET-1 | Passport and bank numbers fall below the threshold        | High     |
-| DET-2 | Usernames and handles are not detected                    | High     |
+| DET-9 | Names that are also common words are not detected         | High     |
 | DET-3 | Street addresses detected inconsistently                  | Medium   |
 | DET-4 | Detection evaluation metrics                              | Medium   |
 | DET-5 | NER model comparison (spaCy lg vs transformers vs GLiNER) | Medium   |
@@ -20,18 +19,13 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 
 ## High
 
-### DET-1. Passport and bank numbers fall below the threshold
+### DET-9. Names that are also common words are not detected
 
-US_PASSPORT and US_BANK_NUMBER score only 0.4 even with a context word nearby ("My passport
-number is 912803456"), so DEFAULT's 0.5 threshold drops them and they're sent in clear text. Seen
-in `backend/scripts/mask_examples.py`.
-**Direction:** per-entity overrides of 0.4 in `presidio_presets.py`, like PHONE_NUMBER. Without
-context they score about 0.05, so a 0.4 override shouldn't add much noise.
-
-### DET-2. Usernames and handles are not detected
-
-"@mayachen92" and "u/maya_c" pass through unmasked. Presidio has no entity type for them.
-**Direction:** a regex `PatternRecognizer` for `@handle` and `u/name` forms, added to the adapter.
+"Will and Hope said they will hope for the best." comes through unmasked: spaCy doesn't tag "Will"
+or "Hope" as PERSON. Vault re-masking only helps once a name has been caught in some turn. Seen in
+`scripts/mask_examples.py` and the DET-9 case in `scripts/fix_examples.py`. The reverse problem
+(masking the verb once the name is known) is MASK-9.
+**Direction:** a stronger NER model (DET-5), or context rules for capitalized common words.
 
 ## Medium
 

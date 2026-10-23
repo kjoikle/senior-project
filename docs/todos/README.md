@@ -41,8 +41,8 @@ Severity applies to granular items.
 
 | Initiative                                                                        | Status  | Granular items                     |
 | --------------------------------------------------------------------------------- | ------- | ---------------------------------- |
-| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-1–7                           |
-| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-1, DET-2, DET-3, DET-6         |
+| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6, 7, 8, 9                 |
+| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, DET-6, DET-9                |
 | [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                       |
 | [HTTP layer and a real router](#http-layer-and-a-real-router)                     | Next    | PIPE-3 (handoff build step 2)      |
 | [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Planned | none yet (handoff build step 4)    |
@@ -51,23 +51,22 @@ Severity applies to granular items.
 ### Harden masking and the vault
 
 Placeholders must be stable across a whole conversation (a hard requirement in the handoff doc),
-and nothing a detector once caught should leak in a later turn. Today detection is turn-local and
-the vault is keyed by exact `(entity_type, original)`, so variants and missed re-detections leak or
-get a second placeholder. Also covers making unmasking tolerant of placeholders the model rewrote.
-
-**Open design question:** what a partial reference like "Maya" should map to and restore to when
-the vault holds "Maya Chen" (MASK-3).
+and nothing a detector once caught should leak in a later turn. The vault now matches spellings
+case-insensitively and across entity types, aliases a PERSON's name parts ("Maya" → the placeholder
+of "Maya Chen", restoring to the full name), and `mask()` re-masks every known spelling. What's
+left: ambiguous shared name parts, over-masking of name words, unmasking placeholders the model
+rewrote, and placeholder-shaped user text.
 
 Granular items: [masking.md](masking.md), all of it.
 
 ### Tune the Presidio detector
 
 Get the current spaCy `lg` setup catching what it should and not masking what it shouldn't:
-per-entity thresholds for entities that score low even with context, custom recognizers for
-things Presidio has no type for (handles, street addresses), and an allow list for recurring false
-positives. `scripts/mask_examples.py` and `try_mask` are the tools for finding cases.
+a custom recognizer for street addresses, an allow list for recurring false positives, and names
+that are also common words. `scripts/mask_examples.py`, `scripts/fix_examples.py` and `try_mask`
+are the tools for finding cases.
 
-Granular items: DET-1, DET-2, DET-3, DET-6 in [detector.md](detector.md).
+Granular items: DET-3, DET-6, DET-9 in [detector.md](detector.md).
 
 ### Choose the NER model with evidence
 
@@ -101,8 +100,8 @@ of the same port).
 
 Vaults stay per conversation. A shared vault would carry placeholder numbering across chats, which
 tells the provider how many people you've mentioned elsewhere and makes chats easier to link.
-Sharing known entities across conversations for _detection_ only is a separate question (see
-MASK-1).
+Sharing known entities across conversations for _detection_ only (the way `mask()` re-masks known
+vault spellings within one conversation) is a separate question.
 
 **Open design question:** how stored conversations are protected on disk. Each file holds clear
 text and the vault, i.e. all the PII the layer exists to protect (PIPE-5).

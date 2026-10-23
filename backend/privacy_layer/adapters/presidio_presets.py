@@ -29,10 +29,13 @@ DEFAULT = PresidioConfig(
         "US_DRIVER_LICENSE",
         "US_BANK_NUMBER",
         "US_ITIN",
+        "USERNAME",
     ),
     threshold=0.5,
-    # Phone numbers score 0.4 without context words like "phone".
-    thresholds={"PHONE_NUMBER": 0.4},
+    # Phone numbers score 0.4 without context words like "phone". Passport and
+    # bank numbers score 0.4 only with a context word ("passport", "account")
+    # and about 0.05 without, so 0.4 masks them only when the text says so.
+    thresholds={"PHONE_NUMBER": 0.4, "US_PASSPORT": 0.4, "US_BANK_NUMBER": 0.4},
 )
 
 # Mask more, at the cost of false positives.

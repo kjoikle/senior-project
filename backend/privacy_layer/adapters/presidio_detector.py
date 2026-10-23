@@ -5,12 +5,29 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from presidio_analyzer import AnalyzerEngine
+from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
 from presidio_analyzer.nlp_engine import NlpEngineProvider
 
 from privacy_layer.core.types import Span
 
 LANGUAGE = "en"
+
+
+def _username_recognizer() -> PatternRecognizer:
+    """USERNAME: "@handle" and Reddit-style "u/name". Presidio has no such type.
+
+    The lookbehinds keep the "@domain" of an email address and the "u/" inside
+    a URL path from matching.
+    """
+    return PatternRecognizer(
+        supported_entity="USERNAME",
+        supported_language=LANGUAGE,
+        patterns=[
+            Pattern("at_handle", r"(?<![\w.@])@[A-Za-z0-9_]{2,30}\b", 0.6),
+            Pattern("reddit_user", r"(?<![\w/])u/[A-Za-z0-9_-]{3,20}\b", 0.6),
+        ],
+        context=["handle", "username", "user", "follow", "twitter", "instagram", "tiktok", "reddit", "discord"],
+    )
 
 
 def _nlp_configuration(spacy_model: str) -> dict[str, object]:
@@ -83,6 +100,7 @@ class PresidioDetector:
     def __init__(self, config: PresidioConfig) -> None:
         nlp_engine = NlpEngineProvider(nlp_configuration=_nlp_configuration(config.spacy_model)).create_engine()
         self._engine = AnalyzerEngine(nlp_engine=nlp_engine, supported_languages=[LANGUAGE])
+        self._engine.registry.add_recognizer(_username_recognizer())
 
         unknown = set(config.entities) - set(self._engine.get_supported_entities(LANGUAGE))
         if unknown:

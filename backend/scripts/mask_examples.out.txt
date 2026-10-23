@@ -47,7 +47,7 @@ Format: original --> masked, then every span the detector returned (overlaps not
 [5] names / full name then first name only   (preset: default)
     Maya Chen is my sister. Maya is visiting next week.
   -->
-    [PERSON_1] is my sister. [PERSON_2] is visiting next week.
+    [PERSON_1] is my sister. [PERSON_1] is visiting next week.
   spans (type, score, text), before overlap resolution:
   PERSON             0.85  'Maya Chen'
   PERSON             0.85  'Maya'
@@ -142,9 +142,10 @@ Format: original --> masked, then every span the detector returned (overlaps not
 [16] names / username / handle   (preset: default)
     Follow me @mayachen92 or u/maya_c on reddit.
   -->
-    Follow me @mayachen92 or u/maya_c on reddit.
+    Follow me [USERNAME_1] or [USERNAME_2] on reddit.
   spans (type, score, text), before overlap resolution:
-    (none)
+  USERNAME           0.95  '@mayachen92'
+  USERNAME           0.95  'u/maya_c'
   round trip: OK
 ------------------------------------------------------------------------------
 [17] orgs / employer   (preset: default)
@@ -315,9 +316,9 @@ Format: original --> masked, then every span the detector returned (overlaps not
 [36] ids / passport   (preset: default)
     My passport number is 912803456.
   -->
-    My passport number is 912803456.
+    My passport number is [US_PASSPORT_1].
   spans (type, score, text), before overlap resolution:
-    (none)
+  US_PASSPORT        0.40  '912803456'
   round trip: OK
 ------------------------------------------------------------------------------
 [37] ids / driver's license   (preset: default)
@@ -332,9 +333,9 @@ Format: original --> masked, then every span the detector returned (overlaps not
 [38] ids / bank account   (preset: default)
     My bank account number is 123456789012.
   -->
-    My bank account number is 123456789012.
+    My bank account number is [US_BANK_NUMBER_1].
   spans (type, score, text), before overlap resolution:
-    (none)
+  US_BANK_NUMBER     0.40  '123456789012'
   round trip: OK
 ------------------------------------------------------------------------------
 [39] not covered / dates (DATE_TIME excluded)   (preset: default)

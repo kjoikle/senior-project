@@ -79,7 +79,11 @@ pipeline; `adapters` → core only; `app.py` → everything.
 
 **Vault.** `core/vault.py` holds the placeholder ↔ original mapping. It lives in `ConversationState`
 and never leaves the backend (never sent to the UI or the router).
-- Placeholders are stable per conversation, keyed `(entity_type, original)`.
+- Placeholders are stable per conversation. Lookups ignore case, whitespace and entity type, and a
+  multi-word PERSON also answers to its name parts ("Maya" → the `[PERSON_1]` of "Maya Chen"). A
+  placeholder restores to the longest form seen.
+- `mask()` also masks every known vault spelling found in the text (whole word, any case), so an
+  entity caught once stays masked when the detector misses it later.
 - The `[ENTITY_N]` format (`PLACEHOLDER_PATTERN`) is a contract shared by `mask()`, `unmask()`, and
   `frontend/src/lib/placeholders.ts`. Change all three together.
 - `unmask()` buffers from an unclosed `[` so placeholders split across stream chunks restore correctly.
