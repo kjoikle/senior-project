@@ -10,3 +10,4 @@ dist/
 build/
 !.env.example
 !.gitignore
+samconfig.toml

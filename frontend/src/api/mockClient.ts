@@ -83,6 +83,7 @@ export class MockChatClient implements ChatClient {
       user: { role: "user", clear: request.text, masked: userMasked },
       assistant: { role: "assistant", clear: unmaskForMock(replyMasked), masked: replyMasked },
       findings: [...findings],
+      unrestored: [],
     });
     for (const [type, n] of Object.entries(SCRIPTED_TURN.newEntities)) {
       view.entity_counts[type] = (view.entity_counts[type] ?? 0) + n;

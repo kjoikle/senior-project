@@ -35,6 +35,16 @@ export function AssistantMessage({ turn }: { turn: CachedTurn }) {
           </span>
         )}
       </div>
+      {turn.unrestored.length > 0 && (
+        <p className="flex max-w-[85%] items-start gap-1.5 text-xs text-muted-foreground">
+          <TriangleAlert className="mt-px size-3.5 shrink-0" />
+          <span>
+            {turn.unrestored.join(", ")} couldn't be matched to anything you wrote, so{" "}
+            {turn.unrestored.length === 1 ? "it's" : "they're"} shown as the model wrote{" "}
+            {turn.unrestored.length === 1 ? "it" : "them"}.
+          </span>
+        </p>
+      )}
       {config.showMaskedReplies && (
         <ViewToggle label="Raw masked reply (debug)" checked={showMasked} onCheckedChange={setShowMasked} disabled={!masked} />
       )}

@@ -25,7 +25,36 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 or "Hope" as PERSON. Vault re-masking only helps once a name has been caught in some turn. Seen in
 `scripts/mask_examples.py` and the DET-9 case in `scripts/fix_examples.py`. The reverse problem
 (masking the verb once the name is known) is MASK-9.
-**Direction:** a stronger NER model (DET-5), or context rules for capitalized common words.
+
+**Findings** (16 sentences on `en_core_web_lg`):
+- Caught: Bill, Grace, Joy, Sky, Frank, Pat, Sue, Mark, "Will Smith".
+- Missed: bare "Will", Hope, Rose, Faith, Dawn, lowercase "will". "Summer" came back as DATE.
+- False positive: "**Mark** the date" was tagged PERSON.
+- A lower threshold can't help. Presidio gives every spaCy entity a flat 0.85, and nothing new
+  appeared at threshold 0. spaCy's beam-search probabilities for the misses are 0.00–0.16, so the
+  model doesn't see them at all.
+- The tagger often marks the missed names as proper nouns (`PROPN`/`NNP`): "lunch with Will",
+  "my daughter Hope", Rose, Summer, Faith. It also gets the negatives right ("Will you help" is a
+  verb helper, "Hope you're well" a verb). It still misses sentence-initial "Will and Hope said…"
+  (tagged as a verb helper), "Dawn" (common noun) and lowercase names.
+
+**Direction**, in order:
+1. **Proper-noun + first-name-list recognizer.** A custom Presidio recognizer that reads spaCy's
+   POS tags from `nlp_artifacts`. A token tagged `PROPN`, found in a first-names list, and not
+   already inside another entity becomes PERSON at a modest score (below 0.85, above DEFAULT's
+   threshold). On the sentences above it recovers 5 of the 9 misses (counting "Summer") with no new
+   false positives. That's a tiny sample, and the names list has to keep out other proper nouns
+   ("Saturday"). Measure it with DET-4 before relying on it. Lives in `adapters/`, like the
+   USERNAME recognizer.
+2. **A stronger NER model** (DET-5): spaCy `trf`, a transformers model or GLiNER. These use more
+   context and are the likeliest fix for the ambiguous cases ("Will and Hope said…"). They need
+   torch and a 0.5–1.5 GB model, so try them in a separate venv first. Compare on the same
+   sentences plus the DET-4 set.
+3. **Last resort:** an LLM recognizer on local Ollama. It's the best at real ambiguity ("Will you…"
+   vs "Will said…") but adds latency to every turn.
+
+Some cases are ambiguous even to a person, so the goal is a measured precision/recall trade-off,
+not perfect detection.
 
 ## Medium
 
@@ -48,7 +77,8 @@ The model choice is undecided. Presets make swapping models a config change
 (`adapters/presidio_presets.py`), but only spaCy is implemented. Candidates: spaCy `lg` (current),
 `trf`, a transformers model (`presidio-analyzer[transformers]`), GLiNER (`[gliner]`), and possibly
 an LLM recognizer on local Ollama. `PresidioConfig` currently only takes a `spacy_model`, so other
-backends need a config field for the NLP engine. Depends on DET-4 for a fair comparison.
+backends need a config field for the NLP engine. Depends on DET-4 for a fair comparison. Include
+names that are also common words in the comparison: they're `lg`'s clearest weak spot (DET-9).
 
 ## Low
 

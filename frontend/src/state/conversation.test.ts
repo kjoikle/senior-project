@@ -11,6 +11,7 @@ const view: ConversationView = {
       user: { role: "user", clear: "I'm Alice", masked: "I'm [PERSON_1]" },
       assistant: { role: "assistant", clear: "Hi Alice", masked: "Hi [PERSON_1]" },
       findings: [],
+      unrestored: [],
     },
   ],
   entity_counts: { PERSON: 1 },
@@ -52,6 +53,22 @@ describe("conversationReducer", () => {
     expect(done.turns[1].assistant.masked).toBe("Nice city!");
     expect(done.turns[1].status).toBe("done");
     expect(isStreaming(done)).toBe(false);
+  });
+
+  it("records unrestored tokens on the streaming turn", () => {
+    const cache = run([
+      { kind: "hydrate", view },
+      { kind: "userSent", tempId: "tmp", text: "Write Alice a note" },
+      ...events(
+        { type: "masked", turn_id: "t2", text: "Write [PERSON_1] a note" },
+        { type: "token", text: "Dear Alice, from [CEO_NAME]" },
+        { type: "unrestored", tokens: ["[CEO_NAME]"] },
+        { type: "masked_reply", text: "Dear [PERSON_1], from [CEO_NAME]" },
+        { type: "done" },
+      ),
+    ]);
+    expect(cache.turns[0].unrestored).toEqual([]);
+    expect(cache.turns[1].unrestored).toEqual(["[CEO_NAME]"]);
   });
 
   it("marks the in-flight turn failed on error and leaves earlier turns alone", () => {

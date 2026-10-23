@@ -3,26 +3,21 @@
 Granular items for `pipeline.py`, `app.py`, the test suite and dev tooling. Severity levels and
 conventions are in [README.md](README.md).
 
-| ID     | Item                                 | Severity |
-| ------ | ------------------------------------ | -------- |
-| PIPE-3 | No direct-to-provider `Router`       | Medium   |
-| PIPE-4 | No endpoint to list conversations    | Medium   |
-| PIPE-5 | Conversations are lost on restart    | Medium   |
-| PIPE-6 | Conversations can't be deleted       | Medium   |
-| PIPE-1 | `analyze()` blocks the event loop    | Low      |
-| PIPE-2 | Fakes not type-checked against ports | Low      |
+| ID      | Item                                   | Severity |
+| ------- | -------------------------------------- | -------- |
+| PIPE-11 | No way to unmask a span before sending | Medium   |
+| PIPE-4  | No endpoint to list conversations      | Medium   |
+| PIPE-5  | Conversations are lost on restart      | Medium   |
+| PIPE-6  | Conversations can't be deleted         | Medium   |
+| PIPE-8  | Proxy secrets and abuse limits         | Medium   |
+| PIPE-10 | Full history is resent every turn      | Medium   |
+| PIPE-1  | `analyze()` blocks the event loop      | Low      |
+| PIPE-2  | Fakes not type-checked against ports   | Low      |
+| PIPE-7  | Routers don't stream                   | Low      |
 
 ---
 
 ## Medium
-
-### PIPE-3. No direct-to-provider `Router`
-
-`app.py` still wires `EchoRouter`, which replies with the masked prompt. The HTTP layer and UI work
-end to end, but nothing reaches a real model. Handoff build step 2.
-**Direction:** an adapter in `adapters/` implementing `Router.stream` over a provider SDK's
-streaming API, with the credential read from the environment (fail closed if it's missing), and a
-one-line swap in `app.py`.
 
 ### PIPE-4. No endpoint to list conversations
 
@@ -61,6 +56,40 @@ deleting is the only way for a user to remove PII the layer has stored.
 **Direction:** `DELETE /conversations/{id}` → `Pipeline.delete_conversation()` → a `delete()`
 method on the store port. The file store should delete the file, not just mark it.
 
+### PIPE-8. Proxy secrets and abuse limits
+
+`router-lambda/` keeps the provider key and the proxy token in Lambda environment variables (from
+`NoEcho` SAM parameters), and its function URL is public apart from the bearer-token check. Anyone
+with the token can spend the provider credits, and nothing caps the request rate.
+**Direction:** move both secrets to Secrets Manager or SSM SecureString, read them at cold start,
+and make rotation a documented step. Cap spend with a per-token rate limit, or reserved
+concurrency once the account quota allows it (new accounts can't reserve any), plus the provider's
+own usage limit. Per-user credentials are the anonymous-credentials work (handoff build step 5).
+
+### PIPE-11. No way to unmask a span before sending
+
+Backend half of the high-priority [User-controlled masking](README.md#user-controlled-masking)
+initiative (frontend: UI-5). Every detected span is masked, including the subject of the question
+(P-1; test cases 1.4 and 4.2).
+**Direction:** a preview call that runs `mask()` without committing anything and returns the
+spans (offsets, entity type, placeholder). `ChatRequest` then carries the user's per-span overrides
+(e.g. offsets to send in clear text), and `mask()` applies them. The backend still decides: it
+validates overrides against its own detection and never accepts masked text from the UI. Record
+overrides on the `TurnRecord` so the report can show what was sent in clear text by choice. These
+are boundary-type changes (`core/types.py`, `npm run gen:types`), so treat them as a design change
+per the handoff doc.
+
+### PIPE-10. Full history is resent every turn
+
+`Pipeline.handle_turn` builds each prompt from the masked side of every earlier turn plus the new
+message, with no limit. Cost and latency grow with conversation length. Once the history exceeds
+the model's context window, the provider returns 400 and every later turn in that conversation
+fails.
+**Direction:** a history budget applied when the prompt is built (keep the newest turns that fit,
+counted roughly by characters or with a tokenizer), possibly as a `Transform`. Later, summarize
+dropped turns with the local model. Decide whether the UI should show that older turns weren't
+sent.
+
 ## Low
 
 ### PIPE-1. `analyze()` blocks the event loop
@@ -78,3 +107,13 @@ adapter is passed into `Pipeline` (i.e. `app.py`). `tests/test_skeleton.py::make
 `# type: ignore[arg-type]`, so the fakes are never checked against their ports.
 **Direction:** a test module with assignments like `_: type[Detector] = FakeDetector`, one per
 adapter.
+
+### PIPE-7. Routers don't stream
+
+`ProxyRouter` and `OpenAIRouter` wait for the whole reply and yield it as one chunk, so the UI shows
+the pending indicator for the full generation time. Nothing else depends on this: the `Router`
+port, `unmask()` and the SSE events already handle any chunking.
+**Direction:** `OpenAIRouter` sends `stream: true` and parses the SSE deltas with
+`httpx.AsyncClient.stream`. For the proxy, use Lambda response streaming (`InvokeMode:
+RESPONSE_STREAM`). It's native only on Node.js, so a Python handler needs the Lambda Web Adapter.
+Both are changes inside the adapter and `router-lambda/`, not the port.

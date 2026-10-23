@@ -6,31 +6,75 @@ are in api.py. Serve with:
 
     uvicorn privacy_layer.app:app --port 8000
 
+Settings come from environment variables. backend/.env (gitignored; copy
+.env.example) is loaded first, and anything already set in the shell wins.
+
 PRIVACY_LAYER_CORS_ORIGINS (comma-separated) sets which UI origins may call it.
+
+PRIVACY_LAYER_ROUTER picks where masked prompts go:
+    echo    (default) replies with the masked prompt; no network
+    openai  direct to an OpenAI-compatible API: OPENAI_API_KEY, OPENAI_MODEL,
+            optional OPENAI_BASE_URL (e.g. https://openrouter.ai/api/v1)
+    proxy   our hosted proxy (router-lambda/): PRIVACY_LAYER_PROXY_URL,
+            PRIVACY_LAYER_PROXY_TOKEN
+A missing variable stops startup rather than falling back (fail closed).
 """
 
 from __future__ import annotations
 
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 from privacy_layer.adapters import presidio_presets
 from privacy_layer.adapters.fakes import EchoRouter, FakeRiskAnalyzer
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
+from privacy_layer.adapters.openai_router import OPENAI_BASE_URL, OpenAIRouter
 from privacy_layer.adapters.presidio_detector import PresidioDetector
+from privacy_layer.adapters.proxy_router import ProxyRouter
 from privacy_layer.api import create_app
+from privacy_layer.core.ports import Router
 from privacy_layer.pipeline import Pipeline
+from privacy_layer.steps.system_prompt import add_system_prompt
 
 DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
 def build_pipeline() -> Pipeline:
     return Pipeline(
         detector=PresidioDetector(presidio_presets.DEFAULT),
         risk=FakeRiskAnalyzer(),
-        router=EchoRouter(),
+        router=build_router(),
         store=InMemoryConversationStore(),
-        transforms=[],
+        transforms=[add_system_prompt],
     )
+
+
+def build_router() -> Router:
+    kind = os.environ.get("PRIVACY_LAYER_ROUTER", "echo")
+    if kind == "echo":
+        return EchoRouter()
+    if kind == "openai":
+        return OpenAIRouter(
+            _required("OPENAI_API_KEY"),
+            _required("OPENAI_MODEL"),
+            base_url=os.environ.get("OPENAI_BASE_URL", OPENAI_BASE_URL),
+        )
+    if kind == "proxy":
+        return ProxyRouter(
+            _required("PRIVACY_LAYER_PROXY_URL"), _required("PRIVACY_LAYER_PROXY_TOKEN")
+        )
+    raise RuntimeError(f"Unknown PRIVACY_LAYER_ROUTER: {kind!r}")
+
+
+def _required(name: str) -> str:
+    value = os.environ.get(name, "")
+    if not value:
+        raise RuntimeError(f"{name} must be set for PRIVACY_LAYER_ROUTER")
+    return value
 
 
 def cors_origins() -> list[str]:

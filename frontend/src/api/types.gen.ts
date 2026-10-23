@@ -4,7 +4,16 @@ export type WireTypes =
   | ChatRequest
   | ConversationCreated
   | ConversationView
-  | (MaskedEvent | TokenEvent | FindingEvent | StatusEvent | ErrorEvent | MaskedReplyEvent | DoneEvent);
+  | (
+      | MaskedEvent
+      | TokenEvent
+      | FindingEvent
+      | StatusEvent
+      | ErrorEvent
+      | UnrestoredEvent
+      | MaskedReplyEvent
+      | DoneEvent
+    );
 
 export interface ChatRequest {
   conversation_id: string;
@@ -26,6 +35,7 @@ export interface TurnView {
   user: MessageView;
   assistant: MessageView;
   findings: Finding[];
+  unrestored: string[];
 }
 export interface MessageView {
   role: "system" | "user" | "assistant";
@@ -71,6 +81,15 @@ export interface StatusEvent {
 export interface ErrorEvent {
   type: "error";
   message: string;
+}
+/**
+ * Placeholder-like tokens still in the clear reply after unmasking: ones
+ * the model made up ([CEO_NAME]) or rewrote so the vault didn't recognize
+ * them. Sent once, before `masked_reply`, only when there are any.
+ */
+export interface UnrestoredEvent {
+  type: "unrestored";
+  tokens: string[];
 }
 /**
  * The whole reply as the provider sent it, before unmasking. Debug view;

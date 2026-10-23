@@ -38,7 +38,9 @@ happens inside a stage is that stage's business. All boundary types live in
 The load-bearing distinction is **clear text (`str`) vs. `MaskedText`**. The
 router accepts only `MaskedPrompt`, which holds only `MaskedText`, and the only
 producer of `MaskedText` is the masking step. Under mypy, sending clear text
-upstream is a type error rather than a runtime ordering mistake.
+upstream is a type error rather than a runtime ordering mistake. (The one
+exception is the fixed system prompt in `steps/system_prompt.py`: a reviewed
+constant containing no user input.)
 
 New capabilities of the form "masked prompt in, masked prompt out" (compress,
 noise, stylometric rewrite) are `Transform`s appended to a list in the
@@ -153,7 +155,7 @@ are what must survive.
 | Transport     | HTTP POST + SSE                     | One-directional streaming; simpler than WebSockets                  |
 | PII detection | Presidio                            | Behind `Detector`                                                   |
 | Risk analysis | Local model via Ollama              | Behind `RiskAnalyzer`                                               |
-| Routing       | Direct to provider                  | Behind `Router`; proxy and anonymous-credential backends come later |
+| Routing       | Lambda proxy, or direct to provider | Behind `Router`; OpenAI-compatible API, non-streaming for now       |
 | Contracts     | Pydantic models, TS types generated | Hand-maintained parallel types drift within weeks                   |
 
 ### Not microservices
@@ -178,7 +180,7 @@ ChatRequest{conversation_id, text}              UI -> backend
   |-> RiskAnalyzer                -> Finding*      concurrent side branch
   -> Router.stream                -> MaskedText chunks
   -> unmask(chunks, Vault)        -> str chunks
-  -> Event: masked | token | finding | status | error | masked_reply | done   SSE to the UI
+  -> Event: masked | token | finding | status | error | unrestored | masked_reply | done   SSE to the UI
 ```
 
 Risk is a side branch, not a step in the chain: it runs concurrently and never
@@ -245,7 +247,8 @@ For a full install with Presidio, see `backend/README.md`.
    `GET /conversations/{id}` (`ConversationView`), `GET /health`. Router with a
    direct-to-provider implementation. End-to-end streaming from UI to provider
    and back. **(HTTP layer done: `api.py`, served from `app.py`, and the
-   frontend's `httpClient.ts`. The router is still `EchoRouter`.)**
+   frontend's `httpClient.ts`. Router done: `OpenAIRouter`, non-streaming, with
+   one-chunk replies that the stream shape handles unchanged.)**
 3. Masking step + vault. Round trip correct under streaming, including split
    placeholders. **(Done at a basic level: `PresidioDetector` behind `Detector`,
    wired in `app.py`; see `docs/presidio-reference.md`. Open work in
@@ -255,6 +258,8 @@ For a full install with Presidio, see `backend/README.md`.
    reports what could be inferred about the user beyond PII. The type and the
    report section exist; nothing produces them yet.
 5. Alternate router implementations (hosted proxy, then anonymous credentials).
+   **(Hosted proxy done: `router-lambda/`, an AWS Lambda that holds the
+   provider key, behind `ProxyRouter`.)**
 6. Packaging, if desktop distribution is in scope.
 
 Steps 1 and 2 should be boring and fast. If they aren't, the abstraction is

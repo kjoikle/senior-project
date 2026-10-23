@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: privacy-layer router proxy. Holds the provider key; forwards masked prompts.
+
+Parameters:
+  ProxyToken:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Bearer token the local backend sends (PRIVACY_LAYER_PROXY_TOKEN).
+  OpenAIApiKey:
+    Type: String
+    NoEcho: true
+    Description: Provider API key (OpenAI, or OpenRouter with OpenAIBaseUrl changed).
+  OpenAIModel:
+    Type: String
+    Default: gpt-4o-mini
+    Description: Model the proxy uses. Chosen here, not by the client, so the proxy controls cost.
+  OpenAIBaseUrl:
+    Type: String
+    Default: https://api.openai.com/v1
+    Description: Any OpenAI-compatible API, e.g. https://openrouter.ai/api/v1
+
+Resources:
+  RouterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 60
+      FunctionUrlConfig:
+        AuthType: NONE # the bearer token is checked in the handler
+        InvokeMode: BUFFERED
+      Environment:
+        Variables:
+          PROXY_TOKEN: !Ref ProxyToken
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+          OPENAI_MODEL: !Ref OpenAIModel
+          OPENAI_BASE_URL: !Ref OpenAIBaseUrl
+
+  RouterLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${RouterFunction}
+      RetentionInDays: 7
+
+Outputs:
+  FunctionUrl:
+    Description: Set this as PRIVACY_LAYER_PROXY_URL in the backend.
+    Value: !GetAtt RouterFunctionUrl.FunctionUrl

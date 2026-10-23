@@ -9,7 +9,8 @@ Two kinds of types live here:
 
 MaskedText vs. str is the load-bearing distinction. The router only accepts
 MaskedPrompt, which only holds MaskedText, and the only producer of MaskedText
-is the masking step. Under mypy, sending clear text upstream is a type error.
+is the masking step (plus the fixed constant in steps/system_prompt.py, which
+holds no user input). Under mypy, sending clear text upstream is a type error.
 """
 
 from __future__ import annotations
@@ -106,6 +107,7 @@ class TurnView(OutboundModel):
     user: MessageView
     assistant: MessageView
     findings: list[Finding]
+    unrestored: list[str]  # placeholder-like tokens left in the clear reply
 
 
 class ConversationView(OutboundModel):
@@ -146,6 +148,15 @@ class ErrorEvent(OutboundModel):
     message: str
 
 
+class UnrestoredEvent(OutboundModel):
+    """Placeholder-like tokens still in the clear reply after unmasking: ones
+    the model made up ([CEO_NAME]) or rewrote so the vault didn't recognize
+    them. Sent once, before `masked_reply`, only when there are any."""
+
+    type: Literal["unrestored"] = "unrestored"
+    tokens: list[str]
+
+
 class MaskedReplyEvent(OutboundModel):
     """The whole reply as the provider sent it, before unmasking. Debug view;
     sent just before `done`."""
@@ -165,6 +176,7 @@ Event = Annotated[
         FindingEvent,
         StatusEvent,
         ErrorEvent,
+        UnrestoredEvent,
         MaskedReplyEvent,
         DoneEvent,
     ],
@@ -192,6 +204,7 @@ class TurnRecord:
     user: HistoryEntry
     assistant: HistoryEntry
     findings: list[Finding] = field(default_factory=list)
+    unrestored: list[str] = field(default_factory=list)
 
 
 @dataclass

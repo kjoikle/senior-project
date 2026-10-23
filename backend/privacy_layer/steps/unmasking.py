@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import AsyncIterator
 
 from privacy_layer.core.types import MaskedText
@@ -10,6 +11,18 @@ from privacy_layer.core.vault import (
     PLACEHOLDER_PATTERN,
     Vault,
 )
+
+# Bracketed all-caps tokens: a placeholder the vault didn't recognize, or a
+# template blank the model made up ([CEO_NAME], [INIT_1]). Not markdown link
+# text ("[API](...)").
+_UNRESTORED_PATTERN = re.compile(r"\[[A-Z][A-Z0-9_]+\](?!\()")
+
+
+def unrestored_tokens(clear_reply: str) -> list[str]:
+    """Placeholder-like tokens left in a reply after unmasking, first occurrence
+    order, without duplicates. Known placeholders are already restored by then,
+    so anything left over will be shown to the user as-is."""
+    return list(dict.fromkeys(_UNRESTORED_PATTERN.findall(clear_reply)))
 
 
 async def unmask(chunks: AsyncIterator[MaskedText], vault: Vault) -> AsyncIterator[str]:

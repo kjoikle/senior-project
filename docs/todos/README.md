@@ -39,14 +39,37 @@ Severity applies to granular items.
 
 ## Initiatives
 
-| Initiative                                                                        | Status  | Granular items                     |
-| --------------------------------------------------------------------------------- | ------- | ---------------------------------- |
-| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6, 7, 8, 9                 |
-| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, DET-6, DET-9                |
-| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                       |
-| [HTTP layer and a real router](#http-layer-and-a-real-router)                     | Next    | PIPE-3 (handoff build step 2)      |
-| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Planned | none yet (handoff build step 4)    |
-| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Planned | PIPE-4, PIPE-5, PIPE-6, UI-3, UI-4 |
+| Initiative                                                                        | Status                  | Granular items                     |
+| --------------------------------------------------------------------------------- | ----------------------- | ---------------------------------- |
+| [User-controlled masking](#user-controlled-masking)                               | **Next, high priority** | PIPE-11, UI-5                      |
+| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active                  | MASK-4, 6, 7, 8, 9, 10, 11         |
+| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active                  | DET-3, DET-6, DET-9                |
+| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned                 | DET-4, DET-5                       |
+| [Routing](#routing)                                                               | Active                  | PIPE-7, 8, 10                      |
+| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Planned                 | none yet (handoff build step 4)    |
+| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Planned                 | PIPE-4, PIPE-5, PIPE-6, UI-3, UI-4 |
+
+### User-controlled masking
+
+**High priority, next up.** The detector can't tell an entity that identifies the user from one
+that is the subject of the question
+([P-1](../problem-points.md#p-1-masking-the-subject-of-the-question)). Manual testing hit this
+twice: "Translate to Spanish" sent `[NRP_1]`, so the model didn't know the language (test 1.4),
+and "Who is the CEO of Apple?" sent `[ORGANIZATION_1]`, so it couldn't answer (test 4.2). An allow
+list can't fix this safely, because "I work at Apple" should stay masked. Only the user knows
+which case they're in.
+
+- **Before sending (first):** preview the masked message and unmask (or mask) individual spans,
+  then send.
+- **Settings (later):** pick a coverage level (mapped to presets) or turn entity types on or off,
+  e.g. stop masking cities while still masking street addresses.
+
+Needs care with the "UI is a client, not a participant" invariant: the UI sends a user *choice*
+and the backend makes and enforces every masking decision. Open questions: whether a span unmasked
+once stays unmasked for the conversation (it interacts with `mask()` re-masking known vault
+spellings), and how the risk panel should flag what the user chose to send in clear text.
+
+Granular items: PIPE-11 in [pipeline.md](pipeline.md), UI-5 in [frontend.md](frontend.md).
 
 ### Harden masking and the vault
 
@@ -63,7 +86,8 @@ Granular items: [masking.md](masking.md), all of it.
 
 Get the current spaCy `lg` setup catching what it should and not masking what it shouldn't:
 a custom recognizer for street addresses, an allow list for recurring false positives, and names
-that are also common words. `scripts/mask_examples.py`, `scripts/fix_examples.py` and `try_mask`
+that are also common words (first try a recognizer that uses POS tags and a first-names list; DET-9
+lists the further options). `scripts/mask_examples.py`, `scripts/fix_examples.py` and `try_mask`
 are the tools for finding cases.
 
 Granular items: DET-3, DET-6, DET-9 in [detector.md](detector.md).
@@ -76,12 +100,16 @@ recognizer. The evaluation comes first; without it the comparison is guesswork.
 
 Granular items: DET-4, DET-5 in [detector.md](detector.md).
 
-### HTTP layer and a real router
+### Routing
 
-Handoff build step 2. The endpoints (`api.py`) and the frontend's `httpClient.ts` are done; what's
-left is a direct-to-provider `Router` replacing `EchoRouter`.
+Handoff build steps 2 and 5. Masked prompts reach a real model through `OpenAIRouter` (direct, for
+development) or `ProxyRouter` → `router-lambda/` (a hosted proxy that holds the provider key),
+selected by `PRIVACY_LAYER_ROUTER` in `app.py`. Every prompt starts with a fixed system message
+explaining placeholders (`steps/system_prompt.py`). What's left: streaming, hardening the proxy,
+bounding the history, and then anonymous credentials. Manual test cases are in
+[test-conversations.md](../test-conversations.md).
 
-Granular items: PIPE-3 in [pipeline.md](pipeline.md).
+Granular items: PIPE-7, PIPE-8, PIPE-10 in [pipeline.md](pipeline.md).
 
 ### Risk analysis and inferences
 
@@ -113,7 +141,4 @@ Granular items: PIPE-4, PIPE-5, PIPE-6 in [pipeline.md](pipeline.md); UI-3, UI-4
 
 Not committed to. Promote to an initiative once it's decided.
 
-- **User-controlled masking.** Let users pick a coverage level for PII masking (e.g. map to presets
-  or entity sets), and directly mask or unmask individual spans of their message in the UI before
-  sending. Needs care with the "UI is a client, not a participant" invariant: the UI would send a
-  user choice, and the backend would still make and enforce every masking decision.
+_None right now._

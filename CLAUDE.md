@@ -15,7 +15,19 @@ conventions. Granular gaps live in one file per layer (`masking.md`, `detector.m
 `frontend.md`) with IDs like `MASK-3` and a High / Medium / Low severity. Whenever you finish an
 item, delete it (and its link from any initiative). Whenever you discover a gap, leak or deferred
 decision, add it to the matching layer file with a severity. A `TODO` in code should have a
-matching entry there. Also update `docs/presidio-reference.md` §5 when detector wiring or presets change.
+matching entry there. Design risks and trade-offs where the layer works badly for users even though
+nothing is broken (e.g. masking the city a question is about) go in `docs/problem-points.md` as
+`P-N` entries. Also update `docs/presidio-reference.md` §5 when detector wiring or presets change.
+
+`docs/devlog.md` is a short reminder log of **major** decisions only: a new component or service,
+a change to pipeline behavior (e.g. adding the system prompt, the Lambda router), or a choice that
+took real deliberation. Skip small fixes, config tweaks and debugging results. Keep each entry to a
+few lines, newest first.
+
+## Keep docs/devlog.md current
+
+Whenever we make a design decision or get a notable test result, add a dated entry to the top of
+`docs/devlog.md`: a one-line issue and a one-to-two-line decision or result. Keep it concise.
 
 ## Commands
 
@@ -32,6 +44,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
 
 .venv/bin/python -m privacy_layer.try_mask [--preset NAME] "text"   # detector/mask/unmask smoke test
 .venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload        # serve the HTTP API
+.venv/bin/pytest ../router-lambda/tests                              # router proxy (Lambda) handler
 ```
 
 All three checks (pytest, mypy, lint-imports) must also pass with **only** `.[dev]` installed, without
@@ -61,7 +74,9 @@ message as sent) and ends with `masked_reply` then `done`.
 **Clear vs. masked text is a type distinction.** `MaskedText` is a `NewType` over `str`, only
 `steps/masking.py::mask()` produces it, and the `Router` only accepts `MaskedPrompt` (which holds
 only `MaskedText`). mypy strict mode plus the pydantic plugin's `init_typed` make sending clear text
-upstream a type error. Don't weaken this with casts.
+upstream a type error. Don't weaken this with casts. The one exception is `SYSTEM_PROMPT` in
+`steps/system_prompt.py`, a constant with no user input, which the `add_system_prompt` transform
+prepends to every prompt (never stored in history).
 
 **Ports and adapters with one composition root.**
 - `core/ports.py` holds the `Protocol` interfaces: `Detector`, `RiskAnalyzer`, `Router`, `ConversationStore`.
@@ -108,7 +123,11 @@ render cache.
 ## Current status
 
 Build-order steps are in `docs/handoff.md`:
-- **Done:** the skeleton, basic Presidio masking, and the HTTP layer (`api.py`) with a real
-  `httpClient.ts`. The UI runs end to end with `VITE_API_MODE=http`.
-- **Still fakes in `app.py`:** `EchoRouter` (replies with the masked prompt, so the UI shows the
-  user's message restored) and `FakeRiskAnalyzer`.
+- **Done:** the skeleton, basic Presidio masking, the HTTP layer (`api.py`) with a real
+  `httpClient.ts`, and non-streaming routers. The UI runs end to end with `VITE_API_MODE=http`.
+- **Routers** are picked in `app.py` by `PRIVACY_LAYER_ROUTER` (set in `backend/.env`, gitignored;
+  template in `backend/.env.example`; shell variables override it): `echo` (default, replies with the
+  masked prompt), `openai` (`adapters/openai_router.py`, direct to any OpenAI-compatible API), or
+  `proxy` (`adapters/proxy_router.py` → `router-lambda/`, an AWS Lambda holding the provider key;
+  deploy steps in `router-lambda/README.md`). They yield the whole reply as one chunk (PIPE-7).
+- **Still a fake in `app.py`:** `FakeRiskAnalyzer`.

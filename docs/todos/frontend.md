@@ -4,6 +4,7 @@ Granular items for `frontend/`. Severity levels and conventions are in [README.m
 
 | ID   | Item                                      | Severity |
 | ---- | ----------------------------------------- | -------- |
+| UI-5 | No masked preview before sending          | Medium   |
 | UI-3 | No way to see or switch conversations     | Medium   |
 | UI-2 | Improve the UI styling                    | Low      |
 | UI-4 | New chat creates two conversations in dev | Low      |
@@ -11,6 +12,15 @@ Granular items for `frontend/`. Severity levels and conventions are in [README.m
 ---
 
 ## Medium
+
+### UI-5. No masked preview before sending
+
+Frontend half of the high-priority [User-controlled masking](README.md#user-controlled-masking)
+initiative (backend: PIPE-11).
+**Direction:** in the composer, show the backend's preview of the message with each detected span
+highlighted, and let the user click a span to send it in clear text (or mark extra text to mask).
+Then send the message with the overrides. The UI only collects the choice; masking stays in the
+backend.
 
 ### UI-3. No way to see or switch conversations
 

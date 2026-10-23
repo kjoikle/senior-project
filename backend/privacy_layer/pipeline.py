@@ -38,9 +38,10 @@ from privacy_layer.core.types import (
     TokenEvent,
     TurnRecord,
     TurnView,
+    UnrestoredEvent,
 )
 from privacy_layer.steps.masking import mask
-from privacy_layer.steps.unmasking import unmask
+from privacy_layer.steps.unmasking import unmask, unrestored_tokens
 
 
 @dataclass
@@ -73,6 +74,7 @@ class Pipeline:
                     user=_message_view(t.user),
                     assistant=_message_view(t.assistant),
                     findings=list(t.findings),
+                    unrestored=list(t.unrestored),
                 )
                 for t in state.turns
             ],
@@ -129,6 +131,11 @@ class Pipeline:
             finally:
                 risk_task.cancel()
 
+            # Tokens unmasking couldn't restore would otherwise reach the user unexplained.
+            unrestored = unrestored_tokens("".join(clear_reply))
+            if unrestored:
+                yield UnrestoredEvent(tokens=unrestored)
+
             yield MaskedReplyEvent(text=MaskedText("".join(masked_reply)))
 
             # Commit only after the whole turn succeeded.
@@ -142,6 +149,7 @@ class Pipeline:
                         masked=MaskedText("".join(masked_reply)),
                     ),
                     findings=findings,
+                    unrestored=unrestored,
                 )
             )
             self.store.save(state)

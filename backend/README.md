@@ -32,9 +32,26 @@ the handoff doc. `app.py` does need it.
 .venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload
 ```
 
-Endpoints are in `privacy_layer/api.py`. The router is still `EchoRouter`, which replies with the
-masked prompt, so each reply is your own message with the placeholders restored. To use it from
-the UI, run `VITE_API_MODE=http npm run dev` in `frontend/`. Allowed UI origins default to
+Endpoints are in `privacy_layer/api.py`. `PRIVACY_LAYER_ROUTER` picks where masked prompts go:
+
+| Value            | Router                                              | Needs                                                            |
+| ---------------- | --------------------------------------------------- | ---------------------------------------------------------------- |
+| `echo` (default) | replies with your own message, placeholders restored | nothing                                                          |
+| `openai`         | direct to OpenAI (or any compatible API)            | `OPENAI_API_KEY`, `OPENAI_MODEL`, optional `OPENAI_BASE_URL`     |
+| `proxy`          | the hosted proxy in `router-lambda/`                | `PRIVACY_LAYER_PROXY_URL`, `PRIVACY_LAYER_PROXY_TOKEN`           |
+
+Put these in `backend/.env`, which is gitignored, so keys never get committed:
+
+```sh
+cp .env.example .env    # then fill in the router and its keys
+```
+
+`app.py` loads the file at startup, both under `uvicorn` and `../dev.sh`. A variable set in the
+shell overrides the file, e.g. `PRIVACY_LAYER_ROUTER=echo ./dev.sh` for a quick run without
+spending credits. A missing variable stops the server at startup instead of falling back.
+
+To deploy the proxy, see [`router-lambda/README.md`](../router-lambda/README.md). To use the
+backend from the UI, run `VITE_API_MODE=http npm run dev` in `frontend/`. Allowed UI origins default to
 `http://localhost:5173` and `http://127.0.0.1:5173`; override them with
 `PRIVACY_LAYER_CORS_ORIGINS` (comma-separated). State is in memory and lost on restart.
 

@@ -25,6 +25,7 @@ function turn(id: string, userMasked: string, assistantMasked: string, findings:
     user: { role: "user", masked: userMasked, clear: unmaskForMock(userMasked) },
     assistant: { role: "assistant", masked: assistantMasked, clear: unmaskForMock(assistantMasked) },
     findings,
+    unrestored: [],
   };
 }
 

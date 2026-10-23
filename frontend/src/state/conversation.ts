@@ -49,6 +49,7 @@ export function conversationReducer(cache: ConversationCache, action: Action): C
             user: { role: "user", clear: action.text, masked: "" },
             assistant: { role: "assistant", clear: "", masked: "" },
             findings: [],
+            unrestored: [],
             status: "streaming",
           },
         ],
@@ -70,6 +71,8 @@ function applyEvent(turn: CachedTurn, event: Event): CachedTurn {
       return { ...turn, findings: [...turn.findings, event.finding] };
     case "status":
       return { ...turn, statusMessage: event.message };
+    case "unrestored":
+      return { ...turn, unrestored: event.tokens };
     case "masked_reply":
       return { ...turn, assistant: { ...turn.assistant, masked: event.text } };
     case "error":
