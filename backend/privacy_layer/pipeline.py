@@ -3,18 +3,23 @@
     ChatRequest
       -> mask (Detector + Vault)          -> MaskedPrompt
       -> transforms*                      -> MaskedPrompt
-      |-> RiskAnalyzer (concurrent)       -> Finding*
+      |-> RiskAnalyzer (concurrent)       -> Finding*   (new user message only)
       -> Router                           -> MaskedText chunks
       -> unmask (Vault)                   -> clear text chunks
       -> Event stream to the UI
 
 The shape is straight-line code on purpose. Implementations behind each port
 are swapped in app.py; new same-type steps go in `transforms`.
+
+Risk analysis is not a privacy step: masking already decided what goes
+upstream. So unlike every other failure, a failed analyzer doesn't fail the
+turn; the turn is marked `risk_unavailable` and the UI says so.
 """
 
 from __future__ import annotations
 
 import asyncio
+import logging
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator, Sequence
 from dataclasses import dataclass, field
@@ -29,6 +34,7 @@ from privacy_layer.core.types import (
     Finding,
     FindingEvent,
     HistoryEntry,
+    InferenceReport,
     MaskedEvent,
     MaskedMessage,
     MaskedPrompt,
@@ -38,6 +44,7 @@ from privacy_layer.core.types import (
     MessageView,
     PreviewRequest,
     PreviewSpan,
+    RiskUnavailableEvent,
     TokenEvent,
     TurnRecord,
     TurnView,
@@ -45,7 +52,10 @@ from privacy_layer.core.types import (
 )
 from privacy_layer.core.vault import normalize_spelling
 from privacy_layer.steps.masking import analyze, apply, apply_with_placeholders
+from privacy_layer.steps.risk import check_quotes
 from privacy_layer.steps.unmasking import unmask, unrestored_tokens
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -80,11 +90,11 @@ class Pipeline:
                     findings=list(t.findings),
                     unrestored=list(t.unrestored),
                     kept_clear=list(t.kept_clear),
+                    risk_unavailable=t.risk_unavailable,
                 )
                 for t in state.turns
             ],
             entity_counts=state.vault.entity_counts(),
-            inferences=[],
             kept_clear=sorted(state.kept_clear),
         )
 
@@ -111,6 +121,35 @@ class Pipeline:
             masked=masked,
         )
 
+    async def inferences(self, conversation_id: str) -> InferenceReport:
+        """What could be inferred about the user from the whole masked
+        conversation. Computed on demand and cached until the next turn. Raises
+        KeyError for an unknown id, and whatever the analyzer raises."""
+        state = self.store.get(conversation_id)
+        turns = list(state.turns)  # a turn may commit while the model runs
+        cache = state.inference_cache
+        if cache is not None and cache.turn_count == len(turns):
+            return cache
+        messages = [
+            MaskedMessage(role=entry.role, content=entry.masked)
+            for t in turns
+            for entry in (t.user, t.assistant)
+        ]
+        inferences = await self.risk.infer(messages) if messages else []
+        report = InferenceReport(inferences=inferences, turn_count=len(turns))
+        state.inference_cache = report
+        self.store.save(state)
+        return report
+
+    async def _findings(self, message: MaskedText) -> list[Finding] | None:
+        """The risk branch. None means the analyzer failed."""
+        try:
+            return check_quotes(await self.risk.analyze(message), message)
+        except Exception as e:
+            # Type only: an adapter's message could quote the prompt.
+            logger.warning("risk analysis failed: %s", type(e).__name__)
+            return None
+
     async def handle_turn(self, request: ChatRequest) -> AsyncGenerator[Event, None]:
         """Run one turn. Raises on any failure; the turn is then not recorded."""
         lock = self._locks.setdefault(request.conversation_id, asyncio.Lock())
@@ -134,10 +173,10 @@ class Pipeline:
             for transform in self.transforms:
                 prompt = transform(prompt)
 
-            risk_task = asyncio.create_task(self.risk.analyze(prompt))
+            risk_task = asyncio.create_task(self._findings(masked_user))
             masked_reply: list[str] = []
             clear_reply: list[str] = []
-            findings: list[Finding] = []  # set once the risk branch finishes
+            findings: list[Finding] | None = []  # set once the risk branch finishes
 
             async def recorded(chunks: AsyncIterator[MaskedText]) -> AsyncIterator[MaskedText]:
                 async for chunk in chunks:
@@ -153,12 +192,12 @@ class Pipeline:
                     if risk_task.done() and not findings_sent:
                         findings_sent = True
                         findings = risk_task.result()
-                        for finding in findings:
-                            yield FindingEvent(finding=finding)
+                        for event in _risk_events(findings):
+                            yield event
                 if not findings_sent:
                     findings = await risk_task
-                    for finding in findings:
-                        yield FindingEvent(finding=finding)
+                    for event in _risk_events(findings):
+                        yield event
             finally:
                 risk_task.cancel()
 
@@ -179,14 +218,21 @@ class Pipeline:
                         clear="".join(clear_reply),
                         masked=MaskedText("".join(masked_reply)),
                     ),
-                    findings=findings,
+                    findings=findings or [],
                     unrestored=unrestored,
                     kept_clear=list(dict.fromkeys(s.spelling for s in spans if s.kept_clear)),
+                    risk_unavailable=findings is None,
                 )
             )
             state.kept_clear = keep_clear
             self.store.save(state)
             yield DoneEvent()
+
+
+def _risk_events(findings: list[Finding] | None) -> list[Event]:
+    if findings is None:
+        return [RiskUnavailableEvent()]
+    return [FindingEvent(finding=f) for f in findings]
 
 
 def _message_view(entry: HistoryEntry) -> MessageView:

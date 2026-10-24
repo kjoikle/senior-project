@@ -11,6 +11,7 @@ NEXT PRIORITY: AWS Lambda setup
 | [masking.md](masking.md)   | `steps/masking.py`, `steps/unmasking.py`, `core/vault.py`       |
 | [detector.md](detector.md) | `adapters/presidio_detector.py`, `adapters/presidio_presets.py` |
 | [pipeline.md](pipeline.md) | `pipeline.py`, `app.py`, tests and dev tooling                  |
+| [risk.md](risk.md)         | `steps/risk.py`, `adapters/ollama_risk.py`, risk presets        |
 | [frontend.md](frontend.md) | `frontend/`                                                     |
 
 The build order for the architecture itself (HTTP layer, risk step, routers, packaging) is in
@@ -48,7 +49,7 @@ Severity applies to granular items.
 | [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, DET-6, DET-9                |
 | [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                       |
 | [Routing](#routing)                                                               | Active  | PIPE-7, 8, 10                      |
-| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Planned | none yet (handoff build step 4)    |
+| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Active  | RISK-1 to RISK-7                   |
 | [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Planned | PIPE-4, PIPE-5, PIPE-6, UI-3, UI-4 |
 
 ### User-controlled masking
@@ -66,9 +67,6 @@ Only the user knows which case they're in.
   is the CEO of Apple?" can't keep one occurrence clear and mask the other.
 - **Settings (later):** pick a coverage level (mapped to presets) or turn entity types on or off,
   e.g. stop masking cities while still masking street addresses.
-
-Open question: how a real `RiskAnalyzer` should weigh what the user chose to send in clear text
-(each `TurnRecord.kept_clear`). Decide with handoff build step 4.
 
 Granular items: PIPE-12, PIPE-13 in [pipeline.md](pipeline.md), UI-6, UI-7 in [frontend.md](frontend.md).
 
@@ -114,10 +112,15 @@ Granular items: PIPE-7, PIPE-8, PIPE-10 in [pipeline.md](pipeline.md).
 
 ### Risk analysis and inferences
 
-Handoff build step 4: a real `RiskAnalyzer` replacing `FakeRiskAnalyzer`, findings rendered in
-the UI without blocking tokens, then conversation-level `Inference`s from a local model.
+Handoff build step 4. `OllamaRiskAnalyzer` (`PRIVACY_LAYER_RISK=ollama`) reads the new masked
+message of each turn and streams findings (category, severity, an optional verified quote and a
+safer phrasing). The report page asks for a conversation-level inference profile on demand,
+cached until the next turn. Text the user chose to send as is gets no special handling; to the
+analyzer it is just clear text. If the model fails, the turn still completes and the UI says
+analysis was unavailable. What's left: picking models by evaluation (`scripts/eval_risk.py`),
+pre-send analysis, and the latency of `done`.
 
-Granular items: none yet.
+Granular items: RISK-1 to RISK-7 in [risk.md](risk.md).
 
 ### Multiple conversations and persistence
 

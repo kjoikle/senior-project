@@ -72,3 +72,8 @@ def test_clean_reply_sends_no_unrestored_event() -> None:
 
     assert not any(isinstance(e, UnrestoredEvent) for e in events)
     assert pipeline.view(conversation_id).turns[0].unrestored == []
+
+
+def test_fill_in_blanks_are_not_flagged() -> None:
+    # The system prompt's notation for details the user must add (v4).
+    assert unrestored_tokens("Call me at {your phone number} on {meeting date}.") == []

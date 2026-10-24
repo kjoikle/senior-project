@@ -13,6 +13,11 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 BACKEND_PORT="${BACKEND_PORT:-8000}"
 FRONTEND_PORT="${FRONTEND_PORT:-5173}"
 
+if lsof -nP -iTCP:"$BACKEND_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Port $BACKEND_PORT is in use (a leftover backend?). Stop it or set BACKEND_PORT:" >&2
+  lsof -nP -iTCP:"$BACKEND_PORT" -sTCP:LISTEN >&2
+  exit 1
+fi
 if lsof -nP -iTCP:"$FRONTEND_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "Port $FRONTEND_PORT is in use (another dev server?). Stop it or set FRONTEND_PORT." >&2
   exit 1

@@ -15,9 +15,12 @@ from privacy_layer.core.types import (
     Event,
     Finding,
     FindingEvent,
+    Inference,
     MaskedEvent,
+    MaskedMessage,
     MaskedPrompt,
     MaskedReplyEvent,
+    RiskUnavailableEvent,
     MaskedText,
     Span,
     TokenEvent,
@@ -30,7 +33,7 @@ PII = {"Alice": "PERSON", "Boston": "LOCATION"}
 def make_pipeline(**overrides: object) -> Pipeline:
     parts: dict[str, object] = {
         "detector": FakeDetector(PII),
-        "risk": FakeRiskAnalyzer([Finding(category="location", description="city named")]),
+        "risk": FakeRiskAnalyzer([Finding(category="routine_location", description="city named")]),
         "router": EchoRouter(chunk_size=3),
         "store": InMemoryConversationStore(),
     }
@@ -95,7 +98,7 @@ def test_turn_keeps_clear_and_masked_side_by_side() -> None:
     assert turn.user.clear == "Alice moved to Boston."
     assert "Alice" not in turn.user.masked
     assert turn.assistant.clear == "Alice moved to Boston."
-    assert turn.findings == [Finding(category="location", description="city named")]
+    assert turn.findings == [Finding(category="routine_location", description="city named")]
 
 
 def test_event_order_masked_first_masked_reply_last() -> None:
@@ -162,3 +165,44 @@ def test_router_failure_mid_stream_is_not_recorded() -> None:
         run_turn(pipeline, conversation.id, "Alice")
 
     assert pipeline.store.get(conversation.id).turns == []
+
+
+def test_risk_analyzer_sees_only_the_new_masked_message() -> None:
+    risk = FakeRiskAnalyzer()
+    pipeline = make_pipeline(risk=risk)
+    conversation = pipeline.store.create()
+
+    run_turn(pipeline, conversation.id, "Alice moved to Boston.")
+    run_turn(pipeline, conversation.id, "Does Alice like it?")
+
+    assert risk.analyzed == ["[PERSON_1] moved to [LOCATION_1].", "Does [PERSON_1] like it?"]
+
+
+def test_risk_analyzer_never_sees_pii_when_inferring() -> None:
+    class RecordingRisk(FakeRiskAnalyzer):
+        async def infer(self, messages: list[MaskedMessage]) -> list[Inference]:
+            self.seen = " ".join(m.content for m in messages)
+            return []
+
+    risk = RecordingRisk()
+    pipeline = make_pipeline(risk=risk)
+    conversation = pipeline.store.create()
+    run_turn(pipeline, conversation.id, "Alice moved to Boston.")
+
+    asyncio.run(pipeline.inferences(conversation.id))
+
+    assert "[PERSON_1]" in risk.seen
+    assert "Alice" not in risk.seen and "Boston" not in risk.seen
+
+
+def test_failed_risk_analysis_still_commits_the_turn() -> None:
+    pipeline = make_pipeline(risk=FakeRiskAnalyzer(fail=True))
+    conversation = pipeline.store.create()
+
+    events = run_turn(pipeline, conversation.id, "Alice moved to Boston.")
+
+    assert isinstance(events[-1], DoneEvent)
+    assert RiskUnavailableEvent() in events
+    assert not any(isinstance(e, FindingEvent) for e in events)
+    [turn] = pipeline.store.get(conversation.id).turns
+    assert turn.risk_unavailable and turn.findings == []

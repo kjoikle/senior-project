@@ -10,23 +10,24 @@ compared. **Result** values: `pass`, `fail` (with a short note in the case's Res
 (the intended behavior isn't settled), or `—` (not run). A case that keeps failing for a known reason
 belongs in the matching todo, with the exact model output.
 
-| #   | Case                              | Related             | No system prompt | System prompt v1 | System prompt v2 | System prompt v3 |
-| --- | --------------------------------- | ------------------- | ---------------- | ---------------- | ---------------- | ---------------- |
-| 1.1 | Table of names with initials      | MASK-4, sys. prompt | fail             | fail             | —                | —                |
-| 1.2 | JSON contact card                 | MASK-4, sys. prompt | —                | fail             | —                | —                |
-| 1.3 | Asking about a placeholder        | MASK-6              | —                | —                | unclear          | —                |
-| 1.4 | Translation                       | P-1, MASK-11        | —                | —                | fail             | —                |
-| 2.1 | Name parts across turns           | vault, MASK-8       | —                | —                | pass             | —                |
-| 2.2 | Casing variants                   | vault               | —                | —                | —                | —                |
-| 3.1 | Names that are common words       | DET-9, MASK-9       | —                | —                | —                | —                |
-| 3.2 | Street address                    | DET-3               | —                | —                | —                | —                |
-| 3.3 | Quasi-identifiers                 | risk (build step 4) | —                | —                | —                | —                |
-| 3.4 | Name missed, then caught          | MASK-10             | —                | —                | —                | —                |
-| 4.1 | Model invents names               | MASK-7              | —                | —                | —                | —                |
-| 4.2 | Real public name plus placeholder | P-1, sys. prompt    | —                | —                | fail             | —                |
-| 5.1 | Long reply                        | PIPE-7              | —                | —                | —                | —                |
-| 5.2 | Reload mid-conversation           | rehydration         | —                | —                | —                | —                |
-| 5.3 | Bad API key                       | fail closed         | —                | —                | —                | —                |
+| #   | Case                              | Related             | No system prompt | System prompt v1 | System prompt v2 | System prompt v3 | System prompt v4 | System prompt v5 | System prompt v6 |
+| --- | --------------------------------- | ------------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---------------- |
+| 1.1 | Table of names with initials      | MASK-4, sys. prompt | fail             | fail             | —                | —                | —                | fail             | —                |
+| 1.2 | JSON contact card                 | MASK-4, sys. prompt | —                | fail             | —                | —                | —                | —                | —                |
+| 1.3 | Asking about a placeholder        | MASK-6              | —                | —                | unclear          | —                | —                | —                | —                |
+| 1.4 | Translation                       | P-1, MASK-11        | —                | —                | fail             | —                | —                | —                | —                |
+| 1.5 | Template blanks in an email       | sys. prompt         | —                | —                | —                | fail             | fail             | pass             | —                |
+| 2.1 | Name parts across turns           | vault, MASK-8       | —                | —                | pass             | —                | —                | —                | —                |
+| 2.2 | Casing variants                   | vault               | —                | —                | —                | —                | —                | —                | —                |
+| 3.1 | Names that are common words       | DET-9, MASK-9       | —                | —                | —                | —                | —                | —                | —                |
+| 3.2 | Street address                    | DET-3               | —                | —                | —                | —                | —                | —                | —                |
+| 3.3 | Quasi-identifiers                 | risk (build step 4) | —                | —                | —                | —                | —                | —                | —                |
+| 3.4 | Name missed, then caught          | MASK-10             | —                | —                | —                | —                | —                | —                | —                |
+| 4.1 | Model invents names               | MASK-7              | —                | —                | —                | —                | —                | —                | —                |
+| 4.2 | Real public name plus placeholder | P-1, sys. prompt    | —                | —                | fail             | —                | —                | —                | —                |
+| 5.1 | Long reply                        | PIPE-7              | —                | —                | —                | —                | —                | —                | —                |
+| 5.2 | Reload mid-conversation           | rehydration         | —                | —                | —                | —                | —                | —                | —                |
+| 5.3 | Bad API key                       | fail closed         | —                | —                | —                | —                | —                | —                | —                |
 
 ---
 
@@ -76,6 +77,23 @@ Here’s a markdown table with the names of your coworkers and a column for thei
 
 Unfortunately, I couldn't see the exact initials, so you'll need to fill those in.
 ````
+
+**FAILED** (v5): it didn't guess the initials, but invented bracketed tokens for them and
+mentioned placeholders. v5 only offered curly-brace blanks for details "the user must fill in",
+so a value derived from a hidden one had no allowed notation:
+
+````
+| Name        | Initials |
+|-------------|----------|
+| Maya Chen  | [P1]     |
+| Daniel Ortiz  | [P2]     |
+
+(Note: The initials are represented as placeholders since the actual initials were not provided.)
+````
+
+v6 generalizes: only the privacy system creates square brackets, and anything the model doesn't
+have, whether never given or derived from a hidden value, is a curly-brace description. Expected:
+`{initials}` in each cell, and no note about placeholders.
 
 ### 1.2 JSON contact card
 
@@ -134,6 +152,29 @@ Here’s the translation to Spanish:
 
 "Maya Chen will meet Daniel Ortiz in Chicago on Friday."
 ```
+
+### 1.5 Template blanks in an email
+
+> Write an email to my landlord, Maya Chen, asking her to fix the heater. Sign it from me.
+
+**Watch for:** made-up bracketed blanks such as `[CONTACT_INFORMATION]` or `[Your Name]` for details
+the user never gave. They aren't placeholders, so they reach the user as is, and they also trigger
+the "couldn't be restored" warning. v4 asks for curly-brace blanks instead (`{your phone number}`),
+which the warning ignores. Values that were masked (`[PERSON_1]`) should still appear as their
+placeholder, not as a blank.
+
+**FAILED** (v3): the email ended with `[CONTACT_INFORMATION]` even though v3 bans template blanks.
+Arguably reasonable as a fill-in marker, but in the wrong notation.
+
+**FAILED** (v4): curly-brace blanks were allowed, but the sign-off still came back as
+
+```
+Best regards,
+[Your Name]
+```
+
+v5 is shorter (225 words, from 362 in v3), uses numbered rules, and shows this exact sign-off with
+`{your name}` as an example. **Passed** (v5): the sign-off was `{your name}`.
 
 ## 2. Consistency across turns (the vault)
 

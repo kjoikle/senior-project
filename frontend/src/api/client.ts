@@ -5,12 +5,13 @@ import type {
   ChatRequest,
   ConversationCreated,
   ConversationView,
+  InferenceReport,
   MaskPreview,
   PreviewRequest,
   WireTypes,
 } from "./types.gen";
 
-export type { ChatRequest, ConversationCreated, ConversationView, MaskPreview, PreviewRequest };
+export type { ChatRequest, ConversationCreated, ConversationView, InferenceReport, MaskPreview, PreviewRequest };
 export type {
   Finding,
   Inference,
@@ -32,6 +33,10 @@ export interface ChatClient {
   getConversation(id: string): Promise<ConversationView>;
   /** POST /conversations/{id}/preview: what masking would do with a draft.
    * A dry run; nothing is committed. Throws NotFoundError for an unknown id. */
+  /** GET /conversations/{id}/inferences: what could be inferred from the whole
+   * masked conversation. Computed on demand by a local model, so it can take a
+   * while; cached until the next turn. Throws NotFoundError for an unknown id. */
+  getInferences(conversationId: string, signal?: AbortSignal): Promise<InferenceReport>;
   previewMessage(conversationId: string, request: PreviewRequest, signal?: AbortSignal): Promise<MaskPreview>;
   /** POST /chat. Yields events until `done` or `error`. */
   sendMessage(request: ChatRequest, signal?: AbortSignal): AsyncIterable<Event>;

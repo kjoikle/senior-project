@@ -11,7 +11,7 @@ change.
 ## Keep docs/todos/ current
 
 `docs/todos/README.md` is the overview: big initiatives and ideas, severity definitions and
-conventions. Granular gaps live in one file per layer (`masking.md`, `detector.md`, `pipeline.md`,
+conventions. Granular gaps live in one file per layer (`masking.md`, `detector.md`, `pipeline.md`, `risk.md`,
 `frontend.md`) with IDs like `MASK-3` and a High / Medium / Low severity. Whenever you finish an
 item, delete it (and its link from any initiative). Whenever you discover a gap, leak or deferred
 decision, add it to the matching layer file with a severity. A `TODO` in code should have a
@@ -43,6 +43,8 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
 .venv/bin/lint-imports                                   # import-direction contracts
 
 .venv/bin/python -m privacy_layer.try_mask [--preset NAME] "text"   # detector/mask/unmask smoke test
+.venv/bin/python -m privacy_layer.try_risk [--preset NAME ...] [--model M ...] [--infer] "text"   # needs Ollama
+.venv/bin/python scripts/eval_risk.py [--preset NAME ...]             # score risk presets on scripts/risk_cases.json
 .venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload        # serve the HTTP API
 .venv/bin/pytest ../router-lambda/tests                              # router proxy (Lambda) handler
 ```
@@ -67,7 +69,10 @@ npm run gen:types      # regenerate src/api/types.gen.ts from backend pydantic m
 
 **Fixed turn shape**, implemented as straight-line code in `backend/privacy_layer/pipeline.py`
 (`Pipeline.handle_turn`): mask → transforms* → route → unmask, with risk analysis as a concurrent
-side branch that never blocks tokens. A turn is committed to `ConversationState.turns` only after
+side branch that never blocks tokens. Risk reads only the new masked message; if it fails the turn
+still commits, marked `risk_unavailable` (it protects nothing, so it doesn't fail closed). The
+conversation-level inference profile is computed on demand (`Pipeline.inferences`, `GET
+/conversations/{id}/inferences`) and cached on `ConversationState` until the next turn. A turn is committed to `ConversationState.turns` only after
 `done`; any error commits nothing (fail closed). Every turn's stream starts with `masked` (the user
 message as sent) and ends with `masked_reply` then `done`.
 
@@ -87,7 +92,8 @@ every preview and turn. `handle_turn` commits it to `ConversationState.kept_clea
 A choice is keyed by spelling and lasts for the conversation.
 
 **Ports and adapters with one composition root.**
-- `core/ports.py` holds the `Protocol` interfaces: `Detector`, `RiskAnalyzer`, `Router`, `ConversationStore`.
+- `core/ports.py` holds the `Protocol` interfaces: `Detector`, `RiskAnalyzer` (`analyze` one
+  message, `infer` over a conversation), `Router`, `ConversationStore`.
 - Vendor libraries (Presidio, Ollama, provider SDKs) are confined to `adapters/`.
 - `app.py` is the **only** file that names concrete implementations. Swapping a component is an
   edit there and nowhere else. No registries, plugin loading, or config-driven step ordering.
@@ -140,4 +146,7 @@ Build-order steps are in `docs/handoff.md`:
   masked prompt), `openai` (`adapters/openai_router.py`, direct to any OpenAI-compatible API), or
   `proxy` (`adapters/proxy_router.py` → `router-lambda/`, an AWS Lambda holding the provider key;
   deploy steps in `router-lambda/README.md`). They yield the whole reply as one chunk (PIPE-7).
-- **Still a fake in `app.py`:** `FakeRiskAnalyzer`.
+- **Risk analysis** is picked by `PRIVACY_LAYER_RISK`: `fake` (default, no findings) or `ollama`
+  (`adapters/ollama_risk.py`, a local model over Ollama's REST API; `PRIVACY_LAYER_RISK_PRESET`
+  = `standard` | `small` from `adapters/risk_presets.py`, optional `OLLAMA_BASE_URL`). Open work
+  is in `docs/todos/risk.md`.

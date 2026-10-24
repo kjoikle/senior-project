@@ -67,7 +67,8 @@ implement them.
 Minimum set of ports:
 
 - `Detector` — find sensitive spans in text
-- `RiskAnalyzer` — produce findings for a masked prompt
+- `RiskAnalyzer` — produce findings for a new masked message, and inferences for
+  a whole masked conversation
 - `Router` — send a masked prompt upstream, stream masked chunks back
 - `ConversationStore` — create/get/save per-conversation state (in-memory now,
   file-backed and multi-chat later)
@@ -125,6 +126,10 @@ If any privacy step errors — detector crashes, vault lookup misses, router
 cannot obtain a credential — the request does not proceed in a degraded state.
 Surface the failure. Never silently fall back to sending unprotected text.
 
+Risk analysis is not a privacy step: masking has already decided what goes
+upstream. If the risk analyzer fails, the turn proceeds and is marked
+`risk_unavailable`, which the UI shows. That's degraded *visibly*, never silently.
+
 ### 7. The UI is a client, not a participant
 
 The frontend renders what the backend sends and posts what the user types. It
@@ -169,7 +174,7 @@ are what must survive.
 | Frontend      | React + TypeScript                  | Plain client; wrap in Tauri/Electron later if desktop is needed     |
 | Transport     | HTTP POST + SSE                     | One-directional streaming; simpler than WebSockets                  |
 | PII detection | Presidio                            | Behind `Detector`                                                   |
-| Risk analysis | Local model via Ollama              | Behind `RiskAnalyzer`                                               |
+| Risk analysis | Local model via Ollama              | Behind `RiskAnalyzer`; REST over httpx, presets in `risk_presets.py` |
 | Routing       | Lambda proxy, or direct to provider | Behind `Router`; OpenAI-compatible API, non-streaming for now       |
 | Contracts     | Pydantic models, TS types generated | Hand-maintained parallel types drift within weeks                   |
 
@@ -195,15 +200,19 @@ ChatRequest{conversation_id, text, keep_clear}   UI -> backend
   -> mask(text, Detector, Vault, keep_clear) -> MaskedText   only the new message; history is already masked
   -> MaskedPrompt{masked history + new message}
   -> transforms*                  -> MaskedPrompt  future compress / noise
-  |-> RiskAnalyzer                -> Finding*      concurrent side branch
+  |-> RiskAnalyzer(new message)   -> Finding*      concurrent side branch
   -> Router.stream                -> MaskedText chunks
   -> unmask(chunks, Vault)        -> str chunks
-  -> Event: masked | token | finding | status | error | unrestored | masked_reply | done   SSE to the UI
+  -> Event: masked | token | finding | risk_unavailable | status | error | unrestored | masked_reply | done   SSE to the UI
+
+GET /conversations/{id}/inferences                  report page, on demand
+  -> RiskAnalyzer.infer(masked history) -> InferenceReport   cached until the next turn
 ```
 
 Risk is a side branch, not a step in the chain: it runs concurrently and never
-blocks tokens. It analyzes the *masked* prompt, which is what can still be
-inferred after masking. If it ever needs to rewrite the prompt, it becomes a
+blocks tokens. It analyzes the *masked* new message, which is what can still be
+inferred after masking. Cross-turn combinations are the job of the on-demand
+inference profile. If it ever needs to rewrite the prompt, it becomes a
 blocking `Transform`, and that is a deliberate trade-off.
 
 ### Conversation state
@@ -212,7 +221,7 @@ The UI sends only the new message. The backend is one long-lived process whose
 `ConversationStore` holds a `ConversationState` per conversation:
 
 ```
-ConversationState { id, turns: [TurnRecord{id, user, assistant, findings}], vault }
+ConversationState { id, turns: [TurnRecord{id, user, assistant, findings}], vault, inference_cache }
 HistoryEntry      { role, clear, masked }   # TurnRecord.user / .assistant
 ```
 
@@ -273,8 +282,10 @@ For a full install with Presidio, see `backend/README.md`.
    `docs/todos/`.)**
 4. Risk step, non-blocking, findings rendered in the UI. Then conversation-level
    `Inference`s: a local model reads the whole (masked) conversation and
-   reports what could be inferred about the user beyond PII. The type and the
-   report section exist; nothing produces them yet.
+   reports what could be inferred about the user beyond PII. **(Done at a basic
+   level: `OllamaRiskAnalyzer` behind `RiskAnalyzer`, wired in `app.py` by
+   `PRIVACY_LAYER_RISK`; inferences on demand from the report page. Model
+   choice and prompt tuning are open, see `docs/todos/risk.md`.)**
 5. Alternate router implementations (hosted proxy, then anonymous credentials).
    **(Hosted proxy done: `router-lambda/`, an AWS Lambda that holds the
    provider key, behind `ProxyRouter`.)**

@@ -7,6 +7,7 @@ import type {
   ConversationCreated,
   ConversationView,
   Event,
+  InferenceReport,
   MaskPreview,
   PreviewRequest,
 } from "./client";
@@ -33,6 +34,12 @@ export class HttpChatClient implements ChatClient {
     const res = await fetch(`${this.baseUrl}/conversations/${encodeURIComponent(id)}`);
     await ensureOk(res);
     return (await res.json()) as ConversationView;
+  }
+
+  async getInferences(conversationId: string, signal?: AbortSignal): Promise<InferenceReport> {
+    const res = await fetch(`${this.baseUrl}/conversations/${encodeURIComponent(conversationId)}/inferences`, { signal });
+    await ensureOk(res);
+    return (await res.json()) as InferenceReport;
   }
 
   async previewMessage(conversationId: string, request: PreviewRequest, signal?: AbortSignal): Promise<MaskPreview> {

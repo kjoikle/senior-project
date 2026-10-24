@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 
-from privacy_layer.core.types import Finding, MaskedPrompt, MaskedText, Span
+from privacy_layer.core.types import (
+    Finding,
+    Inference,
+    MaskedMessage,
+    MaskedPrompt,
+    MaskedText,
+    Span,
+)
 
 
 class FakeDetector:
@@ -24,11 +31,33 @@ class FakeDetector:
 
 
 class FakeRiskAnalyzer:
-    def __init__(self, findings: list[Finding] | None = None) -> None:
-        self._findings = findings or []
+    """Returns fixed findings and inferences, or raises when `fail` is set.
+    Keeps what it was asked to analyze for assertions."""
 
-    async def analyze(self, prompt: MaskedPrompt) -> list[Finding]:
+    def __init__(
+        self,
+        findings: list[Finding] | None = None,
+        inferences: list[Inference] | None = None,
+        *,
+        fail: bool = False,
+    ) -> None:
+        self._findings = findings or []
+        self._inferences = inferences or []
+        self.fail = fail
+        self.analyzed: list[MaskedText] = []
+        self.infer_calls = 0
+
+    async def analyze(self, message: MaskedText) -> list[Finding]:
+        self.analyzed.append(message)
+        if self.fail:
+            raise RuntimeError("risk model down")
         return list(self._findings)
+
+    async def infer(self, messages: list[MaskedMessage]) -> list[Inference]:
+        self.infer_calls += 1
+        if self.fail:
+            raise RuntimeError("risk model down")
+        return list(self._inferences)
 
 
 class EchoRouter:

@@ -6,20 +6,44 @@ Local privacy layer service (Python). Architecture and invariants are in
 
 ## Setup
 
-Requires Python 3.11+. Run from `backend/`:
+Requires Python 3.11+. From a fresh clone, run these from `backend/`:
 
 ```sh
+# 1. Virtual environment
 python3 -m venv .venv
-.venv/bin/pip install -e '.[dev,presidio]'
+source .venv/bin/activate        # optional; otherwise prefix commands with .venv/bin/
 
-# The spaCy NER model is not a pip dependency; download it separately (~560MB).
-.venv/bin/python -m spacy download en_core_web_lg
+# 2. Python dependencies (declared in pyproject.toml; -e installs this package in editable mode)
+pip install -e '.[dev,presidio]'
+
+# 3. The spaCy NER model, which is not a pip dependency (~560MB)
+python -m spacy download en_core_web_lg
+
+# 4. Local settings (gitignored): router, keys, risk analyzer
+cp .env.example .env
 ```
 
-The `spacy_small` preset also needs `en_core_web_sm`:
+Step 2 has to run from `backend/`: the `.` is the path to the package being installed.
+Activating the venv only decides *which* pip runs, not *what* it installs. From the repo root,
+use `pip install -e 'backend[dev,presidio]'` instead. Steps 3 and 5 work from any directory.
+
+5. **Optional: real risk analysis.** Without it, `PRIVACY_LAYER_RISK=fake` (the default)
+   produces no findings. To use a local model, install [Ollama](https://ollama.com), then:
+
+   ```sh
+   brew install ollama          # or the installer from ollama.com
+   ollama serve                 # leave running (the desktop app does this for you)
+   ollama pull qwen2.5:7b       # the `standard` preset (~5GB)
+   ollama pull qwen2.5:3b       # the `small` preset (~2GB)
+   ```
+
+   Then set `PRIVACY_LAYER_RISK=ollama` (and optionally `PRIVACY_LAYER_RISK_PRESET=small`) in
+   `.env`. Presets live in `privacy_layer/adapters/risk_presets.py`.
+
+The `spacy_small` detector preset also needs `en_core_web_sm`:
 
 ```sh
-.venv/bin/python -m spacy download en_core_web_sm
+python -m spacy download en_core_web_sm
 ```
 
 Presidio is optional for the test suite. Installing only `.[dev]` skips the
@@ -54,6 +78,24 @@ To deploy the proxy, see [`router-lambda/README.md`](../router-lambda/README.md)
 backend from the UI, run `VITE_API_MODE=http npm run dev` in `frontend/`. Allowed UI origins default to
 `http://localhost:5173` and `http://127.0.0.1:5173`; override them with
 `PRIVACY_LAYER_CORS_ORIGINS` (comma-separated). State is in memory and lost on restart.
+
+## Trying the risk analyzer
+
+Needs Ollama running and the models pulled (setup step 5). Masks the text with Presidio, then
+prints each preset's findings and latency side by side; `--model` tries any pulled model,
+`--infer` treats each argument as a message and prints the conversation profile:
+
+```sh
+.venv/bin/python -m privacy_layer.try_risk --preset standard --preset small \
+  "I'm a 34-year-old nurse at St. Mary's in Boise, diagnosed with type 1 diabetes last spring."
+```
+
+To score presets against the labeled messages in `scripts/risk_cases.json` (category recall, false
+positives on harmless messages, valid quotes, latency):
+
+```sh
+.venv/bin/python scripts/eval_risk.py            # all presets; add -v to see every case
+```
 
 ## Checks
 

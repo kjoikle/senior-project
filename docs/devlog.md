@@ -16,6 +16,45 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-10-24: System prompt v6: one notation for anything the model doesn't have
+**Issue/test:** v5 fixed the email sign-off (1.5) but put `[P1]` in the initials column (1.1):
+its curly-brace rule covered only details the user must fill in, not values derived from hidden ones.
+**Decision/result:** general rules instead of cases: only the privacy system creates square
+brackets, and anything missing (never given, or derived from a hidden value) is a lowercase
+curly-brace description (`{initials}`).
+
+## 2026-10-24: System prompt v5: shorter, numbered, with an example
+**Issue/test:** v4 still signed an email `[Your Name]` (test 1.5): an abstract rule loses to a
+strong habit, and the rules were buried in 400+ words.
+**Decision/result:** rewrote it as five numbered rules (225 words) with the email sign-off as a
+literal example of a `{your name}` blank. Same rules as v4, nothing dropped.
+
+## 2026-10-24: System prompt v4: curly-brace fill-in blanks
+**Issue/test:** asked for an email, the model still wrote `[CONTACT_INFORMATION]` despite v3's ban
+on template blanks (test 1.5), which also fired the unrestored-token warning.
+**Decision/result:** stop fighting it: v4 allows blanks for details nobody gave, written as
+lowercase words in curly braces (`{your phone number}`), which no placeholder pattern matches.
+Square brackets stay reserved for placeholders.
+
+## 2026-10-24: Masked values stay out of the privacy report
+**Issue/test:** should findings and inferences mention values that were masked ("you shared an
+email address, now masked")?
+**Decision/result:** no. Both local-model prompts treat placeholders as out of scope: no findings
+or inferences about a placeholder, the fact of masking, or guesses at what it stands for. Clear text
+around a placeholder is still reported ("my landlord, [PERSON_2]" → renter). The report's
+masked-entity count is unchanged.
+
+## 2026-10-24: Local risk analysis (Ollama) and on-demand inferences
+**Issue/test:** build step 4. What should the analyzer read, when should it run, and what happens
+when it fails?
+**Decision/result:** `RiskAnalyzer` now has `analyze(MaskedText)` (the new user message only, not
+the whole prompt) and `infer(list[MaskedMessage])`. Findings stream after send, carry an optional
+quote (dropped by `steps/risk.py` unless verbatim) and a safer phrasing. Inferences are computed
+when the report page opens (`GET /conversations/{id}/inferences`) and cached until the next turn.
+Risk protects nothing, so unlike other steps it fails open: a `risk_unavailable` event, and the turn
+commits. `OllamaRiskAnalyzer` uses Ollama's REST API over httpx (no SDK), with `standard` (7B) /
+`small` (3B) presets.
+
 ## 2026-10-23: User-controlled masking (live preview + keep clear)
 **Issue/test:** the detector masks the subject of the question ("CEO of Apple", "translate to
 Spanish"), and an allow list would also leak "I work at Apple" (P-1).

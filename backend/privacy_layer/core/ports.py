@@ -12,6 +12,8 @@ from typing import Protocol
 from privacy_layer.core.types import (
     ConversationState,
     Finding,
+    Inference,
+    MaskedMessage,
     MaskedPrompt,
     MaskedText,
     Span,
@@ -23,7 +25,13 @@ class Detector(Protocol):
 
 
 class RiskAnalyzer(Protocol):
-    async def analyze(self, prompt: MaskedPrompt) -> list[Finding]: ...
+    async def analyze(self, message: MaskedText) -> list[Finding]:
+        """Findings about one user message, as the provider saw it."""
+        ...
+
+    async def infer(self, messages: list[MaskedMessage]) -> list[Inference]:
+        """What could be inferred about the user from a whole masked conversation."""
+        ...
 
 
 class Router(Protocol):

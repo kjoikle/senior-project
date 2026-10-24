@@ -46,3 +46,29 @@ it("previews masking while typing and sends a spelling the user unmasked as is",
   );
   send.mockRestore();
 });
+
+it("shows quotes and safer phrasings on findings", async () => {
+  const { id } = await client.createConversation();
+  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [`/c/${id}`] })} />);
+
+  await userEvent.type(await screen.findByLabelText("Message"), "My daughter has asthma{Enter}");
+
+  const latest = screen.getAllByRole("region", { name: "Latest message findings" })[0];
+  expect(await within(latest).findByText("“has asthma”")).toBeInTheDocument();
+  expect(within(latest).getByText("has a health condition")).toBeInTheDocument();
+});
+
+it("loads inferences on the report page, and offers a retry when analysis fails", async () => {
+  const { id } = await client.createConversation();
+  const getInferences = vi
+    .spyOn(client, "getInferences")
+    .mockRejectedValueOnce(new Error("503"))
+    .mockResolvedValueOnce({ inferences: [SCRIPTED_TURN.inference], turn_count: 1 });
+  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [`/c/${id}/report`] })} />);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByText(SCRIPTED_TURN.inference.value)).toBeInTheDocument();
+  expect(getInferences).toHaveBeenCalledTimes(2);
+  getInferences.mockRestore();
+});

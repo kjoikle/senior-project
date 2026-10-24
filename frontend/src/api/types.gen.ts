@@ -9,11 +9,13 @@ export type WireTypes =
       | TokenEvent
       | FindingEvent
       | StatusEvent
+      | RiskUnavailableEvent
       | ErrorEvent
       | UnrestoredEvent
       | MaskedReplyEvent
       | DoneEvent
     )
+  | InferenceReport
   | PreviewRequest
   | MaskPreview;
 
@@ -34,7 +36,6 @@ export interface ConversationView {
   entity_counts: {
     [k: string]: number;
   };
-  inferences: Inference[];
   kept_clear: string[];
 }
 export interface TurnView {
@@ -44,27 +45,23 @@ export interface TurnView {
   findings: Finding[];
   unrestored: string[];
   kept_clear: string[];
+  risk_unavailable: boolean;
 }
 export interface MessageView {
   role: "system" | "user" | "assistant";
   clear: string;
   masked: string;
 }
+/**
+ * Something in one user message, as the provider saw it, that still says
+ * something about the user after masking.
+ */
 export interface Finding {
-  category: string;
+  category: "quasi_identifier" | "sensitive" | "missed_pii" | "routine_location";
   description: string;
   severity: "low" | "medium" | "high";
-}
-/**
- * Something a model could infer about the user from the whole conversation,
- * beyond what masking removes (occupation, age range, health...). Not produced
- * yet; the UI renders mock data.
- */
-export interface Inference {
-  attribute: string;
-  value: string;
-  confidence: "low" | "medium" | "high";
-  rationale: string;
+  quote: string | null;
+  suggestion: string | null;
 }
 /**
  * The user message as sent upstream. First event of every turn.
@@ -85,6 +82,13 @@ export interface FindingEvent {
 export interface StatusEvent {
   type: "status";
   message: string;
+}
+/**
+ * The risk analyzer failed for this turn. The turn still completes (risk
+ * analysis protects nothing), but its findings are missing.
+ */
+export interface RiskUnavailableEvent {
+  type: "risk_unavailable";
 }
 export interface ErrorEvent {
   type: "error";
@@ -109,6 +113,24 @@ export interface MaskedReplyEvent {
 }
 export interface DoneEvent {
   type: "done";
+}
+/**
+ * The conversation-level profile, computed on demand and cached until the
+ * next turn (GET /conversations/{id}/inferences).
+ */
+export interface InferenceReport {
+  inferences: Inference[];
+  turn_count: number;
+}
+/**
+ * Something a model could infer about the user from the whole (masked)
+ * conversation, beyond what masking removes (occupation, age range, health...).
+ */
+export interface Inference {
+  attribute: string;
+  value: string;
+  confidence: "low" | "medium" | "high";
+  rationale: string;
 }
 /**
  * A draft to dry-run through masking. Nothing is committed.

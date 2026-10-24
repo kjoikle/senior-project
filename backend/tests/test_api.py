@@ -12,14 +12,14 @@ from privacy_layer.adapters.fakes import EchoRouter, FakeDetector, FakeRiskAnaly
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
 from privacy_layer.api import create_app
 from privacy_layer.core.ports import Router
-from privacy_layer.core.types import Finding, MaskedPrompt, MaskedText
+from privacy_layer.core.types import Finding, Inference, MaskedPrompt, MaskedText
 from privacy_layer.pipeline import Pipeline
 
 
-def make_client(router: Router | None = None) -> TestClient:
+def make_client(router: Router | None = None, risk: FakeRiskAnalyzer | None = None) -> TestClient:
     pipeline = Pipeline(
         detector=FakeDetector({"Alice": "PERSON", "Boston": "LOCATION"}),
-        risk=FakeRiskAnalyzer([Finding(category="location", description="city named")]),
+        risk=risk or FakeRiskAnalyzer([Finding(category="routine_location", description="city named")]),
         router=router or EchoRouter(chunk_size=3),
         store=InMemoryConversationStore(),
     )
@@ -69,9 +69,17 @@ def test_view_after_a_turn() -> None:
     assert turn["id"] == events[0]["turn_id"]
     assert turn["user"] == {"role": "user", "clear": "Hi, I'm Alice", "masked": "Hi, I'm [PERSON_1]"}
     assert turn["assistant"]["clear"] == "Hi, I'm Alice"
-    assert turn["findings"] == [{"category": "location", "description": "city named", "severity": "low"}]
+    assert turn["findings"] == [
+        {
+            "category": "routine_location",
+            "description": "city named",
+            "severity": "low",
+            "quote": None,
+            "suggestion": None,
+        }
+    ]
+    assert turn["risk_unavailable"] is False
     assert view["entity_counts"] == {"PERSON": 1}
-    assert view["inferences"] == []
 
 
 def test_unknown_conversation_is_404() -> None:
@@ -123,3 +131,67 @@ def test_preview_returns_spans_and_commits_nothing() -> None:
 def test_preview_of_unknown_conversation_is_404() -> None:
     response = make_client().post("/conversations/nope/preview", json={"text": "hi"})
     assert response.status_code == 404
+
+
+PROFILE = [Inference(attribute="Home", value="Boston", confidence="medium", rationale="Said so.")]
+
+
+def test_inferences_are_computed_once_per_turn_count() -> None:
+    risk = FakeRiskAnalyzer(inferences=PROFILE)
+    client = make_client(risk=risk)
+    conversation_id = new_conversation(client)
+    client.post("/chat", json={"conversation_id": conversation_id, "text": "Alice moved to Boston."})
+
+    first = client.get(f"/conversations/{conversation_id}/inferences")
+    again = client.get(f"/conversations/{conversation_id}/inferences")
+
+    assert first.status_code == 200
+    assert first.json() == again.json()
+    assert first.json()["turn_count"] == 1
+    assert first.json()["inferences"][0]["attribute"] == "Home"
+    assert risk.infer_calls == 1
+
+    client.post("/chat", json={"conversation_id": conversation_id, "text": "Hi"})
+    assert client.get(f"/conversations/{conversation_id}/inferences").json()["turn_count"] == 2
+    assert risk.infer_calls == 2
+
+
+def test_inferences_of_empty_conversation_skip_the_model() -> None:
+    risk = FakeRiskAnalyzer(inferences=PROFILE)
+    client = make_client(risk=risk)
+    conversation_id = new_conversation(client)
+
+    report = client.get(f"/conversations/{conversation_id}/inferences").json()
+
+    assert report == {"inferences": [], "turn_count": 0}
+    assert risk.infer_calls == 0
+
+
+def test_inferences_unknown_conversation_is_404() -> None:
+    assert make_client().get("/conversations/nope/inferences").status_code == 404
+
+
+def test_inferences_failure_is_503_without_conversation_text() -> None:
+    risk = FakeRiskAnalyzer(inferences=PROFILE)
+    client = make_client(risk=risk)
+    conversation_id = new_conversation(client)
+    client.post("/chat", json={"conversation_id": conversation_id, "text": "Alice moved to Boston."})
+    risk.fail = True
+
+    response = client.get(f"/conversations/{conversation_id}/inferences")
+
+    assert response.status_code == 503
+    assert "Boston" not in response.text and "PERSON" not in response.text
+
+
+def test_risk_failure_still_completes_the_turn() -> None:
+    client = make_client(risk=FakeRiskAnalyzer(fail=True))
+    conversation_id = new_conversation(client)
+
+    events = sse_events(client.post("/chat", json={"conversation_id": conversation_id, "text": "Hi"}).text)
+
+    assert events[-1]["type"] == "done"
+    assert {"type": "risk_unavailable"} in events
+    [turn] = client.get(f"/conversations/{conversation_id}").json()["turns"]
+    assert turn["risk_unavailable"] is True
+    assert turn["findings"] == []

@@ -13,10 +13,10 @@ const view: ConversationView = {
       findings: [],
       unrestored: [],
       kept_clear: [],
+      risk_unavailable: false,
     },
   ],
   entity_counts: { PERSON: 1 },
-  inferences: [],
   kept_clear: [],
 };
 
@@ -39,7 +39,7 @@ describe("conversationReducer", () => {
         { type: "masked", turn_id: "t2", text: "I live in [LOCATION_1]" },
         { type: "status", message: "Waiting for model…" },
         { type: "token", text: "Nice " },
-        { type: "finding", finding: { category: "location", description: "city", severity: "medium" } },
+        { type: "finding", finding: { category: "routine_location", description: "city", severity: "medium", quote: null, suggestion: null } },
         { type: "token", text: "city!" },
       ),
     ]);
@@ -55,6 +55,16 @@ describe("conversationReducer", () => {
     expect(done.turns[1].assistant.masked).toBe("Nice city!");
     expect(done.turns[1].status).toBe("done");
     expect(isStreaming(done)).toBe(false);
+  });
+
+  it("marks the turn when risk analysis was unavailable", () => {
+    const cache = run([
+      { kind: "hydrate", view },
+      { kind: "userSent", tempId: "tmp", text: "Hi" },
+      ...events({ type: "masked", turn_id: "t2", text: "Hi" }, { type: "risk_unavailable" }, { type: "done" }),
+    ]);
+    expect(cache.turns[1].risk_unavailable).toBe(true);
+    expect(cache.turns[1].status).toBe("done");
   });
 
   it("records unrestored tokens on the streaming turn", () => {

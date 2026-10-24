@@ -17,13 +17,20 @@ from privacy_layer.core.types import (
     ConversationCreated,
     ConversationView,
     Event,
+    InferenceReport,
     MaskPreview,
     PreviewRequest,
 )
 
 # One union so every wire type lands in a single schema's $defs.
 WireTypes = Union[
-    ChatRequest, ConversationCreated, ConversationView, Event, PreviewRequest, MaskPreview
+    ChatRequest,
+    ConversationCreated,
+    ConversationView,
+    Event,
+    InferenceReport,
+    PreviewRequest,
+    MaskPreview,
 ]
 
 

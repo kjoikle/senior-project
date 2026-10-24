@@ -4,6 +4,8 @@
     POST /conversations      -> ConversationCreated
     GET  /conversations/{id} -> ConversationView   (404 if unknown)
     POST /conversations/{id}/preview  PreviewRequest -> MaskPreview  (404 if unknown)
+    GET  /conversations/{id}/inferences -> InferenceReport  (404 if unknown, 503 if the
+                                           risk model fails)
     POST /chat  ChatRequest  -> SSE stream of Event (404 if unknown)
 
 Takes a built Pipeline and never names an adapter, so tests can serve it on
@@ -25,6 +27,7 @@ from privacy_layer.core.types import (
     ConversationCreated,
     ConversationView,
     ErrorEvent,
+    InferenceReport,
     MaskPreview,
     OutboundModel,
     PreviewRequest,
@@ -65,6 +68,18 @@ def create_app(pipeline: Pipeline, *, cors_origins: Sequence[str] = ()) -> FastA
             return pipeline.preview(conversation_id, request)
         except KeyError:
             raise HTTPException(status_code=404, detail="Unknown conversation") from None
+
+    # On demand (the report page) and cached until the next turn.
+    @app.get("/conversations/{conversation_id}/inferences")
+    async def inferences(conversation_id: str) -> InferenceReport:
+        if not pipeline.has_conversation(conversation_id):
+            raise HTTPException(status_code=404, detail="Unknown conversation")
+        try:
+            return await pipeline.inferences(conversation_id)
+        except Exception as e:
+            # Generic detail and type-only log: an analyzer error could quote the conversation.
+            logger.warning("inference failed for conversation %s: %s", conversation_id, type(e).__name__)
+            raise HTTPException(status_code=503, detail="Risk analysis unavailable") from None
 
     @app.post("/chat")
     async def chat(request: ChatRequest) -> StreamingResponse:

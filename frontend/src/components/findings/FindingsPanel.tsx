@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import type { CachedTurn } from "@/state/conversation";
-import { FindingCard } from "./FindingCard";
+import { CATEGORY_LABELS, FindingCard } from "./FindingCard";
 import { LEVELS, SeverityBadge } from "./SeverityBadge";
 
 export function FindingsPanel({
@@ -61,7 +61,12 @@ export function FindingsPanel({
             <LoaderCircle className="size-3.5 animate-spin" /> Analyzing…
           </p>
         )}
-        {latest?.status === "done" && latest.findings.length === 0 && (
+        {latest?.risk_unavailable && (
+          <p className="text-sm text-muted-foreground">
+            Risk analysis unavailable for this message. It was masked and sent as usual.
+          </p>
+        )}
+        {latest?.status === "done" && !latest.risk_unavailable && latest.findings.length === 0 && (
           <p className="text-sm text-muted-foreground">Nothing notable.</p>
         )}
       </section>
@@ -71,7 +76,7 @@ export function FindingsPanel({
           <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Earlier in this chat</h3>
           {earlier.map((f, i) => (
             <div key={i} className="flex items-start justify-between gap-2 text-sm">
-              <span className="capitalize">{f.category}</span>
+              <span>{CATEGORY_LABELS[f.category]}</span>
               <SeverityBadge level={f.severity} />
             </div>
           ))}

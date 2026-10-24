@@ -27,7 +27,7 @@ export function ReportPage() {
         </div>
         <SummaryHeader turnCount={cache.turns.length} entityCounts={cache.view.entity_counts} findings={cache.turns.flatMap((t) => t.findings)} />
         <Separator />
-        <InferencesSection inferences={cache.view.inferences} />
+        <InferencesSection conversationId={id} />
         <Separator />
         <FindingsList conversationId={id} turns={cache.turns} />
       </div>

@@ -109,21 +109,39 @@ class MaskPreview(OutboundModel):
 # --- risk -> UI --------------------------------------------------------------
 
 
+FindingCategory = Literal["quasi_identifier", "sensitive", "missed_pii", "routine_location"]
+
+
 class Finding(OutboundModel):
-    category: str
+    """Something in one user message, as the provider saw it, that still says
+    something about the user after masking."""
+
+    category: FindingCategory
     description: str
     severity: Level = "low"
+    # Verbatim text from the masked message the finding is about, when there is
+    # one. steps/risk.py drops quotes that don't appear in the message.
+    quote: str | None = None
+    # A safer phrasing for next time ("a healthcare worker" for "ICU nurse").
+    suggestion: str | None = None
 
 
 class Inference(OutboundModel):
-    """Something a model could infer about the user from the whole conversation,
-    beyond what masking removes (occupation, age range, health...). Not produced
-    yet; the UI renders mock data."""
+    """Something a model could infer about the user from the whole (masked)
+    conversation, beyond what masking removes (occupation, age range, health...)."""
 
     attribute: str
     value: str
     confidence: Level
     rationale: str
+
+
+class InferenceReport(OutboundModel):
+    """The conversation-level profile, computed on demand and cached until the
+    next turn (GET /conversations/{id}/inferences)."""
+
+    inferences: list[Inference]
+    turn_count: int  # number of committed turns the report covers
 
 
 # --- backend -> UI (GET /conversations/{id}) ---------------------------------
@@ -150,13 +168,13 @@ class TurnView(OutboundModel):
     findings: list[Finding]
     unrestored: list[str]  # placeholder-like tokens left in the clear reply
     kept_clear: list[str]  # spellings the user chose to send as is in this message
+    risk_unavailable: bool  # the risk analyzer failed for this turn; findings are missing
 
 
 class ConversationView(OutboundModel):
     id: str
     turns: list[TurnView]
     entity_counts: dict[str, int]  # entity type -> distinct entities masked
-    inferences: list[Inference]
     kept_clear: list[str]  # the conversation's committed keep_clear set
 
 
@@ -184,6 +202,13 @@ class FindingEvent(OutboundModel):
 class StatusEvent(OutboundModel):
     type: Literal["status"] = "status"
     message: str
+
+
+class RiskUnavailableEvent(OutboundModel):
+    """The risk analyzer failed for this turn. The turn still completes (risk
+    analysis protects nothing), but its findings are missing."""
+
+    type: Literal["risk_unavailable"] = "risk_unavailable"
 
 
 class ErrorEvent(OutboundModel):
@@ -218,6 +243,7 @@ Event = Annotated[
         TokenEvent,
         FindingEvent,
         StatusEvent,
+        RiskUnavailableEvent,
         ErrorEvent,
         UnrestoredEvent,
         MaskedReplyEvent,
@@ -249,6 +275,7 @@ class TurnRecord:
     findings: list[Finding] = field(default_factory=list)
     unrestored: list[str] = field(default_factory=list)
     kept_clear: list[str] = field(default_factory=list)
+    risk_unavailable: bool = False
 
 
 @dataclass
@@ -258,3 +285,5 @@ class ConversationState:
     vault: Vault = field(default_factory=Vault)
     # Normalized spellings the user chose to send as is; replaced on each commit.
     kept_clear: set[str] = field(default_factory=set)
+    # Last on-demand inference report; stale once turn_count != len(turns).
+    inference_cache: InferenceReport | None = None

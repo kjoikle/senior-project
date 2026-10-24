@@ -18,6 +18,12 @@ PRIVACY_LAYER_ROUTER picks where masked prompts go:
     proxy   our hosted proxy (router-lambda/): PRIVACY_LAYER_PROXY_URL,
             PRIVACY_LAYER_PROXY_TOKEN
 A missing variable stops startup rather than falling back (fail closed).
+
+PRIVACY_LAYER_RISK picks the risk analyzer:
+    fake    (default) no findings or inferences; no model needed
+    ollama  a local model via Ollama: PRIVACY_LAYER_RISK_PRESET (standard |
+            small, see adapters/risk_presets.py), optional OLLAMA_BASE_URL
+Ollama being down doesn't stop startup: risk analysis only degrades.
 """
 
 from __future__ import annotations
@@ -27,14 +33,15 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from privacy_layer.adapters import presidio_presets
+from privacy_layer.adapters import presidio_presets, risk_presets
 from privacy_layer.adapters.fakes import EchoRouter, FakeRiskAnalyzer
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
+from privacy_layer.adapters.ollama_risk import OLLAMA_BASE_URL, OllamaRiskAnalyzer
 from privacy_layer.adapters.openai_router import OPENAI_BASE_URL, OpenAIRouter
 from privacy_layer.adapters.presidio_detector import PresidioDetector
 from privacy_layer.adapters.proxy_router import ProxyRouter
 from privacy_layer.api import create_app
-from privacy_layer.core.ports import Router
+from privacy_layer.core.ports import RiskAnalyzer, Router
 from privacy_layer.pipeline import Pipeline
 from privacy_layer.steps.system_prompt import add_system_prompt
 
@@ -46,7 +53,7 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 def build_pipeline() -> Pipeline:
     return Pipeline(
         detector=PresidioDetector(presidio_presets.DEFAULT),
-        risk=FakeRiskAnalyzer(),
+        risk=build_risk(),
         router=build_router(),
         store=InMemoryConversationStore(),
         transforms=[add_system_prompt],
@@ -68,6 +75,21 @@ def build_router() -> Router:
             _required("PRIVACY_LAYER_PROXY_URL"), _required("PRIVACY_LAYER_PROXY_TOKEN")
         )
     raise RuntimeError(f"Unknown PRIVACY_LAYER_ROUTER: {kind!r}")
+
+
+def build_risk() -> RiskAnalyzer:
+    kind = os.environ.get("PRIVACY_LAYER_RISK", "fake")
+    if kind == "fake":
+        return FakeRiskAnalyzer()
+    if kind == "ollama":
+        preset = os.environ.get("PRIVACY_LAYER_RISK_PRESET", "standard")
+        if preset not in risk_presets.PRESETS:
+            raise RuntimeError(f"Unknown PRIVACY_LAYER_RISK_PRESET: {preset!r}")
+        return OllamaRiskAnalyzer(
+            risk_presets.PRESETS[preset],
+            base_url=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL),
+        )
+    raise RuntimeError(f"Unknown PRIVACY_LAYER_RISK: {kind!r}")
 
 
 def _required(name: str) -> str:

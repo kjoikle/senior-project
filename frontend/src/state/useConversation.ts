@@ -58,7 +58,7 @@ export function useConversation(conversationId: string) {
         if (controller.signal.aborted) return;
         dispatch({ kind: "streamFailed", message: e instanceof Error ? e.message : String(e) });
       }
-      // Pick up what the backend committed (entity counts, inferences).
+      // Pick up what the backend committed (entity counts, turn ids).
       if (completed) await hydrate();
     },
     [conversationId, hydrate, keepClear],

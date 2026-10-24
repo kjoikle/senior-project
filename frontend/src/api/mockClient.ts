@@ -8,11 +8,19 @@ import type {
   ConversationCreated,
   ConversationView,
   Event,
+  InferenceReport,
   MaskPreview,
   PreviewRequest,
 } from "./client";
 import { NotFoundError } from "./client";
-import { DEMO_CONVERSATION_ID, SCRIPTED_TURN, previewForMock, seedConversation, unmaskForMock } from "./mock/fixtures";
+import {
+  DEMO_CONVERSATION_ID,
+  SCRIPTED_TURN,
+  SEED_INFERENCES,
+  previewForMock,
+  seedConversation,
+  unmaskForMock,
+} from "./mock/fixtures";
 
 const STORAGE_KEY = "privacy-layer:mock-conversations";
 
@@ -48,7 +56,7 @@ export class MockChatClient implements ChatClient {
 
   async createConversation(): Promise<ConversationCreated> {
     const id = newId();
-    this.conversations.set(id, { id, turns: [], entity_counts: {}, inferences: [], kept_clear: [] });
+    this.conversations.set(id, { id, turns: [], entity_counts: {}, kept_clear: [] });
     this.persist();
     return { id };
   }
@@ -58,6 +66,17 @@ export class MockChatClient implements ChatClient {
     const view = this.conversations.get(id);
     if (!view) throw new NotFoundError(`Unknown conversation ${id}`);
     return structuredClone(view);
+  }
+
+  // Like the real endpoint, slow: a local model reads the whole conversation.
+  async getInferences(conversationId: string, signal?: AbortSignal): Promise<InferenceReport> {
+    const view = this.conversations.get(conversationId);
+    if (!view) throw new NotFoundError(`Unknown conversation ${conversationId}`);
+    await sleep(this.delayMs * 40, signal);
+    const seeded = conversationId === DEMO_CONVERSATION_ID ? seedConversation().turns.length : 0;
+    const inferences = conversationId === DEMO_CONVERSATION_ID ? structuredClone(SEED_INFERENCES) : [];
+    if (view.turns.length > seeded) inferences.push(SCRIPTED_TURN.inference);
+    return { inferences, turn_count: view.turns.length };
   }
 
   async previewMessage(conversationId: string, request: PreviewRequest, signal?: AbortSignal): Promise<MaskPreview> {
@@ -100,12 +119,10 @@ export class MockChatClient implements ChatClient {
       findings: [...findings],
       unrestored: [],
       kept_clear: [],
+      risk_unavailable: false,
     });
     for (const [type, n] of Object.entries(SCRIPTED_TURN.newEntities)) {
       view.entity_counts[type] = (view.entity_counts[type] ?? 0) + n;
-    }
-    if (!view.inferences.some((i) => i.attribute === SCRIPTED_TURN.inference.attribute)) {
-      view.inferences.push(SCRIPTED_TURN.inference);
     }
     this.persist();
     yield { type: "done" };
