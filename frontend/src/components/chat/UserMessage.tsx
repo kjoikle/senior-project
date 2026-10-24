@@ -18,6 +18,11 @@ export function UserMessage({ turn }: { turn: CachedTurn }) {
       >
         {showMasked && masked ? <MaskedText text={masked} /> : turn.user.clear}
       </div>
+      {showMasked && turn.kept_clear.length > 0 && (
+        <p className="max-w-[85%] text-right text-xs text-muted-foreground">
+          Sent as is by your choice: {turn.kept_clear.join(", ")}
+        </p>
+      )}
       <ViewToggle label="What the provider saw" checked={showMasked} onCheckedChange={setShowMasked} disabled={!masked} />
     </div>
   );

@@ -7,10 +7,13 @@ Two kinds of types live here:
 - Backend state (dataclass): ConversationState holds PII and the vault. It is
   never serialized to the UI or handed to the router.
 
-MaskedText vs. str is the load-bearing distinction. The router only accepts
-MaskedPrompt, which only holds MaskedText, and the only producer of MaskedText
-is the masking step (plus the fixed constant in steps/system_prompt.py, which
-holds no user input). Under mypy, sending clear text upstream is a type error.
+MaskedText vs. str is the load-bearing distinction. MaskedText means "approved
+for upstream by the masking step": every detected entity is a placeholder,
+except spellings the user explicitly chose to send as is (keep_clear). The
+router only accepts MaskedPrompt, which only holds MaskedText, and the only
+producer of MaskedText is the masking step (plus the fixed constant in
+steps/system_prompt.py, which holds no user input). Under mypy, sending clear
+text upstream is a type error.
 """
 
 from __future__ import annotations
@@ -38,9 +41,23 @@ class OutboundModel(BaseModel):
 # --- UI -> backend -----------------------------------------------------------
 
 
+# The user's masking choice: normalized spellings to send as is. The backend
+# applies it inside mask(); anything detected that isn't listed is masked.
+KeepClear = Annotated[list[str], Field(max_length=200)]
+
+
 class ChatRequest(BaseModel):
     conversation_id: str
     text: str
+    # The full set for the conversation, committed with the turn.
+    keep_clear: KeepClear = []
+
+
+class PreviewRequest(BaseModel):
+    """A draft to dry-run through masking. Nothing is committed."""
+
+    text: str
+    keep_clear: KeepClear = []
 
 
 # --- Detector -> masking -----------------------------------------------------
@@ -63,6 +80,30 @@ class MaskedMessage(BaseModel):
 
 class MaskedPrompt(BaseModel):
     messages: list[MaskedMessage]
+
+
+# --- masking -> UI (POST /conversations/{id}/preview) -------------------------
+#
+# What masking would do with a draft. Offsets index into the draft the UI sent;
+# placeholders are the ones the next send would use. No originals beyond the
+# draft itself are included, so the vault still never reaches the UI.
+
+
+class PreviewSpan(OutboundModel):
+    start: int
+    end: int
+    entity_type: str
+    spelling: str  # normalized; what keep_clear matches on
+    placeholder: str | None  # None when kept clear
+    kept_clear: bool
+    # Masked in an earlier turn: sending it as is now lets the provider link
+    # the old placeholder to the clear text.
+    previously_masked: bool
+
+
+class MaskPreview(OutboundModel):
+    spans: list[PreviewSpan]
+    masked: MaskedText
 
 
 # --- risk -> UI --------------------------------------------------------------
@@ -108,6 +149,7 @@ class TurnView(OutboundModel):
     assistant: MessageView
     findings: list[Finding]
     unrestored: list[str]  # placeholder-like tokens left in the clear reply
+    kept_clear: list[str]  # spellings the user chose to send as is in this message
 
 
 class ConversationView(OutboundModel):
@@ -115,6 +157,7 @@ class ConversationView(OutboundModel):
     turns: list[TurnView]
     entity_counts: dict[str, int]  # entity type -> distinct entities masked
     inferences: list[Inference]
+    kept_clear: list[str]  # the conversation's committed keep_clear set
 
 
 # --- backend -> UI (SSE) -----------------------------------------------------
@@ -205,6 +248,7 @@ class TurnRecord:
     assistant: HistoryEntry
     findings: list[Finding] = field(default_factory=list)
     unrestored: list[str] = field(default_factory=list)
+    kept_clear: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -212,3 +256,5 @@ class ConversationState:
     id: str
     turns: list[TurnRecord] = field(default_factory=list)
     vault: Vault = field(default_factory=Vault)
+    # Normalized spellings the user chose to send as is; replaced on each commit.
+    kept_clear: set[str] = field(default_factory=set)

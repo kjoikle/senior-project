@@ -3,21 +3,40 @@
 Granular items for `pipeline.py`, `app.py`, the test suite and dev tooling. Severity levels and
 conventions are in [README.md](README.md).
 
-| ID      | Item                                   | Severity |
-| ------- | -------------------------------------- | -------- |
-| PIPE-11 | No way to unmask a span before sending | Medium   |
-| PIPE-4  | No endpoint to list conversations      | Medium   |
-| PIPE-5  | Conversations are lost on restart      | Medium   |
-| PIPE-6  | Conversations can't be deleted         | Medium   |
-| PIPE-8  | Proxy secrets and abuse limits         | Medium   |
-| PIPE-10 | Full history is resent every turn      | Medium   |
-| PIPE-1  | `analyze()` blocks the event loop      | Low      |
-| PIPE-2  | Fakes not type-checked against ports   | Low      |
-| PIPE-7  | Routers don't stream                   | Low      |
+| ID      | Item                                  | Severity |
+| ------- | ------------------------------------- | -------- |
+| PIPE-1  | Detection blocks the event loop       | Medium   |
+| PIPE-12 | User can't mark extra text to mask    | Medium   |
+| PIPE-4  | No endpoint to list conversations     | Medium   |
+| PIPE-5  | Conversations are lost on restart     | Medium   |
+| PIPE-6  | Conversations can't be deleted        | Medium   |
+| PIPE-8  | Proxy secrets and abuse limits        | Medium   |
+| PIPE-10 | Full history is resent every turn     | Medium   |
+| PIPE-2  | Fakes not type-checked against ports  | Low      |
+| PIPE-7  | Routers don't stream                  | Low      |
+| PIPE-13 | Masking choices are per spelling only | Low      |
 
 ---
 
 ## Medium
+
+### PIPE-1. Detection blocks the event loop
+
+`PresidioDetector.detect` is synchronous and CPU-bound, and runs on the event loop from both
+`Pipeline.handle_turn` and `Pipeline.preview`, taking roughly 10–100ms per call. The UI now
+previews on every pause in typing, so this stalls other open SSE streams far more often than once
+per message.
+**Direction:** in `preview`, copy the vault on the loop and then run `analyze()` in
+`asyncio.to_thread`, because the copy makes that safe. Do the same in `handle_turn` while holding
+the conversation lock. Weigh this against keeping the `Detector` port synchronous.
+
+### PIPE-12. User can't mark extra text to mask
+
+The preview only lets the user unmask what was detected. Something the detector missed (DET-9
+names, a project codename) can't be masked by hand.
+**Direction:** `ChatRequest` and `PreviewRequest` carry `mask_also: [{spelling, entity_type}]`.
+`analyze()` adds spans for them, and the vault takes them like any detected entity, so `mask()`'s
+known-spelling pass keeps masking them in later turns without more state. Frontend half: UI-6.
 
 ### PIPE-4. No endpoint to list conversations
 
@@ -66,19 +85,6 @@ and make rotation a documented step. Cap spend with a per-token rate limit, or r
 concurrency once the account quota allows it (new accounts can't reserve any), plus the provider's
 own usage limit. Per-user credentials are the anonymous-credentials work (handoff build step 5).
 
-### PIPE-11. No way to unmask a span before sending
-
-Backend half of the high-priority [User-controlled masking](README.md#user-controlled-masking)
-initiative (frontend: UI-5). Every detected span is masked, including the subject of the question
-(P-1; test cases 1.4 and 4.2).
-**Direction:** a preview call that runs `mask()` without committing anything and returns the
-spans (offsets, entity type, placeholder). `ChatRequest` then carries the user's per-span overrides
-(e.g. offsets to send in clear text), and `mask()` applies them. The backend still decides: it
-validates overrides against its own detection and never accepts masked text from the UI. Record
-overrides on the `TurnRecord` so the report can show what was sent in clear text by choice. These
-are boundary-type changes (`core/types.py`, `npm run gen:types`), so treat them as a design change
-per the handoff doc.
-
 ### PIPE-10. Full history is resent every turn
 
 `Pipeline.handle_turn` builds each prompt from the masked side of every earlier turn plus the new
@@ -91,14 +97,6 @@ dropped turns with the local model. Decide whether the UI should show that older
 sent.
 
 ## Low
-
-### PIPE-1. `analyze()` blocks the event loop
-
-`PresidioDetector.detect` is synchronous and CPU-bound, and is called from the async
-`Pipeline.handle_turn`. That blocks the loop for roughly 10–100ms per message. This is fine for a
-single local user, but it stalls every other open SSE stream (`api.py`) while it runs.
-**Direction:** `await asyncio.to_thread(...)` in the pipeline. Weigh this against keeping the
-`Detector` port synchronous.
 
 ### PIPE-2. Fakes not type-checked against ports
 
@@ -117,3 +115,12 @@ port, `unmask()` and the SSE events already handle any chunking.
 `httpx.AsyncClient.stream`. For the proxy, use Lambda response streaming (`InvokeMode:
 RESPONSE_STREAM`). It's native only on Node.js, so a Python handler needs the Lambda Web Adapter.
 Both are changes inside the adapter and `router-lambda/`, not the port.
+
+### PIPE-13. Masking choices are per spelling only
+
+`keep_clear` is keyed by normalized spelling, so every occurrence of "Apple" in a conversation is
+treated the same. "I work at Apple. Who is the CEO of Apple?" can't keep the question's "Apple"
+clear while masking the employer. The UI shows one chip per spelling.
+**Direction:** per-occurrence overrides (offsets into the draft) for the current message on top
+of the per-spelling default, if testing shows this matters in practice. Unmasking one occurrence
+still reveals the spelling to the provider, so the benefit is limited.

@@ -42,6 +42,12 @@ upstream is a type error rather than a runtime ordering mistake. (The one
 exception is the fixed system prompt in `steps/system_prompt.py`: a reviewed
 constant containing no user input.)
 
+`MaskedText` means **approved for upstream by the masking step**, not "contains
+nothing sensitive". Every detected entity becomes a placeholder, except
+spellings the user explicitly chose to send as is (`keep_clear`, see invariant
+7). That exception is applied inside `mask()`, so the masking step is still the
+only thing that decides what goes upstream.
+
 New capabilities of the form "masked prompt in, masked prompt out" (compress,
 noise, stylometric rewrite) are `Transform`s appended to a list in the
 composition root. Anything that changes a boundary type is a design change and
@@ -134,6 +140,15 @@ The backend sends the UI the *masked* text of each message (what the provider
 saw) so the user can inspect it. That is deliberate. The vault (placeholder ->
 original mapping) still never reaches the UI.
 
+The user can choose to send a detected spelling as is ("Apple" in "Who is the
+CEO of Apple?"). The UI holds only that pending *choice*: a `keep_clear` set of
+spellings, sent with each preview and turn. The backend applies it inside
+`mask()` and commits it with the turn. The UI gets a dry-run preview of its own
+draft (`POST /conversations/{id}/preview`): span offsets, entity types and the
+placeholders the next send would use. That is the user's own text, not the
+vault. A stale or failed preview can only lead to *more* masking: anything
+detected at send time that isn't in `keep_clear` is masked.
+
 This is what allows the UI to be replaced (browser tab -> desktop shell ->
 native app) without backend changes. Corollaries:
 
@@ -173,8 +188,11 @@ Implemented as straight-line code in `Pipeline.handle_turn()`
 (`backend/privacy_layer/pipeline.py`).
 
 ```
-ChatRequest{conversation_id, text}              UI -> backend
-  -> mask(text, Detector, Vault)  -> MaskedText    only the new message; history is already masked
+PreviewRequest{text, keep_clear}                 UI -> backend, on each pause in typing
+  -> analyze + apply on a copy of the Vault -> MaskPreview   dry run, nothing committed
+
+ChatRequest{conversation_id, text, keep_clear}   UI -> backend
+  -> mask(text, Detector, Vault, keep_clear) -> MaskedText   only the new message; history is already masked
   -> MaskedPrompt{masked history + new message}
   -> transforms*                  -> MaskedPrompt  future compress / noise
   |-> RiskAnalyzer                -> Finding*      concurrent side branch

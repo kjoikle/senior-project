@@ -1,26 +1,88 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
+from dataclasses import dataclass
 
 from privacy_layer.core.ports import Detector
 from privacy_layer.core.types import MaskedText, Span
-from privacy_layer.core.vault import Vault
+from privacy_layer.core.vault import Vault, normalize_spelling
 
 
-def mask(text: str, detector: Detector, vault: Vault) -> MaskedText:
-    """Replace every detected or already-known entity with its stable placeholder.
+@dataclass(frozen=True)
+class PlannedSpan:
+    """One entity found in a message, and what masking will do with it."""
+
+    start: int
+    end: int
+    entity_type: str
+    spelling: str  # normalized, the key keep_clear is matched on
+    kept_clear: bool  # the user chose to send this spelling as is
+    known: bool  # already in the vault from an earlier turn
+
+
+def mask(
+    text: str, detector: Detector, vault: Vault, keep_clear: Collection[str] = ()
+) -> MaskedText:
+    """Replace every detected or already-known entity with its stable placeholder,
+    except spellings the user chose to keep clear.
 
     Detector errors propagate: masking fails closed.
     """
-    spans = _resolve_overlaps(detector.detect(text) + _known_spans(text, vault))
+    return apply(text, analyze(text, detector, vault, keep_clear), vault)
+
+
+def analyze(
+    text: str, detector: Detector, vault: Vault, keep_clear: Collection[str] = ()
+) -> list[PlannedSpan]:
+    """Decide what to mask without changing the vault.
+
+    keep_clear holds normalized spellings (normalize_spelling). A span stays clear
+    only if its whole text matches one, so anything else that is detected, or a
+    merged span that is longer than what the user approved, is masked.
+    """
+    keep = {normalize_spelling(k) for k in keep_clear}
+    planned = []
+    for span in _resolve_overlaps(detector.detect(text) + _known_spans(text, vault)):
+        original = text[span.start : span.end]
+        spelling = normalize_spelling(original)
+        planned.append(
+            PlannedSpan(
+                start=span.start,
+                end=span.end,
+                entity_type=span.entity_type,
+                spelling=spelling,
+                kept_clear=spelling in keep,
+                known=vault.knows(original),
+            )
+        )
+    return planned
+
+
+def apply(text: str, spans: list[PlannedSpan], vault: Vault) -> MaskedText:
+    """Write placeholders for every span not kept clear. Kept-clear text is left
+    as is and never enters the vault."""
+    return apply_with_placeholders(text, spans, vault)[0]
+
+
+def apply_with_placeholders(
+    text: str, spans: list[PlannedSpan], vault: Vault
+) -> tuple[MaskedText, list[str | None]]:
+    """apply(), plus each span's placeholder (None if kept clear), in span order."""
     out: list[str] = []
+    placeholders: list[str | None] = []
     cursor = 0
     for span in spans:
+        if span.kept_clear:
+            placeholders.append(None)
+            continue
+        placeholder = vault.placeholder_for(text[span.start : span.end], span.entity_type)
+        placeholders.append(placeholder)
         out.append(text[cursor : span.start])
-        out.append(vault.placeholder_for(text[span.start : span.end], span.entity_type))
+        out.append(placeholder)
         cursor = span.end
     out.append(text[cursor:])
-    return MaskedText("".join(out))
+    return MaskedText("".join(out)), placeholders
 
 
 def _known_spans(text: str, vault: Vault) -> list[Span]:

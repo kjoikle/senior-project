@@ -1,19 +1,24 @@
 import { ListChecks } from "lucide-react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { DEMO_CONVERSATION_ID } from "@/api/mock/fixtures";
 import { CenteredMessage } from "@/components/AppShell";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
+import { PreviewStrip } from "@/components/chat/PreviewStrip";
 import { FindingsPanel } from "@/components/findings/FindingsPanel";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { config } from "@/config";
 import { useConversation } from "@/state/useConversation";
+import { useMaskPreview } from "@/state/useMaskPreview";
 
 export function ChatPage() {
   const { id = "" } = useParams();
-  const { cache, loadState, busy, send } = useConversation(id);
+  const { cache, loadState, busy, send, keepClear, toggleKeepClear } = useConversation(id);
+  const [draft, setDraft] = useState("");
+  const preview = useMaskPreview(id, loadState === "ready" ? draft : "", keepClear);
 
   if (loadState === "loading") return <CenteredMessage>Loading…</CenteredMessage>;
   if (loadState === "not-found") return <CenteredMessage>This conversation doesn't exist (the backend may have restarted). <Link className="ml-1 underline" to="/">Start a new chat</Link></CenteredMessage>;
@@ -54,7 +59,13 @@ export function ChatPage() {
             <MessageList turns={cache.turns} />
           )}
         </div>
-        <Composer onSend={send} disabled={busy} />
+        <Composer
+          text={draft}
+          onTextChange={setDraft}
+          onSend={send}
+          disabled={busy}
+          preview={<PreviewStrip draft={draft} state={preview} keepClear={keepClear} onToggle={toggleKeepClear} />}
+        />
       </div>
       <aside className="hidden w-80 shrink-0 overflow-y-auto border-l bg-muted/30 lg:block xl:w-96">{panel}</aside>
     </div>

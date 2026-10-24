@@ -9,10 +9,15 @@ export function useConversation(conversationId: string) {
   const [cache, dispatch] = useReducer(conversationReducer, emptyCache);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const abortRef = useRef<AbortController | null>(null);
+  // Spellings the user chose to send as is. The committed set comes from the
+  // backend on load; toggles are a pending choice until a turn commits them.
+  const [keepClear, setKeepClear] = useState<ReadonlySet<string>>(new Set());
 
-  const hydrate = useCallback(async () => {
+  const hydrate = useCallback(async (seedKeepClear = false) => {
     try {
-      dispatch({ kind: "hydrate", view: await client.getConversation(conversationId) });
+      const view = await client.getConversation(conversationId);
+      dispatch({ kind: "hydrate", view });
+      if (seedKeepClear) setKeepClear(new Set(view.kept_clear));
       setLoadState("ready");
     } catch (e) {
       setLoadState(e instanceof NotFoundError ? "not-found" : "failed");
@@ -21,9 +26,17 @@ export function useConversation(conversationId: string) {
 
   useEffect(() => {
     setLoadState("loading");
-    void hydrate();
+    void hydrate(true);
     return () => abortRef.current?.abort();
   }, [hydrate]);
+
+  const toggleKeepClear = useCallback((spelling: string) => {
+    setKeepClear((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(spelling)) next.add(spelling);
+      return next;
+    });
+  }, []);
 
   const send = useCallback(
     async (text: string) => {
@@ -32,7 +45,10 @@ export function useConversation(conversationId: string) {
       dispatch({ kind: "userSent", tempId: `pending-${Date.now()}`, text });
       let completed = false;
       try {
-        for await (const event of client.sendMessage({ conversation_id: conversationId, text }, controller.signal)) {
+        for await (const event of client.sendMessage(
+          { conversation_id: conversationId, text, keep_clear: [...keepClear] },
+          controller.signal,
+        )) {
           dispatch({ kind: "event", event });
           if (event.type === "done") completed = true;
           if (event.type === "done" || event.type === "error") break;
@@ -45,8 +61,8 @@ export function useConversation(conversationId: string) {
       // Pick up what the backend committed (entity counts, inferences).
       if (completed) await hydrate();
     },
-    [conversationId, hydrate],
+    [conversationId, hydrate, keepClear],
   );
 
-  return { cache, loadState, busy: isStreaming(cache), send };
+  return { cache, loadState, busy: isStreaming(cache), send, keepClear, toggleKeepClear };
 }

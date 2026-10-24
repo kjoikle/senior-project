@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { client } from "@/api";
 import { SCRIPTED_TURN } from "@/api/mock/fixtures";
@@ -24,4 +24,25 @@ it("sends a message, streams the reply, and fills the findings panel", async () 
   // "What the provider saw" swaps in the masked text with highlighted placeholders.
   await userEvent.click(screen.getAllByLabelText("What the provider saw")[0]);
   expect((await screen.findAllByText("[PERSON_3]"))[0].tagName).toBe("MARK");
+});
+
+it("previews masking while typing and sends a spelling the user unmasked as is", async () => {
+  const { id } = await client.createConversation();
+  const send = vi.spyOn(client, "sendMessage");
+  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [`/c/${id}`] })} />);
+
+  await userEvent.type(await screen.findByLabelText("Message"), "Who runs Apple?");
+  const chip = await screen.findByRole("button", { name: /Apple/ });
+  expect(chip).toHaveAttribute("aria-pressed", "false");
+
+  await userEvent.click(chip);
+  expect(chip).toHaveAttribute("aria-pressed", "true");
+  expect(chip).toHaveTextContent("sent as is");
+
+  await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  expect(send).toHaveBeenCalledWith(
+    expect.objectContaining({ text: "Who runs Apple?", keep_clear: ["apple"] }),
+    expect.any(AbortSignal),
+  );
+  send.mockRestore();
 });

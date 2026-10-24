@@ -5,14 +5,17 @@ import type {
   ChatRequest,
   ConversationCreated,
   ConversationView,
+  MaskPreview,
+  PreviewRequest,
   WireTypes,
 } from "./types.gen";
 
-export type { ChatRequest, ConversationCreated, ConversationView };
+export type { ChatRequest, ConversationCreated, ConversationView, MaskPreview, PreviewRequest };
 export type {
   Finding,
   Inference,
   MessageView,
+  PreviewSpan,
   TurnView,
 } from "./types.gen";
 
@@ -27,6 +30,9 @@ export interface ChatClient {
   createConversation(): Promise<ConversationCreated>;
   /** GET /conversations/{id}. Throws NotFoundError for an unknown id. */
   getConversation(id: string): Promise<ConversationView>;
+  /** POST /conversations/{id}/preview: what masking would do with a draft.
+   * A dry run; nothing is committed. Throws NotFoundError for an unknown id. */
+  previewMessage(conversationId: string, request: PreviewRequest, signal?: AbortSignal): Promise<MaskPreview>;
   /** POST /chat. Yields events until `done` or `error`. */
   sendMessage(request: ChatRequest, signal?: AbortSignal): AsyncIterable<Event>;
 }

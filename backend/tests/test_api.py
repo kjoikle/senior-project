@@ -101,3 +101,25 @@ def test_cors_allows_the_configured_origin() -> None:
     response = make_client().get("/health", headers={"Origin": "http://localhost:5173"})
 
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_preview_returns_spans_and_commits_nothing() -> None:
+    client = make_client()
+    conversation_id = new_conversation(client)
+
+    response = client.post(
+        f"/conversations/{conversation_id}/preview",
+        json={"text": "Alice moved to Boston.", "keep_clear": ["boston"]},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["masked"] == "[PERSON_1] moved to Boston."
+    assert [s["kept_clear"] for s in body["spans"]] == [False, True]
+    view = client.get(f"/conversations/{conversation_id}").json()
+    assert view["entity_counts"] == {} and view["kept_clear"] == []
+
+
+def test_preview_of_unknown_conversation_is_404() -> None:
+    response = make_client().post("/conversations/nope/preview", json={"text": "hi"})
+    assert response.status_code == 404

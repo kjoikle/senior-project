@@ -2,9 +2,17 @@
 // conversations, streams events for a turn, and commits the turn only after
 // `done`. Conversations persist in sessionStorage so reloads rehydrate.
 
-import type { ChatClient, ChatRequest, ConversationCreated, ConversationView, Event } from "./client";
+import type {
+  ChatClient,
+  ChatRequest,
+  ConversationCreated,
+  ConversationView,
+  Event,
+  MaskPreview,
+  PreviewRequest,
+} from "./client";
 import { NotFoundError } from "./client";
-import { DEMO_CONVERSATION_ID, SCRIPTED_TURN, seedConversation, unmaskForMock } from "./mock/fixtures";
+import { DEMO_CONVERSATION_ID, SCRIPTED_TURN, previewForMock, seedConversation, unmaskForMock } from "./mock/fixtures";
 
 const STORAGE_KEY = "privacy-layer:mock-conversations";
 
@@ -40,7 +48,7 @@ export class MockChatClient implements ChatClient {
 
   async createConversation(): Promise<ConversationCreated> {
     const id = newId();
-    this.conversations.set(id, { id, turns: [], entity_counts: {}, inferences: [] });
+    this.conversations.set(id, { id, turns: [], entity_counts: {}, inferences: [], kept_clear: [] });
     this.persist();
     return { id };
   }
@@ -52,6 +60,13 @@ export class MockChatClient implements ChatClient {
     return structuredClone(view);
   }
 
+  async previewMessage(conversationId: string, request: PreviewRequest, signal?: AbortSignal): Promise<MaskPreview> {
+    if (!this.conversations.has(conversationId)) throw new NotFoundError(`Unknown conversation ${conversationId}`);
+    await sleep(this.delayMs * 3, signal);
+    return previewForMock(request.text, request.keep_clear ?? []);
+  }
+
+  // The scripted reply ignores keep_clear; only the preview reflects it.
   async *sendMessage(request: ChatRequest, signal?: AbortSignal): AsyncIterable<Event> {
     const view = this.conversations.get(request.conversation_id);
     if (!view) {
@@ -84,6 +99,7 @@ export class MockChatClient implements ChatClient {
       assistant: { role: "assistant", clear: unmaskForMock(replyMasked), masked: replyMasked },
       findings: [...findings],
       unrestored: [],
+      kept_clear: [],
     });
     for (const [type, n] of Object.entries(SCRIPTED_TURN.newEntities)) {
       view.entity_counts[type] = (view.entity_counts[type] ?? 0) + n;

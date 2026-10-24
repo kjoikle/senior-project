@@ -12,10 +12,19 @@ from typing import Union
 
 from pydantic import TypeAdapter
 
-from privacy_layer.core.types import ChatRequest, ConversationCreated, ConversationView, Event
+from privacy_layer.core.types import (
+    ChatRequest,
+    ConversationCreated,
+    ConversationView,
+    Event,
+    MaskPreview,
+    PreviewRequest,
+)
 
 # One union so every wire type lands in a single schema's $defs.
-WireTypes = Union[ChatRequest, ConversationCreated, ConversationView, Event]
+WireTypes = Union[
+    ChatRequest, ConversationCreated, ConversationView, Event, PreviewRequest, MaskPreview
+]
 
 
 def _drop_field_titles(node: object) -> None:

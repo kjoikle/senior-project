@@ -62,6 +62,20 @@ describe("HttpChatClient", () => {
     expect(fetchMock).toHaveBeenCalledWith(`${BASE}/chat`, expect.objectContaining({ method: "POST", body: '{"conversation_id":"c1","text":"I\'m Alice"}' }));
   });
 
+  it("posts a draft to the preview endpoint", async () => {
+    const preview = { spans: [], masked: "hi" };
+    const fetchMock = vi.fn(async () => Response.json(preview));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await new HttpChatClient(BASE).previewMessage("c1", { text: "hi", keep_clear: ["apple"] });
+
+    expect(result).toEqual(preview);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${BASE}/conversations/c1/preview`,
+      expect.objectContaining({ method: "POST", body: '{"text":"hi","keep_clear":["apple"]}' }),
+    );
+  });
+
   it("throws NotFoundError for an unknown conversation", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"detail":"Unknown conversation"}', { status: 404 })));
 

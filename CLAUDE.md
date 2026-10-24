@@ -76,7 +76,15 @@ message as sent) and ends with `masked_reply` then `done`.
 only `MaskedText`). mypy strict mode plus the pydantic plugin's `init_typed` make sending clear text
 upstream a type error. Don't weaken this with casts. The one exception is `SYSTEM_PROMPT` in
 `steps/system_prompt.py`, a constant with no user input, which the `add_system_prompt` transform
-prepends to every prompt (never stored in history).
+prepends to every prompt (never stored in history). `MaskedText` means "approved for upstream":
+`mask()` leaves spellings in the user's `keep_clear` set as is (see below).
+
+**User-controlled masking.** `steps/masking.py` splits `mask()` into `analyze()` (decide, no vault
+change) and `apply()` (write placeholders). `Pipeline.preview()` runs both on `Vault.copy()` for
+`POST /conversations/{id}/preview`, so a preview commits nothing and its placeholders match the next
+send. The UI sends `keep_clear` (normalized spellings, `normalize_spelling` in `core/vault.py`) with
+every preview and turn. `handle_turn` commits it to `ConversationState.kept_clear` only on `done`.
+A choice is keyed by spelling and lasts for the conversation.
 
 **Ports and adapters with one composition root.**
 - `core/ports.py` holds the `Protocol` interfaces: `Detector`, `RiskAnalyzer`, `Router`, `ConversationStore`.
@@ -119,6 +127,8 @@ render cache.
 - `src/config.ts` is the only reader of `import.meta.env`.
 - `src/api/index.ts` is the only file choosing a `ChatClient` (`mock` vs. `http` via `VITE_API_MODE`).
 - `src/state/conversation.ts` is a pure reducer from events to UI state.
+- It holds the user's pending `keepClear` choice (`useConversation`) and shows a live masking preview
+  (`useMaskPreview`, debounced, display only). Sending never waits on the preview.
 
 ## Current status
 

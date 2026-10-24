@@ -3,6 +3,7 @@
     GET  /health             -> 200
     POST /conversations      -> ConversationCreated
     GET  /conversations/{id} -> ConversationView   (404 if unknown)
+    POST /conversations/{id}/preview  PreviewRequest -> MaskPreview  (404 if unknown)
     POST /chat  ChatRequest  -> SSE stream of Event (404 if unknown)
 
 Takes a built Pipeline and never names an adapter, so tests can serve it on
@@ -24,7 +25,9 @@ from privacy_layer.core.types import (
     ConversationCreated,
     ConversationView,
     ErrorEvent,
+    MaskPreview,
     OutboundModel,
+    PreviewRequest,
 )
 from privacy_layer.pipeline import Pipeline
 
@@ -52,6 +55,14 @@ def create_app(pipeline: Pipeline, *, cors_origins: Sequence[str] = ()) -> FastA
     def get_conversation(conversation_id: str) -> ConversationView:
         try:
             return pipeline.view(conversation_id)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Unknown conversation") from None
+
+    # Called on every pause in typing. Dry run only, and the draft is never logged.
+    @app.post("/conversations/{conversation_id}/preview")
+    def preview(conversation_id: str, request: PreviewRequest) -> MaskPreview:
+        try:
+            return pipeline.preview(conversation_id, request)
         except KeyError:
             raise HTTPException(status_code=404, detail="Unknown conversation") from None
 

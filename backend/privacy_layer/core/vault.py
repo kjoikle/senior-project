@@ -13,6 +13,7 @@ longest form seen, so that "Maya" restores as "Maya Chen".
 
 from __future__ import annotations
 
+import copy
 import re
 import string
 
@@ -28,12 +29,13 @@ _HONORIFICS = frozenset({"mr", "mrs", "ms", "mx", "miss", "dr", "prof", "sir", "
 _STRIP = string.punctuation + "‘’“”"
 
 
-def _normalize(text: str) -> str:
+def normalize_spelling(text: str) -> str:
+    """The form spellings are compared in: case and whitespace insensitive."""
     return " ".join(text.casefold().split())
 
 
 def _name_parts(name: str) -> frozenset[str]:
-    parts = (p.strip(_STRIP) for p in _normalize(name).split())
+    parts = (p.strip(_STRIP) for p in normalize_spelling(name).split())
     return frozenset(p for p in parts if len(p) >= 2 and p not in _HONORIFICS)
 
 
@@ -45,7 +47,7 @@ class Vault:
         self._counters: dict[str, int] = {}
 
     def placeholder_for(self, original: str, entity_type: str) -> str:
-        key = _normalize(original)
+        key = normalize_spelling(original)
         placeholder = self._by_alias.get(key)
         if placeholder is None and entity_type == PERSON:
             placeholder = self._same_person(original)
@@ -79,6 +81,14 @@ class Vault:
             if known and (known <= parts or parts <= known):
                 return placeholder
         return None
+
+    def knows(self, spelling: str) -> bool:
+        """Whether this spelling (or a name part of a known PERSON) is in the vault."""
+        return normalize_spelling(spelling) in self._by_alias
+
+    def copy(self) -> Vault:
+        """An independent copy, for dry runs that must not change numbering."""
+        return copy.deepcopy(self)
 
     def original_for(self, placeholder: str) -> str | None:
         return self._by_placeholder.get(placeholder)

@@ -1,7 +1,15 @@
 // Real backend client: the endpoints in backend/privacy_layer/api.py. Switch to
 // it with VITE_API_MODE=http.
 
-import type { ChatClient, ChatRequest, ConversationCreated, ConversationView, Event } from "./client";
+import type {
+  ChatClient,
+  ChatRequest,
+  ConversationCreated,
+  ConversationView,
+  Event,
+  MaskPreview,
+  PreviewRequest,
+} from "./client";
 import { NotFoundError } from "./client";
 
 export class HttpChatClient implements ChatClient {
@@ -25,6 +33,17 @@ export class HttpChatClient implements ChatClient {
     const res = await fetch(`${this.baseUrl}/conversations/${encodeURIComponent(id)}`);
     await ensureOk(res);
     return (await res.json()) as ConversationView;
+  }
+
+  async previewMessage(conversationId: string, request: PreviewRequest, signal?: AbortSignal): Promise<MaskPreview> {
+    const res = await fetch(`${this.baseUrl}/conversations/${encodeURIComponent(conversationId)}/preview`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(request),
+      signal,
+    });
+    await ensureOk(res);
+    return (await res.json()) as MaskPreview;
   }
 
   async *sendMessage(request: ChatRequest, signal?: AbortSignal): AsyncIterable<Event> {

@@ -26,13 +26,16 @@ Both look like LOCATION. The same applies to other entity types: a question abou
 (PERSON), a company (ORGANIZATION), or a date.
 
 **Today.** The `default` preset masks LOCATION at Presidio's flat 0.85 spaCy score, so every city
-and country is masked. Verified with `try_mask` on the sentence above. Nothing tells the user that
-the answer may be degraded.
+and country is masked. Verified with `try_mask` on the sentence above. A live preview under the
+composer now shows each detected item while the user types, and clicking it sends that spelling as
+is for the rest of the conversation. So the user can fix it, but only if they notice. Nothing
+points out that a masked item looks like the subject of the question.
 
 **Possible directions.**
-- **Let the user decide** (the high-priority
-  [User-controlled masking](todos/README.md#user-controlled-masking) initiative; PIPE-11, UI-5): unmask a span before sending, or turn an entity type
-  off in settings. The backend still makes and enforces the decision.
+- **Let the user decide** (the
+  [User-controlled masking](todos/README.md#user-controlled-masking) initiative): per-spelling
+  unmasking before sending is done. Turning entity types off in settings is still open. The
+  backend still makes and enforces the decision.
 - **Coarser granularity per entity type:** mask street addresses (DET-3) but let cities and
   countries through, since they're far less identifying on their own. Combined with other details
   they may still narrow someone down, which is the risk analyzer's job to flag.

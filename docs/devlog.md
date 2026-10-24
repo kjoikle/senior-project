@@ -16,6 +16,16 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-10-23: User-controlled masking (live preview + keep clear)
+**Issue/test:** the detector masks the subject of the question ("CEO of Apple", "translate to
+Spanish"), and an allow list would also leak "I work at Apple" (P-1).
+**Decision/result:** a live, debounced preview under the composer (`POST
+/conversations/{id}/preview`, a dry run on a vault copy) shows detected items as chips. Clicking
+one sends that spelling as is for the rest of the conversation (`keep_clear`, applied inside
+`mask()` and committed with the turn). `MaskedText` now means "approved for upstream". A stale
+preview can only cause more masking, never less. Limit: the choice is per spelling, not per
+occurrence (PIPE-13).
+
 ## 2026-10-23: Unrestored-token warning and system prompt v3
 **Issue/test:** with prompt v2, tests 1.4 and 4.2 failed: the subject of the question was masked
 (P-1), the model didn't say it couldn't answer, and it made up `[CEO_NAME]`, which was shown raw.

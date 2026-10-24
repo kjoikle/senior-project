@@ -13,11 +13,17 @@ export type WireTypes =
       | UnrestoredEvent
       | MaskedReplyEvent
       | DoneEvent
-    );
+    )
+  | PreviewRequest
+  | MaskPreview;
 
 export interface ChatRequest {
   conversation_id: string;
   text: string;
+  /**
+   * @maxItems 200
+   */
+  keep_clear?: string[];
 }
 export interface ConversationCreated {
   id: string;
@@ -29,6 +35,7 @@ export interface ConversationView {
     [k: string]: number;
   };
   inferences: Inference[];
+  kept_clear: string[];
 }
 export interface TurnView {
   id: string;
@@ -36,6 +43,7 @@ export interface TurnView {
   assistant: MessageView;
   findings: Finding[];
   unrestored: string[];
+  kept_clear: string[];
 }
 export interface MessageView {
   role: "system" | "user" | "assistant";
@@ -101,4 +109,27 @@ export interface MaskedReplyEvent {
 }
 export interface DoneEvent {
   type: "done";
+}
+/**
+ * A draft to dry-run through masking. Nothing is committed.
+ */
+export interface PreviewRequest {
+  text: string;
+  /**
+   * @maxItems 200
+   */
+  keep_clear?: string[];
+}
+export interface MaskPreview {
+  spans: PreviewSpan[];
+  masked: string;
+}
+export interface PreviewSpan {
+  start: number;
+  end: number;
+  entity_type: string;
+  spelling: string;
+  placeholder: string | null;
+  kept_clear: boolean;
+  previously_masked: boolean;
 }

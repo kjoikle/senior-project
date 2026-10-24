@@ -50,6 +50,7 @@ export function conversationReducer(cache: ConversationCache, action: Action): C
             assistant: { role: "assistant", clear: "", masked: "" },
             findings: [],
             unrestored: [],
+            kept_clear: [],
             status: "streaming",
           },
         ],

@@ -12,10 +12,12 @@ const view: ConversationView = {
       assistant: { role: "assistant", clear: "Hi Alice", masked: "Hi [PERSON_1]" },
       findings: [],
       unrestored: [],
+      kept_clear: [],
     },
   ],
   entity_counts: { PERSON: 1 },
   inferences: [],
+  kept_clear: [],
 };
 
 const run = (actions: Action[], start: ConversationCache = emptyCache) => actions.reduce(conversationReducer, start);

@@ -4,6 +4,8 @@ The overview of open work on the privacy layer. This file holds the big items: i
 enhancements and ideas, each a few lines long. The granular, concrete gaps live in one file per
 layer and are linked from here.
 
+NEXT PRIORITY: AWS Lambda setup
+
 | File                       | Covers                                                          |
 | -------------------------- | --------------------------------------------------------------- |
 | [masking.md](masking.md)   | `steps/masking.py`, `steps/unmasking.py`, `core/vault.py`       |
@@ -39,37 +41,36 @@ Severity applies to granular items.
 
 ## Initiatives
 
-| Initiative                                                                        | Status                  | Granular items                     |
-| --------------------------------------------------------------------------------- | ----------------------- | ---------------------------------- |
-| [User-controlled masking](#user-controlled-masking)                               | **Next, high priority** | PIPE-11, UI-5                      |
-| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active                  | MASK-4, 6, 7, 8, 9, 10, 11         |
-| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active                  | DET-3, DET-6, DET-9                |
-| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned                 | DET-4, DET-5                       |
-| [Routing](#routing)                                                               | Active                  | PIPE-7, 8, 10                      |
-| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Planned                 | none yet (handoff build step 4)    |
-| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Planned                 | PIPE-4, PIPE-5, PIPE-6, UI-3, UI-4 |
+| Initiative                                                                        | Status  | Granular items                     |
+| --------------------------------------------------------------------------------- | ------- | ---------------------------------- |
+| [User-controlled masking](#user-controlled-masking)                               | Active  | PIPE-12, PIPE-13, UI-6, UI-7       |
+| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6, 7, 8, 9, 10, 11         |
+| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, DET-6, DET-9                |
+| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                       |
+| [Routing](#routing)                                                               | Active  | PIPE-7, 8, 10                      |
+| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Planned | none yet (handoff build step 4)    |
+| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Planned | PIPE-4, PIPE-5, PIPE-6, UI-3, UI-4 |
 
 ### User-controlled masking
 
-**High priority, next up.** The detector can't tell an entity that identifies the user from one
-that is the subject of the question
-([P-1](../problem-points.md#p-1-masking-the-subject-of-the-question)). Manual testing hit this
-twice: "Translate to Spanish" sent `[NRP_1]`, so the model didn't know the language (test 1.4),
-and "Who is the CEO of Apple?" sent `[ORGANIZATION_1]`, so it couldn't answer (test 4.2). An allow
-list can't fix this safely, because "I work at Apple" should stay masked. Only the user knows
-which case they're in.
+The detector can't tell an entity that identifies the user from one that is the subject of the
+question ([P-1](../problem-points.md#p-1-masking-the-subject-of-the-question); tests 1.4 and 4.2).
+Only the user knows which case they're in.
 
-- **Before sending (first):** preview the masked message and unmask (or mask) individual spans,
-  then send.
+- **Before sending (done):** a live preview under the composer shows what will be masked; clicking
+  a chip sends that spelling as is for the rest of the conversation (`keep_clear`). See
+  "User-controlled masking" in `CLAUDE.md` and invariant 7 in the handoff doc.
+- **Make the preview pleasant to use** (UI-7): it works, but the UX is rough.
+- **Mark extra text to mask** (PIPE-12, UI-6).
+- **Per-occurrence choices** (PIPE-13): a choice is keyed by spelling, so "I work at Apple. Who
+  is the CEO of Apple?" can't keep one occurrence clear and mask the other.
 - **Settings (later):** pick a coverage level (mapped to presets) or turn entity types on or off,
   e.g. stop masking cities while still masking street addresses.
 
-Needs care with the "UI is a client, not a participant" invariant: the UI sends a user *choice*
-and the backend makes and enforces every masking decision. Open questions: whether a span unmasked
-once stays unmasked for the conversation (it interacts with `mask()` re-masking known vault
-spellings), and how the risk panel should flag what the user chose to send in clear text.
+Open question: how a real `RiskAnalyzer` should weigh what the user chose to send in clear text
+(each `TurnRecord.kept_clear`). Decide with handoff build step 4.
 
-Granular items: PIPE-11 in [pipeline.md](pipeline.md), UI-5 in [frontend.md](frontend.md).
+Granular items: PIPE-12, PIPE-13 in [pipeline.md](pipeline.md), UI-6, UI-7 in [frontend.md](frontend.md).
 
 ### Harden masking and the vault
 

@@ -34,13 +34,17 @@ from privacy_layer.core.types import (
     MaskedPrompt,
     MaskedReplyEvent,
     MaskedText,
+    MaskPreview,
     MessageView,
+    PreviewRequest,
+    PreviewSpan,
     TokenEvent,
     TurnRecord,
     TurnView,
     UnrestoredEvent,
 )
-from privacy_layer.steps.masking import mask
+from privacy_layer.core.vault import normalize_spelling
+from privacy_layer.steps.masking import analyze, apply, apply_with_placeholders
 from privacy_layer.steps.unmasking import unmask, unrestored_tokens
 
 
@@ -75,11 +79,36 @@ class Pipeline:
                     assistant=_message_view(t.assistant),
                     findings=list(t.findings),
                     unrestored=list(t.unrestored),
+                    kept_clear=list(t.kept_clear),
                 )
                 for t in state.turns
             ],
             entity_counts=state.vault.entity_counts(),
             inferences=[],
+            kept_clear=sorted(state.kept_clear),
+        )
+
+    def preview(self, conversation_id: str, request: PreviewRequest) -> MaskPreview:
+        """What masking would do with a draft, without committing anything: it runs
+        on a copy of the vault, so numbering is unchanged and the placeholders
+        match what the next send would use. Raises KeyError for an unknown id."""
+        vault = self.store.get(conversation_id).vault.copy()
+        spans = analyze(request.text, self.detector, vault, request.keep_clear)
+        masked, placeholders = apply_with_placeholders(request.text, spans, vault)
+        return MaskPreview(
+            spans=[
+                PreviewSpan(
+                    start=span.start,
+                    end=span.end,
+                    entity_type=span.entity_type,
+                    spelling=span.spelling,
+                    placeholder=placeholder,
+                    kept_clear=span.kept_clear,
+                    previously_masked=span.known,
+                )
+                for span, placeholder in zip(spans, placeholders, strict=True)
+            ],
+            masked=masked,
         )
 
     async def handle_turn(self, request: ChatRequest) -> AsyncGenerator[Event, None]:
@@ -89,7 +118,9 @@ class Pipeline:
             state = self.store.get(request.conversation_id)
             turn_id = uuid.uuid4().hex
 
-            masked_user = mask(request.text, self.detector, state.vault)
+            keep_clear = {normalize_spelling(k) for k in request.keep_clear}
+            spans = analyze(request.text, self.detector, state.vault, keep_clear)
+            masked_user = apply(request.text, spans, state.vault)
             yield MaskedEvent(turn_id=turn_id, text=masked_user)
 
             prompt = MaskedPrompt(
@@ -150,8 +181,10 @@ class Pipeline:
                     ),
                     findings=findings,
                     unrestored=unrestored,
+                    kept_clear=list(dict.fromkeys(s.spelling for s in spans if s.kept_clear)),
                 )
             )
+            state.kept_clear = keep_clear
             self.store.save(state)
             yield DoneEvent()
 

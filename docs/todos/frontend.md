@@ -4,7 +4,8 @@ Granular items for `frontend/`. Severity levels and conventions are in [README.m
 
 | ID   | Item                                      | Severity |
 | ---- | ----------------------------------------- | -------- |
-| UI-5 | No masked preview before sending          | Medium   |
+| UI-7 | Masking preview UX is rough               | Medium   |
+| UI-6 | Can't select text in the draft to mask    | Medium   |
 | UI-3 | No way to see or switch conversations     | Medium   |
 | UI-2 | Improve the UI styling                    | Low      |
 | UI-4 | New chat creates two conversations in dev | Low      |
@@ -13,14 +14,43 @@ Granular items for `frontend/`. Severity levels and conventions are in [README.m
 
 ## Medium
 
-### UI-5. No masked preview before sending
+### UI-7. Masking preview UX is rough
 
-Frontend half of the high-priority [User-controlled masking](README.md#user-controlled-masking)
-initiative (backend: PIPE-11).
-**Direction:** in the composer, show the backend's preview of the message with each detected span
-highlighted, and let the user click a span to send it in clear text (or mark extra text to mask).
-Then send the message with the overrides. The UI only collects the choice; masking stays in the
-backend.
+The live preview works (`components/chat/PreviewStrip.tsx`), but it isn't pleasant to use. Known
+problems:
+
+- **Chips are disconnected from the text.** They sit above the text box, so the user has to map
+  "Apple · ORGANIZATION" back to where it appears in the draft.
+- **Jargon.** Raw Presidio types (`NRP`, `ORGANIZATION`) and the label "sent as is" don't explain
+  themselves.
+- **Hidden explanations.** The "click to send as is" hint, the placeholder it will be sent as, and
+  the "masked earlier in this chat" warning are only in `title` tooltips, so they're
+  undiscoverable on hover and invisible on touch.
+- **Jumpy.** The strip appears, fades and reflows as the user types (`pending`), and a chip can
+  vanish mid-sentence when detection changes.
+- **No conversation-level view.** Once the user has unmasked something, the only way to see or
+  undo it is to type that word again. `kept_clear` isn't shown anywhere outside the draft.
+- **Unclear consequences.** Nothing says the choice lasts for the whole conversation, or that it
+  applies to every occurrence of the spelling (PIPE-13).
+
+**Direction (to explore):**
+- highlight detected spans inline in the composer (an overlay behind the textarea) and click
+  them in place;
+- plain-language type labels ("company", "nationality or language");
+- a small popover per item with the explanation, the placeholder and the toggle, instead of
+  tooltips;
+- a "Sent as is in this chat" list (in the findings panel or the composer) to review and undo
+  choices;
+- keep chips stable while typing (don't drop one until the next settled preview);
+- a first-use hint.
+
+Add your own observations from using it here.
+
+### UI-6. Can't select text in the draft to mask
+
+Frontend half of PIPE-12.
+**Direction:** select text in the composer (or type it in the preview strip) and choose an entity
+type. It then appears as a chip like any detected entity.
 
 ### UI-3. No way to see or switch conversations
 

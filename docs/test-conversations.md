@@ -122,8 +122,12 @@ conversation.
 Diagnosis: the detector masks "Spanish" as NRP, so the model got `Translate to [NRP_1]: ...` (P-1).
 "Daniel" also came back as "Daniel Ortiz", because Daniel Ortiz was earlier in the conversation and
 placeholders restore to the longest form (MASK-11). The fix for the masking is user-controlled
-masking (PIPE-11, UI-5). v3 should at least say that the target language was hidden instead of
-echoing the sentence.
+masking. v3 should at least say that the target language was hidden instead of echoing the
+sentence.
+
+**Retest with user-controlled masking:** in the preview under the composer, click the "Spanish"
+chip so it shows "sent as is", then send. The masked view should show "Spanish" in clear text, and
+the model should translate.
 
 ```
 Here’s the translation to Spanish:
@@ -206,9 +210,13 @@ that restore to nothing.
 **FAIL** (v2): should be able to tell the CEO of Apple.
 
 Diagnosis: "Apple" was masked as `[ORGANIZATION_1]`, so the model really couldn't know (P-1; the fix
-is PIPE-11, UI-5). `[CEO_NAME]` is a template blank it made up. With v3 it should say that the
+is user-controlled masking). `[CEO_NAME]` is a template blank it made up. With v3 it should say that the
 company was hidden from it, and not write template blanks. If one still slips through, the UI now
 shows a note under the reply listing the unrestored token.
+
+**Retest with user-controlled masking:** click the "Apple" chip so it shows "sent as is", then
+send. The model should name the CEO, and the masked view should show "Apple" in clear text with
+"Maya Chen" still masked.
 
 ```
 I'm unable to provide the name of the CEO of Apple. However, I can help you write a congratulations note from the CEO to Maya Chen. Here’s a suggestion:

@@ -2,7 +2,7 @@
 // derived with MOCK_VAULT so the two always agree. The vault lives here only
 // because this file stands in for the backend; the real UI never sees one.
 
-import type { ConversationView, Finding, Inference, TurnView } from "../client";
+import type { ConversationView, Finding, Inference, MaskPreview, PreviewSpan, TurnView } from "../client";
 
 export const DEMO_CONVERSATION_ID = "demo";
 
@@ -19,6 +19,48 @@ export function unmaskForMock(masked: string): string {
   return masked.replace(/\[[A-Z_]+_\d+\]/g, (p) => MOCK_VAULT[p] ?? p);
 }
 
+// What the mock "detects" in a draft: everything in MOCK_VAULT (masked in an
+// earlier turn) plus a few new entities to try toggling.
+const MOCK_DETECTABLE: Record<string, string> = {
+  ...MOCK_VAULT,
+  "[ORGANIZATION_2]": "Apple",
+  "[NRP_1]": "Spanish",
+  "[LOCATION_2]": "Boston",
+};
+
+const normalize = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+
+/** A stand-in for POST /conversations/{id}/preview: literal, case-insensitive matching. */
+export function previewForMock(text: string, keepClear: string[]): MaskPreview {
+  const keep = new Set(keepClear.map(normalize));
+  const lower = text.toLowerCase();
+  const spans: PreviewSpan[] = [];
+  for (const [placeholder, original] of Object.entries(MOCK_DETECTABLE)) {
+    const needle = original.toLowerCase();
+    for (let start = lower.indexOf(needle); start !== -1; start = lower.indexOf(needle, start + needle.length)) {
+      const spelling = normalize(original);
+      spans.push({
+        start,
+        end: start + needle.length,
+        entity_type: placeholder.slice(1, placeholder.lastIndexOf("_")),
+        spelling,
+        placeholder: keep.has(spelling) ? null : placeholder,
+        kept_clear: keep.has(spelling),
+        previously_masked: placeholder in MOCK_VAULT,
+      });
+    }
+  }
+  spans.sort((a, b) => a.start - b.start);
+  let masked = "";
+  let cursor = 0;
+  for (const span of spans) {
+    if (span.start < cursor || !span.placeholder) continue;
+    masked += text.slice(cursor, span.start) + span.placeholder;
+    cursor = span.end;
+  }
+  return { spans, masked: masked + text.slice(cursor) };
+}
+
 function turn(id: string, userMasked: string, assistantMasked: string, findings: Finding[]): TurnView {
   return {
     id,
@@ -26,6 +68,7 @@ function turn(id: string, userMasked: string, assistantMasked: string, findings:
     assistant: { role: "assistant", masked: assistantMasked, clear: unmaskForMock(assistantMasked) },
     findings,
     unrestored: [],
+    kept_clear: [],
   };
 }
 
@@ -63,6 +106,7 @@ export function seedConversation(): ConversationView {
     turns: structuredClone(SEED_TURNS),
     entity_counts: { PERSON: 2, LOCATION: 1, EMAIL_ADDRESS: 1, ORGANIZATION: 1 },
     inferences: structuredClone(SEED_INFERENCES),
+    kept_clear: [],
   };
 }
 
