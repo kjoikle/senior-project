@@ -6,9 +6,9 @@ Granular items for `frontend/`. Severity levels and conventions are in [README.m
 | ---- | ----------------------------------------- | -------- |
 | UI-7 | Masking preview UX is rough               | Medium   |
 | UI-6 | Can't select text in the draft to mask    | Medium   |
-| UI-3 | No way to see or switch conversations     | Medium   |
 | UI-2 | Improve the UI styling                    | Low      |
 | UI-4 | New chat creates two conversations in dev | Low      |
+| UI-8 | Sidebar is hidden on small screens        | Low      |
 
 ---
 
@@ -52,15 +52,6 @@ Frontend half of PIPE-12.
 **Direction:** select text in the composer (or type it in the preview strip) and choose an entity
 type. It then appears as a chip like any detected entity.
 
-### UI-3. No way to see or switch conversations
-
-The only record of a conversation in the UI is its URL (`/c/{id}`). Opening `/` starts a new one,
-and there's no way to get back to an earlier chat.
-**Direction:** a conversation sidebar in `components/AppShell.tsx`, fed by a new
-`ChatClient.listConversations()` (implemented in both `mockClient.ts` and `httpClient.ts`),
-highlighting the current `:id`, with "New chat" linking to `/`. Refresh the list after a turn
-completes. Delete per conversation once PIPE-6 exists. Blocked on PIPE-4.
-
 ## Low
 
 ### UI-2. Improve the UI styling
@@ -73,7 +64,15 @@ spot, since they're how the user sees what masking did.
 ### UI-4. New chat creates two conversations in dev
 
 React StrictMode runs `routes/NewChat.tsx`'s effect twice in development, so each new chat also
-creates an orphan empty conversation in the backend. Harmless while nothing lists them, but it
-will show up in the sidebar (UI-3) and on disk (PIPE-5).
-**Direction:** create the conversation lazily on the first message, or have the backend's list
-skip conversations with no turns.
+creates an orphan empty conversation in the backend. Every "New chat" click that's never written in
+leaves one too. `GET /conversations` skips conversations with no turns, so they don't show in the
+sidebar, but they pile up in memory and will pile up on disk once PIPE-5 lands.
+**Direction:** create the conversation lazily on the first message (the masking preview then needs
+to work without an id, on an empty vault), or have the file store prune empty conversations.
+
+### UI-8. Sidebar is hidden on small screens
+
+The conversation sidebar in `components/AppShell.tsx` is `hidden lg:flex`, so below the `lg`
+breakpoint the only way to switch chats is the URL. "New chat" in the header still works.
+**Direction:** put `ConversationSidebar` in the existing `components/ui/sheet.tsx` behind a menu
+button below `lg`, the way `ChatPage` already does for the findings panel.

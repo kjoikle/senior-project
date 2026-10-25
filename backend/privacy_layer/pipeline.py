@@ -23,11 +23,13 @@ import logging
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 from privacy_layer.core.ports import ConversationStore, Detector, RiskAnalyzer, Router, Transform
 from privacy_layer.core.types import (
     ChatRequest,
     ConversationCreated,
+    ConversationSummary,
     ConversationView,
     DoneEvent,
     Event,
@@ -58,6 +60,10 @@ from privacy_layer.steps.unmasking import unmask, unrestored_tokens
 logger = logging.getLogger(__name__)
 
 
+class ConversationBusyError(Exception):
+    """A turn is in progress for this conversation."""
+
+
 @dataclass
 class Pipeline:
     detector: Detector
@@ -76,6 +82,25 @@ class Pipeline:
         except KeyError:
             return False
         return True
+
+    def list_conversations(self) -> list[ConversationSummary]:
+        """Conversations with at least one turn, most recently active first.
+        Empty ones (a new chat nobody wrote in) are left out."""
+        states = sorted((s for s in self.store.list() if s.turns), key=lambda s: s.updated_at, reverse=True)
+        return [
+            ConversationSummary(id=s.id, title=s.turns[0].user.masked, updated_at=s.updated_at, turn_count=len(s.turns))
+            for s in states
+        ]
+
+    def delete_conversation(self, conversation_id: str) -> None:
+        """Remove a conversation and its vault. Raises KeyError for an unknown id
+        and ConversationBusyError while a turn runs, since that turn's commit
+        would save the conversation again."""
+        lock = self._locks.get(conversation_id)
+        if lock is not None and lock.locked():
+            raise ConversationBusyError(conversation_id)
+        self.store.delete(conversation_id)
+        self._locks.pop(conversation_id, None)
 
     def view(self, conversation_id: str) -> ConversationView:
         """The read model for the UI. Raises KeyError for an unknown id."""
@@ -225,6 +250,7 @@ class Pipeline:
                 )
             )
             state.kept_clear = keep_clear
+            state.updated_at = datetime.now(UTC)
             self.store.save(state)
             yield DoneEvent()
 

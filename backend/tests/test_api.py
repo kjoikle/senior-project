@@ -195,3 +195,28 @@ def test_risk_failure_still_completes_the_turn() -> None:
     [turn] = client.get(f"/conversations/{conversation_id}").json()["turns"]
     assert turn["risk_unavailable"] is True
     assert turn["findings"] == []
+
+
+def test_list_conversations_carries_only_masked_titles() -> None:
+    client = make_client()
+    conversation_id = new_conversation(client)
+    new_conversation(client)  # empty: left out
+    client.post("/chat", json={"conversation_id": conversation_id, "text": "Alice moved to Boston."})
+
+    response = client.get("/conversations")
+
+    assert response.status_code == 200
+    [summary] = response.json()
+    assert summary["id"] == conversation_id
+    assert summary["title"] == "[PERSON_1] moved to [LOCATION_1]."
+    assert summary["turn_count"] == 1
+    assert "Alice" not in response.text and "Boston" not in response.text
+
+
+def test_delete_conversation() -> None:
+    client = make_client()
+    conversation_id = new_conversation(client)
+
+    assert client.delete(f"/conversations/{conversation_id}").status_code == 204
+    assert client.get(f"/conversations/{conversation_id}").status_code == 404
+    assert client.delete(f"/conversations/{conversation_id}").status_code == 404

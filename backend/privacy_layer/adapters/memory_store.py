@@ -22,3 +22,9 @@ class InMemoryConversationStore:
 
     def save(self, state: ConversationState) -> None:
         self._states[state.id] = state
+
+    def list(self) -> list[ConversationState]:
+        return list(self._states.values())
+
+    def delete(self, conversation_id: str) -> None:
+        del self._states[conversation_id]

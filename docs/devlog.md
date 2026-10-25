@@ -16,6 +16,12 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-10-24: Multiple chats: conversation sidebar
+**Issue/test:** the UI could only reach the conversation in its URL; the backend couldn't list them.
+**Decision/result:** `GET /conversations` (titles are the first *masked* message, empty chats left
+out) and `DELETE /conversations/{id}` (409 while a turn holds the lock, since its commit would
+re-save the chat). The sidebar blocks switching mid-reply instead of aborting the turn.
+
 ## 2026-10-24: System prompt v6: one notation for anything the model doesn't have
 **Issue/test:** v5 fixed the email sign-off (1.5) but put `[P1]` in the initials column (1.1):
 its curly-brace rule covered only details the user must fill in, not values derived from hidden ones.

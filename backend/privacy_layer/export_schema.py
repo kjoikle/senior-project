@@ -15,6 +15,7 @@ from pydantic import TypeAdapter
 from privacy_layer.core.types import (
     ChatRequest,
     ConversationCreated,
+    ConversationSummary,
     ConversationView,
     Event,
     InferenceReport,
@@ -26,6 +27,7 @@ from privacy_layer.core.types import (
 WireTypes = Union[
     ChatRequest,
     ConversationCreated,
+    ConversationSummary,
     ConversationView,
     Event,
     InferenceReport,

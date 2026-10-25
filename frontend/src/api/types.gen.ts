@@ -3,6 +3,7 @@
 export type WireTypes =
   | ChatRequest
   | ConversationCreated
+  | ConversationSummary
   | ConversationView
   | (
       | MaskedEvent
@@ -29,6 +30,16 @@ export interface ChatRequest {
 }
 export interface ConversationCreated {
   id: string;
+}
+/**
+ * One row of the conversation list. The title is masked text, so the list
+ * carries no more PII than what went upstream.
+ */
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  updated_at: string;
+  turn_count: number;
 }
 export interface ConversationView {
   id: string;

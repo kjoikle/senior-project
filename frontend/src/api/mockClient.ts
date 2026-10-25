@@ -6,6 +6,7 @@ import type {
   ChatClient,
   ChatRequest,
   ConversationCreated,
+  ConversationSummary,
   ConversationView,
   Event,
   InferenceReport,
@@ -23,6 +24,7 @@ import {
 } from "./mock/fixtures";
 
 const STORAGE_KEY = "privacy-layer:mock-conversations";
+const ACTIVITY_KEY = "privacy-layer:mock-activity";
 
 const sleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -41,17 +43,34 @@ function newId(): string {
 export class MockChatClient implements ChatClient {
   private readonly delayMs: number;
   private conversations: Map<string, ConversationView>;
+  // ISO time of each conversation's last committed turn (the backend's updated_at).
+  private activity: Map<string, string>;
 
   constructor({ delayMs = 30 }: { delayMs?: number } = {}) {
     this.delayMs = delayMs;
-    this.conversations = this.load();
+    this.conversations = this.load(STORAGE_KEY);
+    this.activity = this.load(ACTIVITY_KEY);
     if (!this.conversations.has(DEMO_CONVERSATION_ID)) {
       this.conversations.set(DEMO_CONVERSATION_ID, seedConversation());
+      this.activity.set(DEMO_CONVERSATION_ID, new Date(Date.now() - 86_400_000).toISOString());
     }
   }
 
   async health(): Promise<boolean> {
     return true;
+  }
+
+  async listConversations(): Promise<ConversationSummary[]> {
+    await sleep(this.delayMs);
+    return [...this.conversations.values()]
+      .filter((view) => view.turns.length > 0)
+      .map((view) => ({
+        id: view.id,
+        title: view.turns[0].user.masked,
+        updated_at: this.activity.get(view.id) ?? new Date(0).toISOString(),
+        turn_count: view.turns.length,
+      }))
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   }
 
   async createConversation(): Promise<ConversationCreated> {
@@ -66,6 +85,12 @@ export class MockChatClient implements ChatClient {
     const view = this.conversations.get(id);
     if (!view) throw new NotFoundError(`Unknown conversation ${id}`);
     return structuredClone(view);
+  }
+
+  async deleteConversation(id: string): Promise<void> {
+    if (!this.conversations.delete(id)) throw new NotFoundError(`Unknown conversation ${id}`);
+    this.activity.delete(id);
+    this.persist();
   }
 
   // Like the real endpoint, slow: a local model reads the whole conversation.
@@ -124,14 +149,15 @@ export class MockChatClient implements ChatClient {
     for (const [type, n] of Object.entries(SCRIPTED_TURN.newEntities)) {
       view.entity_counts[type] = (view.entity_counts[type] ?? 0) + n;
     }
+    this.activity.set(view.id, new Date().toISOString());
     this.persist();
     yield { type: "done" };
   }
 
-  private load(): Map<string, ConversationView> {
+  private load<T>(key: string): Map<string, T> {
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (raw) return new Map(Object.entries(JSON.parse(raw) as Record<string, ConversationView>));
+      const raw = sessionStorage.getItem(key);
+      if (raw) return new Map(Object.entries(JSON.parse(raw) as Record<string, T>));
     } catch {
       // Storage unavailable or corrupt: start fresh.
     }
@@ -141,6 +167,7 @@ export class MockChatClient implements ChatClient {
   private persist(): void {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(this.conversations)));
+      sessionStorage.setItem(ACTIVITY_KEY, JSON.stringify(Object.fromEntries(this.activity)));
     } catch {
       // Best effort; the mock still works in memory.
     }

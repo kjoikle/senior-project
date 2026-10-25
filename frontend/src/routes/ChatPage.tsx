@@ -1,9 +1,9 @@
 import { ListChecks } from "lucide-react";
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { DEMO_CONVERSATION_ID } from "@/api/mock/fixtures";
-import { CenteredMessage } from "@/components/AppShell";
+import { CenteredMessage, useShell } from "@/components/AppShell";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
 import { PreviewStrip } from "@/components/chat/PreviewStrip";
@@ -14,11 +14,17 @@ import { config } from "@/config";
 import { useConversation } from "@/state/useConversation";
 import { useMaskPreview } from "@/state/useMaskPreview";
 
-export function ChatPage() {
-  const { id = "" } = useParams();
-  const { cache, loadState, busy, send, keepClear, toggleKeepClear } = useConversation(id);
+export function ChatPage({ id }: { id: string }) {
+  const { refreshConversations, setBusy } = useShell();
+  const { cache, loadState, busy, send, keepClear, toggleKeepClear } = useConversation(id, refreshConversations);
   const [draft, setDraft] = useState("");
   const preview = useMaskPreview(id, loadState === "ready" ? draft : "", keepClear);
+
+  // Leaving mid-reply would abort the turn, so the shell blocks switching chats.
+  useEffect(() => {
+    setBusy(busy);
+    return () => setBusy(false);
+  }, [busy, setBusy]);
 
   if (loadState === "loading") return <CenteredMessage>Loading…</CenteredMessage>;
   if (loadState === "not-found") return <CenteredMessage>This conversation doesn't exist (the backend may have restarted). <Link className="ml-1 underline" to="/">Start a new chat</Link></CenteredMessage>;

@@ -1,10 +1,28 @@
 import { Plus, ShieldCheck } from "lucide-react";
-import { Link, Outlet } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, Outlet, useOutletContext } from "react-router-dom";
 
+import { ConversationSidebar } from "@/components/sidebar/ConversationSidebar";
 import { Button } from "@/components/ui/button";
 import { config } from "@/config";
+import { useConversations } from "@/state/useConversations";
+
+/** What the shell lends its pages: chat pages refresh the sidebar after a turn
+ * commits, and report while a reply streams so switching chats is blocked. */
+export type ShellContext = {
+  refreshConversations: () => Promise<void>;
+  setBusy: (busy: boolean) => void;
+};
+
+export function useShell(): ShellContext {
+  return useOutletContext<ShellContext>();
+}
 
 export function AppShell() {
+  const { state, refresh, remove } = useConversations();
+  const [busy, setBusy] = useState(false);
+  const context = useMemo<ShellContext>(() => ({ refreshConversations: refresh, setBusy }), [refresh]);
+
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-card px-4">
@@ -20,16 +38,27 @@ export function AppShell() {
           </span>
         )}
         <div className="ml-auto">
-          <Button asChild variant="outline" size="sm">
-            <Link to="/">
+          {busy ? (
+            <Button variant="outline" size="sm" disabled title="Wait for the reply to finish">
               <Plus /> New chat
-            </Link>
-          </Button>
+            </Button>
+          ) : (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/">
+                <Plus /> New chat
+              </Link>
+            </Button>
+          )}
         </div>
       </header>
-      <main className="min-h-0 flex-1">
-        <Outlet />
-      </main>
+      <div className="flex min-h-0 flex-1">
+        <aside className="hidden w-64 shrink-0 flex-col border-r bg-muted/30 lg:flex">
+          <ConversationSidebar state={state} busy={busy} onDelete={remove} />
+        </aside>
+        <main className="min-w-0 flex-1">
+          <Outlet context={context} />
+        </main>
+      </div>
     </div>
   );
 }

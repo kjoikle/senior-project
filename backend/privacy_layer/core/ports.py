@@ -47,6 +47,12 @@ class ConversationStore(Protocol):
 
     def save(self, state: ConversationState) -> None: ...
 
+    def list(self) -> list[ConversationState]: ...
+
+    def delete(self, conversation_id: str) -> None:
+        """Raises KeyError if the conversation does not exist."""
+        ...
+
 
 # Future compress / noise / stylometric steps: same type in, same type out.
 Transform = Callable[[MaskedPrompt], MaskedPrompt]

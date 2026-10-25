@@ -4,6 +4,7 @@
 import type {
   ChatRequest,
   ConversationCreated,
+  ConversationSummary,
   ConversationView,
   InferenceReport,
   MaskPreview,
@@ -11,7 +12,7 @@ import type {
   WireTypes,
 } from "./types.gen";
 
-export type { ChatRequest, ConversationCreated, ConversationView, InferenceReport, MaskPreview, PreviewRequest };
+export type { ChatRequest, ConversationCreated, ConversationSummary, ConversationView, InferenceReport, MaskPreview, PreviewRequest };
 export type {
   Finding,
   Inference,
@@ -27,10 +28,16 @@ export class NotFoundError extends Error {}
 
 export interface ChatClient {
   health(): Promise<boolean>;
+  /** GET /conversations: conversations with at least one turn, most recently
+   * active first. Titles are masked text. */
+  listConversations(): Promise<ConversationSummary[]>;
   /** POST /conversations */
   createConversation(): Promise<ConversationCreated>;
   /** GET /conversations/{id}. Throws NotFoundError for an unknown id. */
   getConversation(id: string): Promise<ConversationView>;
+  /** DELETE /conversations/{id}. Throws NotFoundError for an unknown id; the
+   * backend refuses while a reply is streaming. */
+  deleteConversation(id: string): Promise<void>;
   /** POST /conversations/{id}/preview: what masking would do with a draft.
    * A dry run; nothing is committed. Throws NotFoundError for an unknown id. */
   /** GET /conversations/{id}/inferences: what could be inferred from the whole

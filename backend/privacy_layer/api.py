@@ -1,8 +1,10 @@
 """HTTP transport for the pipeline: the endpoints the frontend talks to.
 
     GET  /health             -> 200
+    GET  /conversations      -> list[ConversationSummary]  (non-empty ones, newest first)
     POST /conversations      -> ConversationCreated
     GET  /conversations/{id} -> ConversationView   (404 if unknown)
+    DELETE /conversations/{id} -> 204  (404 if unknown, 409 while a turn runs)
     POST /conversations/{id}/preview  PreviewRequest -> MaskPreview  (404 if unknown)
     GET  /conversations/{id}/inferences -> InferenceReport  (404 if unknown, 503 if the
                                            risk model fails)
@@ -18,13 +20,14 @@ import logging
 from collections.abc import AsyncIterator, Sequence
 from contextlib import aclosing
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 from privacy_layer.core.types import (
     ChatRequest,
     ConversationCreated,
+    ConversationSummary,
     ConversationView,
     ErrorEvent,
     InferenceReport,
@@ -32,7 +35,7 @@ from privacy_layer.core.types import (
     OutboundModel,
     PreviewRequest,
 )
-from privacy_layer.pipeline import Pipeline
+from privacy_layer.pipeline import ConversationBusyError, Pipeline
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +45,7 @@ def create_app(pipeline: Pipeline, *, cors_origins: Sequence[str] = ()) -> FastA
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(cors_origins),
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["content-type"],
     )
 
@@ -50,9 +53,23 @@ def create_app(pipeline: Pipeline, *, cors_origins: Sequence[str] = ()) -> FastA
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/conversations")
+    def list_conversations() -> list[ConversationSummary]:
+        return pipeline.list_conversations()
+
     @app.post("/conversations")
     def create_conversation() -> ConversationCreated:
         return pipeline.create_conversation()
+
+    @app.delete("/conversations/{conversation_id}", status_code=204)
+    def delete_conversation(conversation_id: str) -> Response:
+        try:
+            pipeline.delete_conversation(conversation_id)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Unknown conversation") from None
+        except ConversationBusyError:
+            raise HTTPException(status_code=409, detail="A reply is still streaming") from None
+        return Response(status_code=204)
 
     @app.get("/conversations/{conversation_id}")
     def get_conversation(conversation_id: str) -> ConversationView:

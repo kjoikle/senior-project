@@ -82,6 +82,25 @@ describe("HttpChatClient", () => {
     await expect(new HttpChatClient(BASE).getConversation("nope")).rejects.toBeInstanceOf(NotFoundError);
   });
 
+  it("lists conversations and deletes one", async () => {
+    const summaries = [{ id: "c1", title: "Hi [PERSON_1]", updated_at: "2026-10-24T12:00:00Z", turn_count: 1 }];
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === "DELETE" ? new Response(null, { status: 204 }) : Response.json(summaries),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const http = new HttpChatClient(BASE);
+
+    expect(await http.listConversations()).toEqual(summaries);
+    await http.deleteConversation("c1");
+    expect(fetchMock).toHaveBeenLastCalledWith(`${BASE}/conversations/c1`, { method: "DELETE" });
+  });
+
+  it("throws NotFoundError when deleting an unknown conversation", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"detail":"Unknown conversation"}', { status: 404 })));
+
+    await expect(new HttpChatClient(BASE).deleteConversation("nope")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
   it("throws on other failures", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("boom", { status: 500, statusText: "Internal Server Error" })));
 

@@ -5,11 +5,9 @@ conventions are in [README.md](README.md).
 
 | ID      | Item                                  | Severity |
 | ------- | ------------------------------------- | -------- |
+| PIPE-5  | Conversations are lost on restart     | High     |
 | PIPE-1  | Detection blocks the event loop       | Medium   |
 | PIPE-12 | User can't mark extra text to mask    | Medium   |
-| PIPE-4  | No endpoint to list conversations     | Medium   |
-| PIPE-5  | Conversations are lost on restart     | Medium   |
-| PIPE-6  | Conversations can't be deleted        | Medium   |
 | PIPE-8  | Proxy secrets and abuse limits        | Medium   |
 | PIPE-10 | Full history is resent every turn     | Medium   |
 | PIPE-2  | Fakes not type-checked against ports  | Low      |
@@ -17,6 +15,33 @@ conventions are in [README.md](README.md).
 | PIPE-13 | Masking choices are per spelling only | Low      |
 
 ---
+
+## High
+
+### PIPE-5. Conversations are lost on restart
+
+`InMemoryConversationStore` is a dict in the backend process, so every uvicorn restart (including
+`--reload` on a code edit) drops all conversations and old URLs return 404. Now that the sidebar
+lists conversations, it empties out on every backend code edit, so this is the next thing to build
+for multiple chats.
+**Direction:** a `FileConversationStore` in `adapters/`, swapped in `app.py`:
+
+- One JSON file per conversation in a per-user data directory (on macOS, e.g.
+  `~/Library/Application Support/privacy-layer/conversations/`), path injectable for tests.
+- `Vault` needs a serialized form (`to_dict` / `from_dict`) that round-trips its counters, so
+  placeholder numbering continues where it left off after a restart.
+- `delete()` removes the file, not just a flag: it's the user's way to remove stored PII.
+- Persist `created_at` / `updated_at`; the list sorts by `updated_at`.
+- Write atomically (temp file + rename) so a crash mid-save can't corrupt a conversation, and
+  include a schema version.
+- `save()` is called when a turn commits and when the inference cache fills, so fail-closed
+  behavior carries over unchanged.
+- Add store contract tests (create, get, save, list, delete, unknown id raises `KeyError`) and run
+  them against both implementations. There are none yet.
+
+**Open question:** on-disk protection. These files hold clear text and the vault. At minimum
+`0600` permissions on files and `0700` on the directory; consider encryption with a key from the
+OS keychain. Decide before shipping it beyond development.
 
 ## Medium
 
@@ -37,43 +62,6 @@ names, a project codename) can't be masked by hand.
 **Direction:** `ChatRequest` and `PreviewRequest` carry `mask_also: [{spelling, entity_type}]`.
 `analyze()` adds spans for them, and the vault takes them like any detected entity, so `mask()`'s
 known-spelling pass keeps masking them in later turns without more state. Frontend half: UI-6.
-
-### PIPE-4. No endpoint to list conversations
-
-The API can create and fetch a conversation by id, but not list them, so the UI can't show a
-conversation history (UI-3).
-**Direction:** a `ConversationSummary` wire type in `core/types.py` (id, a title, updated time),
-`GET /conversations` in `api.py`, `Pipeline.list_conversations()`, and a `list()` method on the
-`ConversationStore` port. The title should come from masked text (e.g. the first masked user
-message) or be a neutral label, so a list response never needs to carry more PII than the chat
-view already does. `ConversationState` needs `created_at` / `updated_at` for ordering.
-
-### PIPE-5. Conversations are lost on restart
-
-`InMemoryConversationStore` is a dict in the backend process, so every uvicorn restart (including
-`--reload` on a code edit) drops all conversations and old URLs return 404.
-**Direction:** a `FileConversationStore` in `adapters/`, swapped in `app.py`:
-
-- One JSON file per conversation in a per-user data directory (on macOS, e.g.
-  `~/Library/Application Support/privacy-layer/conversations/`), path injectable for tests.
-- `Vault` needs a serialized form (`to_dict` / `from_dict`) that round-trips its counters, so
-  placeholder numbering continues where it left off after a restart.
-- Write atomically (temp file + rename) so a crash mid-save can't corrupt a conversation, and
-  include a schema version.
-- `save()` is only called when a turn commits, so fail-closed behavior carries over unchanged.
-- Add store contract tests (create, get, save, unknown id raises `KeyError`) and run them against
-  both implementations. There are none yet.
-
-**Open question:** on-disk protection. These files hold clear text and the vault. At minimum
-`0600` permissions on files and `0700` on the directory; consider encryption with a key from the
-OS keychain. Decide before shipping it beyond development.
-
-### PIPE-6. Conversations can't be deleted
-
-There's no way to remove a conversation. That's mostly cosmetic in memory, but once PIPE-5 lands,
-deleting is the only way for a user to remove PII the layer has stored.
-**Direction:** `DELETE /conversations/{id}` → `Pipeline.delete_conversation()` → a `delete()`
-method on the store port. The file store should delete the file, not just mark it.
 
 ### PIPE-8. Proxy secrets and abuse limits
 

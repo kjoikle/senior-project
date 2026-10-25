@@ -207,6 +207,10 @@ ChatRequest{conversation_id, text, keep_clear}   UI -> backend
 
 GET /conversations/{id}/inferences                  report page, on demand
   -> RiskAnalyzer.infer(masked history) -> InferenceReport   cached until the next turn
+
+GET /conversations                                  sidebar, after each committed turn
+  -> ConversationSummary*   non-empty only, newest first; title = first masked user message
+DELETE /conversations/{id}                          sidebar; 409 while a turn holds the lock
 ```
 
 Risk is a side branch, not a step in the chain: it runs concurrently and never

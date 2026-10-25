@@ -98,7 +98,9 @@ A choice is keyed by spelling and lasts for the conversation.
 - `app.py` is the **only** file that names concrete implementations. Swapping a component is an
   edit there and nowhere else. No registries, plugin loading, or config-driven step ordering.
 - `api.py` is the HTTP layer (FastAPI, SSE). `create_app(pipeline)` takes a built `Pipeline` and
-  talks only to it (`create_conversation`, `view`, `handle_turn`), so tests serve it on fakes.
+  talks only to it (`create_conversation`, `list_conversations`, `view`, `delete_conversation`,
+  `handle_turn`), so tests serve it on fakes. The list leaves out conversations with no turns, and its
+  titles are masked text.
 - Protocols are structural, so adapters don't declare the ports they implement. mypy only checks an
   adapter against its port where `app.py` passes it into `Pipeline`.
 
@@ -133,6 +135,9 @@ render cache.
 - `src/config.ts` is the only reader of `import.meta.env`.
 - `src/api/index.ts` is the only file choosing a `ChatClient` (`mock` vs. `http` via `VITE_API_MODE`).
 - `src/state/conversation.ts` is a pure reducer from events to UI state.
+- `components/AppShell.tsx` owns the conversation sidebar (`state/useConversations.ts`) and shares
+  `useShell()` (`refreshConversations`, `setBusy`) with pages via the outlet context. While a reply
+  streams, switching chats is blocked. `ChatPage` is keyed on the id, so nothing carries across chats.
 - It holds the user's pending `keepClear` choice (`useConversation`) and shows a live masking preview
   (`useMaskPreview`, debounced, display only). Sending never waits on the preview.
 

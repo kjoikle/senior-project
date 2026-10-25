@@ -50,7 +50,7 @@ Severity applies to granular items.
 | [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                       |
 | [Routing](#routing)                                                               | Active  | PIPE-7, 8, 10                      |
 | [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Active  | RISK-1 to RISK-7                   |
-| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Planned | PIPE-4, PIPE-5, PIPE-6, UI-3, UI-4 |
+| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Active  | PIPE-5, UI-4, UI-8                 |
 
 ### User-controlled masking
 
@@ -124,11 +124,10 @@ Granular items: RISK-1 to RISK-7 in [risk.md](risk.md).
 
 ### Multiple conversations and persistence
 
-The backend already keeps separate state per conversation (each with its own vault), but
-conversations live in memory and are lost on every restart, and the UI has no way to list them or
-go back to one except by its URL. This initiative adds a list endpoint and a conversation sidebar,
-and a file-backed `ConversationStore` (the handoff doc already plans it as a second implementation
-of the same port).
+The backend keeps separate state per conversation (each with its own vault). The sidebar lists
+them (`GET /conversations`, titled with the first masked message) and can delete them. What's left:
+conversations live in memory and are lost on every restart, so the next piece is a file-backed
+`ConversationStore` (the handoff doc already plans it as a second implementation of the same port).
 
 Vaults stay per conversation. A shared vault would carry placeholder numbering across chats, which
 tells the provider how many people you've mentioned elsewhere and makes chats easier to link.
@@ -138,8 +137,7 @@ vault spellings within one conversation) is a separate question.
 **Open design question:** how stored conversations are protected on disk. Each file holds clear
 text and the vault, i.e. all the PII the layer exists to protect (PIPE-5).
 
-Granular items: PIPE-4, PIPE-5, PIPE-6 in [pipeline.md](pipeline.md); UI-3, UI-4 in
-[frontend.md](frontend.md).
+Granular items: PIPE-5 in [pipeline.md](pipeline.md); UI-4, UI-8 in [frontend.md](frontend.md).
 
 ## Ideas
 

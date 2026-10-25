@@ -5,6 +5,7 @@ import type {
   ChatClient,
   ChatRequest,
   ConversationCreated,
+  ConversationSummary,
   ConversationView,
   Event,
   InferenceReport,
@@ -24,6 +25,12 @@ export class HttpChatClient implements ChatClient {
     }
   }
 
+  async listConversations(): Promise<ConversationSummary[]> {
+    const res = await fetch(`${this.baseUrl}/conversations`);
+    await ensureOk(res);
+    return (await res.json()) as ConversationSummary[];
+  }
+
   async createConversation(): Promise<ConversationCreated> {
     const res = await fetch(`${this.baseUrl}/conversations`, { method: "POST" });
     await ensureOk(res);
@@ -34,6 +41,11 @@ export class HttpChatClient implements ChatClient {
     const res = await fetch(`${this.baseUrl}/conversations/${encodeURIComponent(id)}`);
     await ensureOk(res);
     return (await res.json()) as ConversationView;
+  }
+
+  async deleteConversation(id: string): Promise<void> {
+    const res = await fetch(`${this.baseUrl}/conversations/${encodeURIComponent(id)}`, { method: "DELETE" });
+    await ensureOk(res);
   }
 
   async getInferences(conversationId: string, signal?: AbortSignal): Promise<InferenceReport> {

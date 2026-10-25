@@ -5,7 +5,8 @@ import { conversationReducer, emptyCache, isStreaming } from "./conversation";
 
 export type LoadState = "loading" | "ready" | "not-found" | "failed";
 
-export function useConversation(conversationId: string) {
+/** `onCommitted` runs after a turn commits (the sidebar refreshes its list). */
+export function useConversation(conversationId: string, onCommitted?: () => void) {
   const [cache, dispatch] = useReducer(conversationReducer, emptyCache);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const abortRef = useRef<AbortController | null>(null);
@@ -59,9 +60,12 @@ export function useConversation(conversationId: string) {
         dispatch({ kind: "streamFailed", message: e instanceof Error ? e.message : String(e) });
       }
       // Pick up what the backend committed (entity counts, turn ids).
-      if (completed) await hydrate();
+      if (completed) {
+        await hydrate();
+        onCommitted?.();
+      }
     },
-    [conversationId, hydrate, keepClear],
+    [conversationId, hydrate, keepClear, onCommitted],
   );
 
   return { cache, loadState, busy: isStreaming(cache), send, keepClear, toggleKeepClear };

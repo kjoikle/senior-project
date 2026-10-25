@@ -19,6 +19,7 @@ text upstream is a type error.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Annotated, Literal, NewType, Union
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -171,6 +172,16 @@ class TurnView(OutboundModel):
     risk_unavailable: bool  # the risk analyzer failed for this turn; findings are missing
 
 
+class ConversationSummary(OutboundModel):
+    """One row of the conversation list. The title is masked text, so the list
+    carries no more PII than what went upstream."""
+
+    id: str
+    title: MaskedText  # the first user message as sent
+    updated_at: datetime  # when the last turn committed
+    turn_count: int
+
+
 class ConversationView(OutboundModel):
     id: str
     turns: list[TurnView]
@@ -287,3 +298,6 @@ class ConversationState:
     kept_clear: set[str] = field(default_factory=set)
     # Last on-demand inference report; stale once turn_count != len(turns).
     inference_cache: InferenceReport | None = None
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    # Bumped only when a turn commits, so the list orders by conversation activity.
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
