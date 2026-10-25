@@ -10,8 +10,8 @@ and conventions are in [README.md](README.md). Initiative: Harden masking and th
 | MASK-8  | A first name shared by two people resolves to the first one  | Medium   |
 | MASK-10 | Earlier turns are not re-masked once an entity is caught     | Medium   |
 | MASK-11 | Restoring a name part adds words the user didn't write       | Medium   |
+| MASK-9  | Re-masking a name that is also a word masks the word too     | Medium   |
 | MASK-7  | Assistant replies are not scanned for new PII                | Low      |
-| MASK-9  | Re-masking a name that is also a word masks the word too     | Low      |
 
 ---
 
@@ -77,14 +77,6 @@ multiplies placeholders. Alternatives to weigh: a linked form (`[PERSON_2_FIRST]
 can see is part of `[PERSON_2]`, or restoring to the shortest form when the reply quotes the user.
 Decide alongside MASK-8.
 
-## Low
-
-### MASK-7. Assistant replies are not scanned for new PII
-
-Only user messages go through `mask()`. If the model echoes or invents PII in a reply, it is
-stored in history as-is and sent upstream again in later prompts. Usually harmless, since the
-provider produced that text in the first place, but unverified.
-
 ### MASK-9. Re-masking a name that is also a word masks the word too
 
 `mask()` masks every known vault spelling case-insensitively. Once "Will Smith" is in the vault,
@@ -93,3 +85,14 @@ as "Will Smith". The opposite trade-off (matching single name parts only when ca
 miss "ask maya". See also DET-9.
 **Direction:** skip case-insensitive matching for name parts that are common English words, or
 require capitalization for those only.
+**Seen in practice:** a detector boundary error (DET-10) put "Email" into a PERSON span, and from
+then on every "email" in the conversation was sent as `[PERSON_1]`. A wrong span costs more than
+one message, which is why this is now Medium.
+
+## Low
+
+### MASK-7. Assistant replies are not scanned for new PII
+
+Only user messages go through `mask()`. If the model echoes or invents PII in a reply, it is
+stored in history as-is and sent upstream again in later prompts. Usually harmless, since the
+provider produced that text in the first place, but unverified.

@@ -4,7 +4,7 @@ The overview of open work on the privacy layer. This file holds the big items: i
 enhancements and ideas, each a few lines long. The granular, concrete gaps live in one file per
 layer and are linked from here.
 
-NEXT PRIORITY: AWS Lambda setup
+NEXT PRIORITY: make UI look less "vibecoded" and prepare a demo for presentation
 
 | File                       | Covers                                                          |
 | -------------------------- | --------------------------------------------------------------- |
@@ -42,15 +42,15 @@ Severity applies to granular items.
 
 ## Initiatives
 
-| Initiative                                                                        | Status  | Granular items                     |
-| --------------------------------------------------------------------------------- | ------- | ---------------------------------- |
-| [User-controlled masking](#user-controlled-masking)                               | Active  | PIPE-12, PIPE-13, UI-6, UI-7       |
-| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6, 7, 8, 9, 10, 11         |
-| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, DET-6, DET-9                |
-| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                       |
-| [Routing](#routing)                                                               | Active  | PIPE-7, 8, 10                      |
-| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Active  | RISK-1 to RISK-7                   |
-| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Active  | PIPE-5, UI-4, UI-8                 |
+| Initiative                                                                        | Status  | Granular items              |
+| --------------------------------------------------------------------------------- | ------- | --------------------------- |
+| [User-controlled masking](#user-controlled-masking)                               | Active  | PIPE-12, 13, 14, UI-6, 7, 9 |
+| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6, 7, 8, 9, 10, 11  |
+| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, 6, 9, 10, 11         |
+| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                |
+| [Routing](#routing)                                                               | Active  | PIPE-7, 8, 10               |
+| [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Active  | RISK-1 to RISK-7            |
+| [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Active  | PIPE-5, UI-4, UI-8          |
 
 ### User-controlled masking
 
@@ -62,13 +62,16 @@ Only the user knows which case they're in.
   a chip sends that spelling as is for the rest of the conversation (`keep_clear`). See
   "User-controlled masking" in `CLAUDE.md` and invariant 7 in the handoff doc.
 - **Make the preview pleasant to use** (UI-7): it works, but the UX is rough.
+- **Correct a detected span** (PIPE-14, UI-9, high priority): narrow its range ("Email Maya
+  Chen" → keep "Email" clear) or change its type ("Merida" detected as a place, not a name).
 - **Mark extra text to mask** (PIPE-12, UI-6).
 - **Per-occurrence choices** (PIPE-13): a choice is keyed by spelling, so "I work at Apple. Who
   is the CEO of Apple?" can't keep one occurrence clear and mask the other.
 - **Settings (later):** pick a coverage level (mapped to presets) or turn entity types on or off,
   e.g. stop masking cities while still masking street addresses.
 
-Granular items: PIPE-12, PIPE-13 in [pipeline.md](pipeline.md), UI-6, UI-7 in [frontend.md](frontend.md).
+Granular items: PIPE-12, PIPE-13, PIPE-14 in [pipeline.md](pipeline.md), UI-6, UI-7, UI-9 in
+[frontend.md](frontend.md).
 
 ### Harden masking and the vault
 
@@ -89,7 +92,7 @@ that are also common words (first try a recognizer that uses POS tags and a firs
 lists the further options). `scripts/mask_examples.py`, `scripts/fix_examples.py` and `try_mask`
 are the tools for finding cases.
 
-Granular items: DET-3, DET-6, DET-9 in [detector.md](detector.md).
+Granular items: DET-3, DET-6, DET-9, DET-10, DET-11 in [detector.md](detector.md).
 
 ### Choose the NER model with evidence
 

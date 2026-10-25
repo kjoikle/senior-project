@@ -2,18 +2,20 @@
 
 Granular items for `adapters/presidio_detector.py` and `adapters/presidio_presets.py`. Severity
 levels and conventions are in [README.md](README.md). Initiatives: Tune the Presidio detector
-(DET-3, 6, 9) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
+(DET-3, 6, 9, 10, 11) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
 [presidio-reference.md](../presidio-reference.md).
 
-| ID    | Item                                                      | Severity |
-| ----- | --------------------------------------------------------- | -------- |
-| DET-9 | Names that are also common words are not detected         | High     |
-| DET-3 | Street addresses detected inconsistently                  | Medium   |
-| DET-4 | Detection evaluation metrics                              | Medium   |
-| DET-5 | NER model comparison (spaCy lg vs transformers vs GLiNER) | Medium   |
-| DET-6 | No allow list configured                                  | Low      |
-| DET-7 | Hardcoded copy of Presidio's NLP config                   | Low      |
-| DET-8 | `SPACY_SMALL` preset needs an extra model download        | Low      |
+| ID     | Item                                                      | Severity |
+| ------ | --------------------------------------------------------- | -------- |
+| DET-9  | Names that are also common words are not detected         | High     |
+| DET-10 | Spans swallow neighboring capitalized words               | Medium   |
+| DET-11 | Names that are also places are tagged LOCATION            | Medium   |
+| DET-3  | Street addresses detected inconsistently                  | Medium   |
+| DET-4  | Detection evaluation metrics                              | Medium   |
+| DET-5  | NER model comparison (spaCy lg vs transformers vs GLiNER) | Medium   |
+| DET-6  | No allow list configured                                  | Low      |
+| DET-7  | Hardcoded copy of Presidio's NLP config                   | Low      |
+| DET-8  | `SPACY_SMALL` preset needs an extra model download        | Low      |
 
 ---
 
@@ -57,6 +59,28 @@ Some cases are ambiguous even to a person, so the goal is a measured precision/r
 not perfect detection.
 
 ## Medium
+
+### DET-10. Spans swallow neighboring capitalized words
+
+"Email Maya Chen in Seattle" is detected as PERSON `'Email Maya Chen'` (score 0.85, default
+preset), so the provider sees `[PERSON_1] in [LOCATION_1]` and loses the verb. A sentence-initial
+capitalized word next to a name seems to get pulled into the entity by spaCy. Worse, the vault
+then takes "email" as a name part of `[PERSON_1]`. In a later turn "send an email to my team" is
+sent as "send an [PERSON_1] to my team" and restores as "Email Maya Chen" (MASK-9). Reproduce with
+`python -m privacy_layer.try_mask "Email Maya Chen in Seattle."`.
+**Direction:** trim leading/trailing tokens of a PERSON span that are common lowercase words or
+verbs (spaCy `is_stop`, POS tag, or a small list), in the adapter or as a span post-processing step.
+Add the case to the detection eval (DET-4). The user-side fix is PIPE-14.
+
+### DET-11. Names that are also places are tagged LOCATION
+
+"My name is Merida" is detected as LOCATION `'Merida'` (0.85). It's still masked, so nothing leaks,
+but the provider sees "My name is [LOCATION_1]". The answer can come out odd, and the vault doesn't
+treat it as a PERSON (no name-part aliasing, MASK-8 rules don't apply).
+**Direction:** a context rule: after "my name is", "I'm", "call me", or a greeting, prefer PERSON
+for a LOCATION or ORGANIZATION span (Presidio context words or a custom recognizer). Collect more
+cases (Georgia, Paris, Austin, Florence). The user-side fix is PIPE-14.
+
 
 ### DET-3. Street addresses detected inconsistently
 

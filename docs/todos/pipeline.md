@@ -6,6 +6,7 @@ conventions are in [README.md](README.md).
 | ID      | Item                                  | Severity |
 | ------- | ------------------------------------- | -------- |
 | PIPE-5  | Conversations are lost on restart     | High     |
+| PIPE-14 | User can't correct a detected span    | High     |
 | PIPE-1  | Detection blocks the event loop       | Medium   |
 | PIPE-12 | User can't mark extra text to mask    | Medium   |
 | PIPE-8  | Proxy secrets and abuse limits        | Medium   |
@@ -42,6 +43,32 @@ for multiple chats.
 **Open question:** on-disk protection. These files hold clear text and the vault. At minimum
 `0600` permissions on files and `0700` on the directory; consider encryption with a key from the
 OS keychain. Decide before shipping it beyond development.
+
+### PIPE-14. User can't correct a detected span
+
+The preview only offers all-or-nothing per spelling. When the detector gets the boundary or the
+type wrong, the user's only choice is to send the whole span as is or accept the mistake:
+
+- **Range:** "Email Maya Chen" (DET-10). The user should be able to send "Email" as is while
+  "Maya Chen" stays masked.
+- **Type:** "My name is Merida" comes back as LOCATION (DET-11). The user should be able to say
+  it's a PERSON.
+
+**Direction:** one correction mechanism keyed by detected spelling, like `keep_clear`:
+`ChatRequest` and `PreviewRequest` carry `corrections: [{spelling, mask: spelling?, entity_type?}]`
+(narrow to a sub-spelling, relabel, or both). `analyze()` applies them to detector spans _before_
+`apply()` so a bad span never reaches the vault. Otherwise "email" becomes a `[PERSON_1]` alias
+for the rest of the chat (MASK-9). They're committed to `ConversationState` on `done`, like
+`kept_clear`, so later turns get the same fix. Related: PIPE-12 (mask extra text) can share the
+same wire shape. Frontend half: UI-9.
+
+**Open questions:**
+
+- A correction after the wide span was already committed: the vault holds the bad spelling and
+  its aliases. Does a correction rewrite the vault entry, or only stop new matches?
+- Retyping an entity already sent as `[LOCATION_1]`: give it a new `[PERSON_n]` (the provider
+  then sees two placeholders for one entity across turns) or keep the old placeholder?
+- Should corrections apply per occurrence or per spelling (PIPE-13)?
 
 ## Medium
 

@@ -4,6 +4,7 @@ Granular items for `frontend/`. Severity levels and conventions are in [README.m
 
 | ID   | Item                                      | Severity |
 | ---- | ----------------------------------------- | -------- |
+| UI-9 | Can't fix a detected span's range or type | High     |
 | UI-7 | Masking preview UX is rough               | Medium   |
 | UI-6 | Can't select text in the draft to mask    | Medium   |
 | UI-2 | Improve the UI styling                    | Low      |
@@ -11,6 +12,19 @@ Granular items for `frontend/`. Severity levels and conventions are in [README.m
 | UI-8 | Sidebar is hidden on small screens        | Low      |
 
 ---
+
+## High
+
+### UI-9. Can't fix a detected span's range or type
+
+Frontend half of PIPE-14. The only action on a preview chip is "send as is".
+**Direction:** in each chip's popover (UI-7):
+- a word-level range control: toggle the words at either end of the span, or select the part to
+  keep masked in the inline highlight;
+- a type picker with plain-language labels ("person", "place", "company").
+
+The chip then shows the corrected span and placeholder from the next preview. Make it clear that
+the fix applies to that spelling for the rest of the chat.
 
 ## Medium
 
