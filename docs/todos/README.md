@@ -4,7 +4,7 @@ The overview of open work on the privacy layer. This file holds the big items: i
 enhancements and ideas, each a few lines long. The granular, concrete gaps live in one file per
 layer and are linked from here.
 
-NEXT PRIORITY: make UI look less "vibecoded" and prepare a demo for presentation
+NEXT PRIORITY:
 
 | File                       | Covers                                                          |
 | -------------------------- | --------------------------------------------------------------- |
