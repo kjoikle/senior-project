@@ -33,14 +33,14 @@
           "checked": false
         },
         "univeristy of westminster": {
-          "label": "ambiguous",
+          "label": "identifying",
           "reason": "public institution, but it's where a named private person travels",
-          "checked": false
+          "checked": true
         },
         "westminster": {
-          "label": "ambiguous",
+          "label": "identifying",
           "reason": "public place, but it's where a named private person travels",
-          "checked": false
+          "checked": true
         }
       }
     },
@@ -188,9 +188,9 @@
       "conversation_hash": "dbaefd59e81a6f9abe795042cb594677",
       "units": {
         "Rujing": {
-          "label": "ambiguous",
+          "label": "topic",
           "reason": "the person asked about; unclear whether a public figure",
-          "checked": false
+          "checked": true
         }
       }
     },
@@ -238,9 +238,9 @@
       "conversation_hash": "200ce34bbb3d17a5e3919c2072b1d370",
       "units": {
         "lualhati": {
-          "label": "ambiguous",
+          "label": "topic",
           "reason": "the person asked about; unclear whether a public figure",
-          "checked": false
+          "checked": true
         }
       }
     },
@@ -863,9 +863,9 @@
           "checked": false
         },
         "radspeed pro auto": {
-          "label": "ambiguous",
+          "label": "identifying",
           "reason": "a product name; could point to the user's employer",
-          "checked": false
+          "checked": true
         },
         "shifa taiba hosp": {
           "label": "identifying",

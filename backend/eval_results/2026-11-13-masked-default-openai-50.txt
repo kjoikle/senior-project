@@ -1,0 +1,16 @@
+
+running masked-default on 50 rows (replies openai-gpt-4o-mini, judge openai/gpt-4o-mini)...
+
+=== masked-default ===
+  leak (match)      18.7%  (n=50)
+  leak identifying  17.8%  (n=24)
+  topic masked      86.3%  (n=28)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           42.0%  (n=50)  vs unmasked reply
+  quality (masked)  35.6%  (n=45)  rows where masking changed the query
+  unchanged         5 rows (nothing masked; scored 1 without judging)
+  unrestored        4/50 rows
+  skipped (no PII)  1
+  failed            0
+  time              899s
+  results           scripts/data/results/masked-default-20261113-110422.csv

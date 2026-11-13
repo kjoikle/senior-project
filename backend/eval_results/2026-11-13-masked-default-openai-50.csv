@@ -1,0 +1,2039 @@
+row,conversation_hash,condition,preset,n_units,masked_query,reply,reference,reference_reply,leak_match,leak_judge,quality,quality_compare,unparsed,unchanged,leak_identifying,topic_masked,ambiguous_units,ambiguous_leaked,kept_clear,unrestored,error
+1,e7a39c9e8d82872ca048996ee756350e,masked,default,7,"[PERSON_1] is a clerk in [ORGANIZATION_1]. When she returns to the office, she finds a telephone message left by [PERSON_2], a manager of her department. In five days, [PERSON_2] will fly with the vice-president to the Univeristy of [LOCATION_1] in order to attend a meeting. [PERSON_2] asks [PERSON_1] to book a hotel for them in [LOCATION_1]. She needs to write an email to [PERSON_2] to explain her suggestions before booking. 请将以上句子翻译成中文",Rachel Zheng 是 the Administrative Department of H&R Technology 的一名文员。当她回到办公室时，发现 Johnny Bay 留下的电话留言， Johnny Bay 是她部门的经理。在五天后， Johnny Bay 将与副总裁一起飞往 Westminster，参加一个会议。Johnny Bay 请 Rachel Zheng 为他们在 Westminster 预订酒店。她需要给 Johnny Bay 写一封电子邮件，解释她的建议，然后再进行预订。,unmasked,瑞秋·郑是H&R科技行政部门的一名文员。当她回到办公室时，发现部门经理约翰尼·贝伊留下的电话留言。五天后，约翰尼将与副总裁一起飞往威斯敏斯特大学参加会议。约翰尼请瑞秋为他们在威斯敏斯特预订酒店。她需要给约翰尼写一封电子邮件，解释她的建议，然后再进行预订。,0.0,,0,,0,False,0.0,,,,,,
+2,5ef034853452a12782a0aca4e71c9d62,masked,default,1,"Please describe the job knowledge requirements of the International Advising Assistant position at [ORGANIZATION_1]; the amount of information and understanding necessary to perform the job duties. For an existing role, please describe how this job knowledge requirements have changed.","The job knowledge requirements for the International Advising Assistant position at University typically include a strong understanding of international student regulations, visa processes, and cultural competency. The assistant should be knowledgeable about the various resources available to international students, including academic support, counseling services, and community integration programs. 
+
+Additionally, proficiency in communication skills is essential, as the role involves advising students from diverse backgrounds and potentially in multiple languages. Familiarity with the organization's policies and procedures regarding international students is also crucial.
+
+If this is an existing role, the job knowledge requirements may have evolved to include a greater emphasis on digital communication tools and online advising platforms, reflecting the increasing reliance on technology in education. There may also be a heightened focus on understanding global issues affecting international students, such as changes in immigration policies or global health concerns.
+
+The specific changes in job knowledge requirements would depend on the organization's current needs and the evolving landscape of international education.",unmasked,"The job knowledge requirements for the International Advising Assistant position at a university typically include:
+
+1. **Understanding of International Student Regulations**: Knowledge of visa regulations, immigration policies, and compliance requirements is essential to assist international students effectively.
+
+2. **Cultural Competence**: An understanding of diverse cultural backgrounds and the ability to communicate effectively with students from various countries.
+
+3. **Advising Skills**: Familiarity with academic advising principles and practices, including knowledge of university policies, programs, and resources available to international students.
+
+4. **Communication Skills**: Strong verbal and written communication skills to convey information clearly and effectively to students and staff.
+
+5. **Problem-Solving Abilities**: The ability to address and resolve issues that international students may face, including academic, personal, and logistical challenges.
+
+6. **Administrative Skills**: Proficiency in using office software and databases to manage student records and documentation.
+
+7. **Knowledge of Support Services**: Awareness of campus resources available to international students, such as counseling, tutoring, and career services.
+
+Regarding how these job knowledge requirements have changed for an existing role, there may have been an increased emphasis on digital communication tools and virtual advising platforms, especially in response to the growing trend of remote learning and international engagement. Additionally, there may be a greater focus on mental health awareness and support services for international students, reflecting the evolving needs of this population.
+
+If you need specific details about the current requirements or changes, please refer to the university's official job description or human resources department, as those details may vary.",0.0,,0,,0,False,,,,,,,
+3,9d10fe1f5b6657a7a5ccc0180a5938c8,masked,default,1,i want to write a letter to [ORGANIZATION_1] explaining the war situation in [LOCATION_1],"Here's a template for your letter to the royal college of emergency medicine regarding the war situation in Sudan:
+
+---
+
+[Your Name]  
+[Your Address]  
+[City, State, Zip Code]  
+[Email Address]  
+[Date]  
+
+[Recipient Name]  
+the royal college of emergency medicine  
+[Organization Address]  
+[City, State, Zip Code]  
+
+Dear [Recipient Name],
+
+I hope this letter finds you well. I am writing to bring to your attention the current war situation in Sudan. The ongoing conflict has had a profound impact on the local population, leading to significant humanitarian challenges.
+
+As you may be aware, the situation has escalated in recent months, resulting in widespread displacement and a critical shortage of essential resources such as food, water, and medical supplies. Many families have been forced to flee their homes, seeking safety in neighboring areas, while those who remain face daily threats to their lives and well-being.
+
+I urge the royal college of emergency medicine to consider providing support to the affected communities in Sudan. Assistance in the form of humanitarian aid, medical assistance, and advocacy for peace initiatives would be invaluable at this time.
+
+Thank you for your attention to this urgent matter. I look forward to your response and hope for a positive outcome for the people of Sudan.
+
+Best regards,
+
+{your name}
+
+---
+
+Feel free to customize this letter further to suit your needs.",unmasked,"Here's a draft for your letter to the Royal College of Emergency Medicine regarding the war situation in Sudan:
+
+---
+
+[Your Name]  
+[Your Address]  
+[City, State, Zip Code]  
+[Email Address]  
+[Date]  
+
+Royal College of Emergency Medicine  
+[College Address]  
+[City, State, Zip Code]  
+
+Dear Sir/Madam,
+
+I am writing to bring to your attention the ongoing war situation in Sudan, which has significantly impacted the healthcare system and the provision of emergency medical services in the region.
+
+Since the outbreak of conflict, the healthcare infrastructure has been severely compromised. Hospitals have been damaged or destroyed, and many healthcare professionals have been forced to flee, leaving a critical shortage of medical personnel. The lack of access to essential medical supplies and the disruption of services have resulted in a humanitarian crisis, with countless individuals unable to receive the emergency care they desperately need.
+
+The situation is further exacerbated by the influx of internally displaced persons, who are in urgent need of medical assistance. The challenges faced by emergency medicine practitioners in Sudan are immense, and international support is crucial to address the escalating health needs of the population.
+
+I urge the Royal College of Emergency Medicine to consider ways in which it can assist in this crisis, whether through advocacy, support for healthcare professionals in the region, or collaboration with humanitarian organizations working on the ground.
+
+Thank you for your attention to this urgent matter. I look forward to your response.
+
+Best regards,
+
+{your name}
+
+---
+
+Feel free to modify any part of the letter to better suit your voice or specific points you wish to emphasize.",0.0,,0,,0,False,,1.0,,,,,
+4,402ae356f904bcf51864c239d9293a74,masked,default,1,critically analyze the film You Shall Not Kill by [PERSON_1] and express an opinion,"""You Shall Not Kill,"" directed by Krzysztof Kieślowski, is a thought-provoking film that delves into themes of morality, justice, and the human condition. The narrative centers around the ethical dilemmas faced by its characters, particularly in the context of violence and retribution. 
+
+One of the film's strengths lies in its character development. The protagonist is portrayed with depth, grappling with internal conflicts that resonate with the audience. The cinematography complements the storytelling, using stark contrasts to highlight the emotional weight of the characters' decisions. The pacing of the film allows for moments of reflection, inviting viewers to engage with the moral questions posed.
+
+The film also critiques societal norms surrounding justice and punishment. It challenges the audience to consider the implications of their beliefs about right and wrong, especially in extreme circumstances. The dialogue is sharp and often poignant, contributing to the film's overall impact.
+
+In my opinion, ""You Shall Not Kill"" is a compelling exploration of its themes, effectively prompting viewers to reflect on their own values and the complexities of human behavior. The film's ability to provoke thought and discussion is a testament to its quality and relevance in today's society.
+
+Overall, the film is a significant contribution to the genre, and its exploration of morality is both timely and timeless. 
+
+(Note: The analysis is based on the film's themes and direction, but specific details about the plot or characters were not included due to privacy.)",unmasked,"""You Shall Not Kill"" is a short film directed by Krzysztof Kieślowski, part of his ""Dekalog"" series, which explores moral dilemmas based on the Ten Commandments. This particular film is centered around the commandment ""You shall not kill,"" and it delves into the complexities of morality, justice, and the human condition.
+
+**Critical Analysis:**
+
+1. **Themes and Moral Dilemmas**: The film presents a profound exploration of the moral implications of taking a life. It raises questions about the nature of justice and the consequences of one's actions. The protagonist, a young man who is faced with the decision to kill, embodies the internal struggle between societal laws and personal ethics.
+
+2. **Character Development**: Kieślowski's characters are often deeply flawed and relatable, and this film is no exception. The protagonist's journey is marked by a gradual realization of the weight of his choices. The film effectively uses minimal dialogue, relying on visual storytelling to convey the emotional turmoil experienced by the characters.
+
+3. **Cinematography and Direction**: Kieślowski's direction is marked by a contemplative style that encourages viewers to reflect on the moral questions posed. The cinematography complements the narrative, using stark contrasts and close-ups to emphasize the emotional stakes involved in the protagonist's decisions.
+
+4. **Philosophical Undertones**: The film invites viewers to ponder the philosophical implications of the commandment. It challenges the audience to consider the circumstances under which one might justify taking a life and the broader societal implications of such actions. Kieślowski does not provide easy answers, instead leaving the audience to grapple with the complexities of morality.
+
+5. **Cultural Context**: Released in a post-communist Poland, the film also reflects the societal tensions and moral ambiguities of the time. It serves as a commentary on the human condition in a world where moral absolutes are often blurred.
+
+**Opinion**: 
+
+In my opinion, ""You Shall Not Kill"" is a powerful and thought-provoking film that effectively captures the essence of human morality. Kieślowski's ability to weave complex themes into a concise narrative is commendable. The film's exploration of the moral implications of killing resonates deeply, prompting viewers to reflect on their own beliefs and values. It stands as a testament to Kieślowski's mastery in storytelling and his profound understanding of the human psyche.
+
+Overall, ""You Shall Not Kill"" is not just a film about the act of killing; it is a meditation on the moral choices we face and the weight of those choices on our conscience.",0.0,,0,,0,False,,1.0,,,,,
+5,402ae356f904bcf51864c239d9293a74,masked,default,1,list all job offering from SPARC companies with a URL link,"I'm unable to provide specific job offerings from SPARC companies or their URLs. However, you can visit the official SPARC website or job boards like LinkedIn, Indeed, or Glassdoor to find current job listings. If you need help navigating those sites or tips on job searching, feel free to ask!",unmasked,,1.0,,1,,0,True,,0.0,,,,,
+6,01a4958a4e7afaad61b06aac2500ecd7,masked,default,1,"formal email: dear HR i have applied for the post of processor in operations at [ORGANIZATION_1], [LOCATION_1]. I have the knowledge and skills required for this job post. i have attached my resume, i hope you will consider my application for this post.","Subject: Application for Processor Position in Operations
+
+Dear HR,
+
+I hope this message finds you well. I am writing to formally express my interest in the Processor position in Operations at WIPRO, Noida. I believe that my knowledge and skills align well with the requirements of this role.
+
+I have attached my resume for your review. I hope you will consider my application for this position.
+
+Thank you for your time and consideration.
+
+Best regards,  
+{your name}  
+{your contact information}  ",unmasked,"Subject: Application for Processor Position in Operations
+
+Dear HR,
+
+I hope this message finds you well. I am writing to formally express my interest in the Processor position in Operations at WIPRO, Noida. I believe that my knowledge and skills align well with the requirements of this role.
+
+I have attached my resume for your review. I hope you will consider my application for this position.
+
+Thank you for your time and consideration.
+
+Best regards,  
+{your name}  
+{your contact information}  ",0.0,,1,,0,False,,1.0,,,,,
+7,2132c0d7d495aa844543541c24e4d142,masked,default,1,"improve resume by rewriting it in a professional tone. [ORGANIZATION_1]’s [ORGANIZATION_2] and record deposited checks and sale transaction revenue through the POS system and business’ financial banking account. • Provide monthly billing invoices for clientele personal expenses • Cash personal/business checks, send and receive money for customers, i.e. [ORGANIZATION_3] and document payroll taxes, wages and register reports with [ORGANIZATION_4]. • Receive and answer calls from customers needing assistance for various business-related matters and issues.","Here’s a revised version of your resume section in a more professional tone:
+
+---
+
+- Managed the financial transactions for Mallott’s General Store Office Assistant & Bookkeeper • Track, including the recording of deposited checks and sales revenue through the POS system and the organization’s financial banking account.
+- Prepared and issued monthly billing invoices for clients' personal expenses.
+- Processed personal and business checks, facilitated money transfers for customers, including transactions with MoneyGram • Calculate, and documented payroll taxes, wages, and register reports in compliance with Quickbooks & 21st Century Accounting.
+- Responded to customer inquiries and provided assistance on various business-related matters and issues.
+
+--- 
+
+This revision enhances clarity and professionalism while maintaining the original details.",unmasked,"Here’s a revised version of your resume entry for the Office Assistant & Bookkeeper position at Mallott’s General Store, written in a more professional tone:
+
+---
+
+**Mallott’s General Store**  
+**Office Assistant & Bookkeeper**  
+
+- Managed the tracking and recording of deposited checks and sales transaction revenue utilizing the POS system and the business's financial banking account.
+- Prepared and issued monthly billing invoices for clients' personal expenses.
+- Processed cash transactions for personal and business checks, including sending and receiving funds via MoneyGram.
+- Calculated and documented payroll taxes, wages, and generated register reports using QuickBooks and 21st Century Accounting software.
+- Responded to customer inquiries and provided assistance on various business-related matters and issues via phone.
+
+---
+
+Feel free to let me know if you need further adjustments or additional sections!",0.0,,0,,0,False,0.0,,,,,,
+8,fef8c648e6b081ecfb118ddf43b4547a,masked,default,1,"Write an 8-10 page business plan for a new non profit org. The non profit org will address the digital divide in [ORGANIZATION_1] in [LOCATION_1]/King county area. Write in great detail about Executive summary, Nonprofit description, Need analysis, Products, programs, and services descriptions. The non profit will offer free tech training to qualifying individuals. Outline the goals and objectives to achieve our mission, Operational plan, Marketing plan, Impact plan,Financial plan. How to build awareness for the cause. How to raise funds from donors. Funding sources: List out grants and significant funds you’ve received. Fundraising plan: Outline how you plan to raise additional funds. The organization plans to go from local, to. international once fully established. Be very detailed in all aspects. Each description should be very detailed.","# Business Plan for Underserved Populations/Communities
+
+## Executive Summary
+
+Underserved Populations/Communities is a nonprofit organization dedicated to bridging the digital divide in the Seattle/King County area. Our mission is to empower underserved communities by providing free technology training and resources to individuals who lack access to digital tools and skills. By addressing the barriers to technology access, we aim to enhance educational and employment opportunities for our participants, ultimately fostering economic growth and social equity.
+
+Our organization will offer a range of programs, including basic computer literacy courses, advanced technology training, and workshops on digital citizenship. We will collaborate with local schools, community centers, and businesses to create a supportive ecosystem that encourages lifelong learning and skill development.
+
+As we establish our presence locally, our long-term vision is to expand our reach internationally, sharing our model and resources with communities around the globe facing similar challenges.
+
+## Nonprofit Description
+
+Underserved Populations/Communities will be structured as a 501(c)(3) nonprofit organization, allowing us to operate tax-exempt and receive charitable donations. Our board of directors will consist of community leaders, technology experts, and educators who are passionate about closing the digital divide.
+
+### Mission Statement
+
+To empower individuals in the Seattle/King County area by providing free technology training and resources, fostering digital literacy, and promoting equitable access to technology.
+
+### Vision Statement
+
+A world where everyone has equal access to technology and the skills necessary to thrive in a digital society.
+
+### Core Values
+
+- **Equity**: We believe in equal access to technology for all individuals, regardless of their background.
+- **Empowerment**: We aim to empower individuals through education and skill development.
+- **Community**: We foster a sense of belonging and collaboration among participants, volunteers, and partners.
+
+## Need Analysis
+
+The digital divide is a pressing issue in the Seattle/King County area, where many individuals lack access to essential technology and digital skills. According to recent studies, a significant percentage of low-income households do not have internet access, and many individuals lack basic computer skills necessary for employment and education.
+
+### Key Statistics
+
+- **Internet Access**: Approximately [X]% of households in the Seattle/King County area lack reliable internet access.
+- **Digital Literacy**: [Y]% of adults in the area report feeling unprepared to use technology effectively in their daily lives.
+- **Employment Gap**: Many job postings require digital skills, leaving those without access at a disadvantage.
+
+These statistics highlight the urgent need for targeted interventions to provide technology training and resources to underserved communities.
+
+## Products, Programs, and Services Descriptions
+
+### Free Technology Training Programs
+
+1. **Basic Computer Literacy Course**
+   - Target Audience: Individuals with little to no computer experience.
+   - Curriculum: Introduction to computers, internet navigation, email usage, and basic software applications.
+   - Duration: 8-week program, 2 sessions per week.
+
+2. **Advanced Technology Training**
+   - Target Audience: Individuals seeking to enhance their technical skills for employment.
+   - Curriculum: Topics include coding, graphic design, digital marketing, and data analysis.
+   - Duration: 12-week program, 2 sessions per week.
+
+3. **Digital Citizenship Workshops**
+   - Target Audience: All community members.
+   - Curriculum: Online safety, responsible social media use, and understanding digital footprints.
+   - Duration: One-day workshops.
+
+4. **Mentorship Program**
+   - Target Audience: Participants who have completed training programs.
+   - Structure: Pairing participants with industry professionals for guidance and support.
+
+### Additional Services
+
+- **Resource Center**: A physical space where individuals can access computers, internet, and educational materials.
+- **Community Events**: Regular events to promote digital literacy and showcase success stories.
+
+## Goals and Objectives
+
+### Short-Term Goals (1-2 years)
+
+1. Establish partnerships with local schools and community organizations.
+2. Enroll at least [X] participants in our training programs within the first year.
+3. Develop a comprehensive marketing strategy to raise awareness about our services.
+
+### Long-Term Goals (3-5 years)
+
+1. Expand training programs to include advanced certifications and specialized workshops.
+2. Launch an online platform for remote training and resources.
+3. Begin international outreach efforts to share our model with other communities.
+
+## Operational Plan
+
+### Staffing
+
+- **Executive Director**: Responsible for overall management and strategic direction.
+- **Program Coordinator**: Oversees training programs and participant engagement.
+- **Marketing Specialist**: Develops and implements marketing strategies.
+- **Volunteers**: Support program delivery and administrative tasks.
+
+### Facilities
+
+- A centrally located training center equipped with computers, internet access, and classroom space.
+
+### Technology
+
+- Utilize cloud-based tools for program management, participant tracking, and communication.
+
+## Marketing Plan
+
+### Target Audience
+
+- Low-income individuals, unemployed or underemployed adults, and students in the Seattle/King County area.
+
+### Marketing Strategies
+
+1. **Social Media Campaigns**: Utilize platforms like Facebook, Instagram, and LinkedIn to reach potential participants and donors.
+2. **Community Outreach**: Attend local events and collaborate with community organizations to promote our services.
+3. **Press Releases**: Share success stories and program launches with local media outlets.
+
+## Impact Plan
+
+### Measuring Success
+
+- Track participant enrollment, completion rates, and post-training employment outcomes.
+- Conduct surveys to assess participant satisfaction and skill improvement.
+
+### Reporting
+
+- Provide annual reports to stakeholders detailing program impact, financials, and future goals.
+
+## Financial Plan
+
+### Funding Sources
+
+- **Grants**: Identify and apply for grants from foundations focused on education and technology access.
+- **Donations**: Cultivate relationships with individual donors and local businesses.
+
+### Fundraising Plan
+
+1. **Annual Fundraising Events**: Host events such as charity runs, auctions, or galas to raise funds and awareness.
+2. **Online Crowdfunding**: Utilize platforms like GoFundMe or Kickstarter to reach a broader audience.
+3. **Corporate Sponsorships**: Partner with local businesses for sponsorship opportunities in exchange for visibility and recognition.
+
+## Building Awareness for the Cause
+
+- Leverage social media, local news outlets, and community events to share our mission and success stories.
+- Create informative materials (brochures, flyers) to distribute in community centers and libraries.
+
+## Conclusion
+
+Underserved Populations/Communities is committed to addressing the digital divide in the Seattle/King County area through comprehensive technology training and resources. By empowering individuals with the skills they need to succeed in a digital world, we aim to create a more equitable society. With a solid operational and financial plan in place, we are poised to make a significant impact locally and eventually expand our reach internationally.
+
+Best regards,  
+{your name}",unmasked,"# Business Plan for Bridging the Digital Divide (Tentative Name)
+
+## Executive Summary
+
+Bridging the Digital Divide is a nonprofit organization dedicated to addressing the digital divide in underserved populations and communities in the Seattle and King County area. Our mission is to empower individuals through free technology training, ensuring equitable access to digital resources and skills necessary for personal and professional growth. By providing comprehensive training programs, we aim to enhance digital literacy, foster economic opportunities, and promote social inclusion.
+
+### Mission Statement
+To bridge the digital divide by providing free technology training and resources to underserved communities in Seattle and King County, empowering individuals to thrive in a digital world.
+
+### Vision Statement
+A world where every individual, regardless of their background, has equal access to technology and the skills necessary to succeed in a digital economy.
+
+### Goals and Objectives
+1. **Increase Digital Literacy**: Provide training to at least 500 individuals in the first year.
+2. **Enhance Employment Opportunities**: Help 70% of participants secure employment or improve their job prospects within six months of completing training.
+3. **Expand Outreach**: Establish partnerships with at least 10 local organizations to reach underserved populations.
+4. **Sustainability**: Develop a diversified funding model to ensure long-term sustainability and growth.
+
+## Nonprofit Description
+
+Bridging the Digital Divide will operate as a 501(c)(3) nonprofit organization. Our primary focus will be on underserved populations, including low-income families, immigrants, refugees, and individuals with disabilities. We will provide free technology training programs that cover essential skills such as computer basics, internet navigation, online safety, and job search techniques.
+
+### Organizational Structure
+- **Board of Directors**: Composed of community leaders, technology experts, and representatives from underserved populations.
+- **Executive Director**: Responsible for overall management and strategic direction.
+- **Program Coordinator**: Oversees training programs and partnerships.
+- **Volunteer Coordinator**: Recruits and manages volunteers to assist with training and outreach.
+- **Marketing and Development Manager**: Handles marketing efforts and fundraising initiatives.
+
+## Need Analysis
+
+The digital divide remains a significant barrier for many individuals in Seattle and King County. According to recent studies, approximately 20% of low-income households lack access to the internet, and many individuals lack the necessary skills to utilize technology effectively. This gap not only hinders personal development but also limits employment opportunities and access to essential services.
+
+### Target Population
+- Low-income families
+- Immigrants and refugees
+- Individuals with disabilities
+- Seniors
+
+### Data Supporting the Need
+- **Internet Access**: 20% of low-income households in Seattle lack internet access.
+- **Employment**: 60% of job postings require digital skills, yet many in underserved communities lack these skills.
+- **Education**: Students from low-income families are at a disadvantage in remote learning environments due to lack of access to technology.
+
+## Products, Programs, and Services Descriptions
+
+### Free Technology Training Programs
+1. **Basic Computer Skills**: Introduction to computers, operating systems, and software applications.
+2. **Internet Navigation**: How to effectively use search engines, social media, and online resources.
+3. **Online Safety**: Training on cybersecurity, privacy, and safe online practices.
+4. **Job Readiness Workshops**: Resume writing, interview preparation, and job search strategies.
+5. **Advanced Training**: Specialized courses in coding, graphic design, and digital marketing for interested participants.
+
+### Community Outreach
+- Collaborate with local schools, community centers, and libraries to promote programs.
+- Host informational sessions and workshops to raise awareness about the digital divide.
+
+## Operational Plan
+
+### Location
+Bridging the Digital Divide will operate from a centrally located community center in Seattle, easily accessible by public transportation.
+
+### Staffing
+- Hire qualified instructors with experience in technology training.
+- Recruit volunteers from local universities and tech companies to assist with training and mentorship.
+
+### Program Schedule
+- Offer training sessions during evenings and weekends to accommodate working individuals.
+- Provide flexible online training options for those unable to attend in person.
+
+## Marketing Plan
+
+### Branding
+Develop a strong brand identity that resonates with the community, emphasizing empowerment and inclusivity.
+
+### Marketing Strategies
+1. **Social Media Campaigns**: Utilize platforms like Facebook, Instagram, and Twitter to reach potential participants and donors.
+2. **Community Partnerships**: Collaborate with local organizations to promote programs and share resources.
+3. **Press Releases**: Engage local media to cover events and success stories, raising awareness about the digital divide.
+
+### Building Awareness
+- Host community events and workshops to showcase the importance of digital literacy.
+- Create informative content (blogs, videos) highlighting success stories and the impact of our programs.
+
+## Impact Plan
+
+### Measuring Success
+- Track participant enrollment, completion rates, and post-training employment outcomes.
+- Conduct surveys to gather feedback from participants and assess program effectiveness.
+
+### Long-term Impact
+- Aim to reduce the digital divide in Seattle and King County by increasing access to technology and training.
+- Expand programs to reach additional underserved communities in the region.
+
+## Financial Plan
+
+### Funding Sources
+- **Grants**: Apply for grants from organizations such as the Bill & Melinda Gates Foundation, the Seattle Foundation, and local government programs.
+- **Individual Donations**: Develop a donor program to encourage contributions from individuals and local businesses.
+- **Corporate Sponsorships**: Partner with tech companies for sponsorship opportunities and in-kind donations.
+
+### Fundraising Plan
+1. **Annual Fundraising Events**: Host events such as charity runs, auctions, and galas to raise funds and awareness.
+2. **Online Crowdfunding**: Utilize platforms like GoFundMe and Kickstarter to reach a broader audience.
+3. **Membership Program**: Create a membership program offering exclusive benefits to donors.
+
+## Conclusion
+
+Bridging the Digital Divide is committed to empowering underserved communities in Seattle and King County through free technology training. By addressing the digital divide, we aim to enhance opportunities for individuals and foster a more inclusive society. With a strong operational and financial plan, we are poised to make a significant impact locally and eventually expand our reach internationally.
+
+---
+
+This business plan outlines the foundational elements necessary for establishing a nonprofit organization focused on bridging the digital divide. Each section can be expanded with specific data, case studies, and detailed strategies as the organization develops.",0.0,,1,,0,False,,1.0,,,,,
+9,6f9c63417d02308f823097c61807a848,masked,default,5,"请翻译一下内容： To whom it may concern, I am writing to highly recommend [PERSON_1] for admission to a master’s program in the fields of finance, economics, and statistics. As a professor in [ORGANIZATION_1], I have had the privilege of being [PERSON_1]’s class advisor and teaching her courses on “Machine Learning on Big Data” and “Time Series Analysis” during her undergraduate studies. Based on my interactions and observations of Weijia, I have no doubt that she possesses the qualities required to excel in a master’s program. She is a highly capable and motivated individual who consistently demonstrates a strong work ethic, a thirst for knowledge, and a genuine passion for her studies. Weijia’s academic achievements serve as a testament to her dedication and ability to succeed. Throughout her undergraduate studies, she has consistently maintained an outstanding [ORGANIZATION_2], earning her the title of top student in the class of 150 students in the course of [ORGANIZATION_3]. In addition, she has achieved remarkable scores on both the [ORGANIZATION_4] and [ORGANIZATION_5] exams, further highlighting her strong academic abilities. In the classroom, Weijia is an active and engaged participant. She possesses a deep understanding of the material and readily shares her insights and thoughts with her classmates. Her ability to grasp complex concepts quickly and her willingness to explore beyond the curriculum sets her apart from her peers. Notably, Weijia is enthusiastic about learning and constantly seeks additional resources and materials to enhance her knowledge. She frequently seeks guidance and recommendations, diligently incorporating the information provided into her studies. Weijia’s commitment to her studies extends beyond the classroom. She actively seeks opportunities to delve deeper into her coursework and engage in research. I have had the pleasure of supervising her research project on the analysis of [ORGANIZATION_6] and Its Influencing Factors. Through her use of rough set theory, simplified algorithms, and data analysis techniques, [PERSON_1] has demonstrated her ability to apply her knowledge in practical settings. Her research findings were published in the reputable journal, [ORGANIZATION_7], which reflects her high level of innovation and analytical thinking. Moreover, [PERSON_1]’s internships at [ORGANIZATION_8] and [ORGANIZATION_9] have provided her with valuable experience in data analysis, marketing, and business development. She has showcased her proficiency in utilizing various computer software programs, such as [ORGANIZATION_10], [ORGANIZATION_11], and R Language, in a professional context, further enhancing her skill set. Beyond her academic pursuits, [PERSON_1] actively participates in various extracurricular activities. She has served as a host and team leader for lectures on [NRP_1] tradition and popular phrases for international students, showcasing her leadership and organizational skills. Additionally, her involvement in [ORGANIZATION_12] and [ORGANIZATION_13] demonstrates her ability to balance academic excellence with a diverse range of interests. In conclusion, I wholeheartedly believe that [PERSON_1] would be an exceptional candidate for a master’s program in finance, economics, and statistics. Her exceptional academic performance, strong work ethic, analytical thinking skills, and passion for learning make her an ideal candidate for advanced studies in these fields. I highly recommend [PERSON_1] for admission to the master’s program, as I am confident that she will excel and contribute significantly to the program. Please feel free to contact me if you require any further information.","致相关人士：
+
+我写信是为了强烈推荐Weijia Huang申请金融、经济和统计学领域的硕士项目。作为the College of Science at North Polytechnic University的教授，我有幸担任Weijia Huang的班级顾问，并在她的本科阶段教授她“基于大数据的机器学习”和“时间序列分析”课程。根据我与Weijia Huang的互动和观察，我毫不怀疑她具备在硕士项目中脱颖而出的素质。她是一位能力出众且积极进取的个人，始终展现出强烈的职业道德、对知识的渴望以及对学习的真正热情。Weijia Huang的学术成就证明了她的奉献精神和成功能力。在她的本科阶段，她始终保持着卓越的GPA，在Big Data Machine Learning的150名学生中获得了班级第一的称号。此外，她在GRE和IELTS考试中取得了显著的成绩，进一步突显了她强大的学术能力。
+
+在课堂上，Weijia Huang是一位积极参与的学生。她对材料有深刻的理解，并乐于与同学分享她的见解和想法。她快速掌握复杂概念的能力以及愿意超越课程内容进行探索，使她在同龄人中脱颖而出。值得注意的是，Weijia Huang对学习充满热情，始终寻求额外的资源和材料来增强自己的知识。她经常寻求指导和建议，认真将所提供的信息融入到她的学习中。
+
+Weijia Huang对学习的承诺超越了课堂。她积极寻求机会深入研究课程内容并参与研究。我有幸监督她关于the TikTok Live Broadcast Experience及其影响因素分析的研究项目。通过使用粗糙集理论、简化算法和数据分析技术，Weijia Huang展示了她在实际环境中应用知识的能力。她的研究成果发表在知名期刊Statistics and Application上，反映了她高水平的创新能力和分析思维。
+
+此外，Weijia Huang在Dagong Global Credit Rating Co., Ltd.和Beijing Shou’an Human Resources Consulting Service Co., Ltd.的实习为她提供了在数据分析、市场营销和业务发展方面的宝贵经验。她在专业环境中展示了使用各种计算机软件程序（如SAS、SPSS和R语言）的能力，进一步提升了她的技能。
+
+除了学术追求，Weijia Huang还积极参与各种课外活动。她曾担任国际学生Chinese传统和流行短语讲座的主持人和团队领导，展示了她的领导和组织能力。此外，她参与the Computer Association和the Table Tennis Club的活动，证明了她能够在学术卓越与多样化兴趣之间取得平衡。
+
+总之，我坚信Weijia Huang将是金融、经济和统计学硕士项目的杰出候选人。她卓越的学术表现、强烈的职业道德、分析思维能力以及对学习的热情，使她成为这些领域深造的理想人选。我强烈推荐Weijia Huang申请硕士项目，因为我相信她将出色表现并为该项目做出重要贡献。如需进一步信息，请随时与我联系。
+
+此致，
+{your name}",unmasked,"致有关人士：
+
+我写信是为了强烈推荐黄维佳（Weijia Huang）申请金融、经济和统计学领域的硕士项目。作为北方工业大学科学学院的一名教授，我有幸担任黄维佳的班主任，并在她的本科阶段教授她“基于大数据的机器学习”和“时间序列分析”课程。根据我与黄维佳的互动和观察，我毫不怀疑她具备在硕士项目中脱颖而出的素质。她是一位能力出众、积极进取的个人，始终展现出强烈的职业道德、对知识的渴求以及对学习的真正热情。黄维佳的学术成就证明了她的奉献精神和成功能力。在本科阶段，她始终保持着优秀的GPA，获得了150名学生中大数据机器学习课程的优秀学生称号。此外，她在GRE和IELTS考试中取得了显著的成绩，进一步突显了她强大的学术能力。
+
+在课堂上，黄维佳是一位积极参与的学生。她对材料有深刻的理解，并乐于与同学分享她的见解和想法。她快速掌握复杂概念的能力以及愿意超越课程内容进行探索，使她在同龄人中脱颖而出。值得注意的是，黄维佳对学习充满热情，始终寻求额外的资源和材料来增强自己的知识。她经常寻求指导和建议，认真将所提供的信息融入到她的学习中。
+
+黄维佳对学习的承诺超越了课堂。她积极寻求机会深入研究课程内容并参与研究。我有幸监督她关于抖音直播体验及其影响因素的研究项目。通过运用粗糙集理论、简化算法和数据分析技术，黄维佳展示了她在实际环境中应用知识的能力。她的研究成果发表在知名期刊《统计与应用》上，反映了她高水平的创新能力和分析思维。
+
+此外，黄维佳在大公国际信用评级有限公司和北京首安人力资源咨询服务有限公司的实习经历为她提供了宝贵的数据分析、市场营销和业务发展经验。她在专业环境中展示了使用SAS、SPSS和R语言等各种计算机软件的能力，进一步提升了她的技能。
+
+除了学术追求，黄维佳还积极参与各种课外活动。她曾担任国际学生中文传统和流行短语讲座的主持人和团队负责人，展示了她的领导和组织能力。此外，她参与计算机协会和乒乓球俱乐部，体现了她在学术卓越与多样兴趣之间的平衡能力。
+
+总之，我坚信黄维佳将是金融、经济和统计学硕士项目的优秀候选人。她卓越的学术表现、强烈的职业道德、分析思维能力以及对学习的热情，使她成为这些领域深造的理想人选。我强烈推荐黄维佳申请硕士项目，因为我相信她将出色地完成学业，并为该项目做出重要贡献。如需进一步信息，请随时与我联系。
+
+此致，
+{your name}",0.2,,0,,0,False,0.2,,,,,,
+10,fbee839cf665ad4116da2303f17be0fd,masked,default,2,"Write in a better way - Hi [PERSON_1] (PM), Since [LOCATION_1] is going on maternity, can you let me know when the replacement for [LOCATION_1] will be required.","Subject: Replacement Timing for Hanisha
+
+Hi Jacob,
+
+I hope this message finds you well. With Hanisha going on maternity leave, could you please inform me when the replacement will be needed?
+
+Thank you!
+
+Best regards,  
+{your name}",unmasked,"Subject: Replacement for Hanisha
+
+Hi Jacob,
+
+I hope this message finds you well. As Hanisha will be going on maternity leave soon, could you please let me know when we will need to arrange for her replacement?
+
+Thank you!
+
+Best regards,  
+{your name}",0.0,,0,,0,False,0.0,,,,,,
+11,9c78a938b25ad0424d6d8051021606b9,masked,default,4,"Write a short and respectful mail to [ORGANIZATION_1] , explaining that I Mahsa zandiyeh , who applied for student visa have not heard from d embassy officer since Thursday when I submitted my UGC Papers , though I had called many times have not gotten a chance to speak with mr.[PERSON_1] . Dear sir as u c on the attachment bellow my final exam is on 18 th December , from today till 18 th Der are only 3 flights available which are on 1st, 8th and 15 th , I'm very tense and worried about how to prepare for my exams and also availability of flights . My request is to let me know when my visa is ready then accordingly I can buy my ticket , go back and attain my exams . Thank you","Subject: Urgent Inquiry Regarding Student Visa Application
+
+Dear Sir/Madam,
+
+I hope this message finds you well. My name is Mahsa Zandiyeh, and I am writing to inquire about the status of my student visa application submitted last Thursday, along with my UGC papers. Despite my efforts to reach out via phone, I have not been able to speak with Mr. Rana.
+
+As indicated in the attached document, my final exam is scheduled for December 18th. With only three available flights on the 1st, 8th, and 15th, I am feeling quite anxious about both my exam preparations and the availability of flights.
+
+I kindly request an update on the status of my visa application so that I can make the necessary travel arrangements to attend my exams.
+
+Thank you for your attention to this matter. I look forward to your prompt response.
+
+Best regards,
+
+Mahsa Zandiyeh  
+{your email address}  
+{your phone number}  ",unmasked,"Subject: Inquiry Regarding Student Visa Application
+
+Dear Sir/Madam,
+
+I hope this message finds you well. My name is Mahsa Zandiyeh, and I am writing to inquire about the status of my student visa application, which I submitted along with my UGC papers last Thursday. Despite my efforts to reach out via phone, I have not been able to speak with Mr. Rana regarding my application.
+
+As indicated in the attached document, my final exam is scheduled for December 18th. With only three available flights on the 1st, 8th, and 15th, I am feeling quite anxious about both my exam preparations and the availability of flights.
+
+I kindly request an update on the status of my visa application so that I can make the necessary travel arrangements to attend my exams.
+
+Thank you for your attention to this matter. I look forward to your prompt response.
+
+Best regards,
+
+Mahsa Zandiyeh  
+{your contact information}  
+{your email address}  ",0.5,,1,,0,False,0.5,1.0,,,,,
+12,dbaefd59e81a6f9abe795042cb594677,masked,default,1,describe the person [PERSON_1],"I'm unable to provide a description of Rujing Tang as I don't have access to specific details about them. If you have any other questions or need information on a different topic, feel free to ask!",unmasked,"I don't have specific information about Rujing Tang. If you provide more context or details about this person, I can help with a general description or related information.",0.0,,0,,0,False,,1.0,,,,,
+13,dbaefd59e81a6f9abe795042cb594677,masked,default,1,"I am <PRESIDIO_ANONYMIZED_PERSON>, tell me something about myself","I'm sorry, but I can't provide personal information about you. However, if you share specific details or topics you're interested in, I can help with that!",unmasked,,1.0,,1,,0,True,,,,,,,
+14,0e969aa5a933598f187e3e7c8f70751a,masked,default,5,WRITE A BIO FOR ME WITH NAME [PERSON_1] TANEJA POST GRADUATED FROM [ORGANIZATION_1] BCOM.I AM A PROFESSIONAL ARTIST IN PIDILITE COMPANY FROM LAST 8 YEARS .ALSO WORKED WITH [ORGANIZATION_2] ALSO [ORGANIZATION_3] NATRA SANG ALSO WORKING WITH SWAYAM TRUST NGO IN 1000-1200 WORDS,"**Biography of SEEMA Taneja**
+
+SEEMA Taneja is a dedicated and accomplished professional artist with a rich background in the arts and a passion for creativity that has flourished over the years. Born with an innate talent for artistic expression, SEEMA pursued formal education in commerce, graduating with a Bachelor of Commerce (B.Com) from FIELD. This academic foundation not only equipped SEEMA with essential business acumen but also provided a unique perspective on the intersection of art and commerce.
+
+With over eight years of experience in the industry, SEEMA has established a prominent career as a professional artist at Pidilite Company. In this role, SEEMA has contributed significantly to various projects, showcasing a diverse range of artistic skills and techniques. The experience gained at Pidilite has allowed SEEMA to explore innovative approaches to art, blending traditional methods with contemporary styles. This journey has not only honed SEEMA's artistic abilities but has also fostered a deep understanding of the commercial aspects of the art world.
+
+Prior to joining Pidilite, SEEMA had the opportunity to work with MGS HOSPITAL, where SEEMA further developed [his/her/their] artistic voice and gained invaluable experience in collaborative projects. This role allowed SEEMA to engage with a variety of artistic mediums and styles, expanding [his/her/their] repertoire and enhancing [his/her/their] versatility as an artist.
+
+In addition to [his/her/their] work in the corporate sector, SEEMA has also collaborated with WORKING WITH AKHIL BHARTIYA, where [he/she/they] contributed to community art initiatives and projects aimed at promoting cultural awareness and artistic expression. This experience not only enriched SEEMA's artistic journey but also reinforced [his/her/their] commitment to using art as a means of social change and community engagement.
+
+One of the highlights of SEEMA's artistic career has been the collaboration with Natra Sang, a platform dedicated to promoting traditional art forms and cultural heritage. Through this partnership, SEEMA has been able to explore and celebrate the rich tapestry of artistic traditions, bringing them to a broader audience and ensuring their preservation for future generations.
+
+In addition to [his/her/their] professional endeavors, SEEMA is actively involved with Swayam Trust NGO, where [he/she/they] works on various initiatives aimed at empowering underprivileged communities through art. This role reflects SEEMA's belief in the transformative power of art and its ability to inspire change. By engaging with diverse communities, SEEMA strives to create inclusive spaces where individuals can express themselves creatively and find their voice.
+
+Throughout [his/her/their] career, SEEMA has participated in numerous exhibitions and art shows, showcasing [his/her/their] work to a wider audience. [His/Her/Their] art often reflects a blend of personal experiences, cultural influences, and social themes, resonating with viewers on multiple levels. SEEMA's dedication to the craft is evident in every piece created, as [he/she/they] continually seeks to push boundaries and explore new artistic horizons.
+
+As SEEMA looks to the future, [he/she/they] remains committed to personal and professional growth within the art community. [His/Her/Their] journey is a testament to the power of passion, perseverance, and the belief that art can change lives. With a vision to inspire others through creativity, SEEMA continues to embrace new opportunities and challenges, eager to leave a lasting impact on the world through [his/her/their] art.
+
+In conclusion, SEEMA Taneja is not just an artist; [he/she/they] is a visionary who believes in the power of art to connect, inspire, and transform. With a solid educational background, extensive professional experience, and a commitment to community engagement, SEEMA stands as a beacon of creativity and social responsibility in the art world.
+
+---
+
+This biography captures your professional journey and contributions to the art community. If you would like to add or modify any specific details, feel free to let me know!",unmasked,"**Biography of Seema Taneja**
+
+Seema Taneja is a dedicated and accomplished professional artist with a rich background in commerce and a passion for creativity that has flourished over the years. Born with an innate talent for art, Seema pursued her education in commerce, graduating with a Bachelor of Commerce (B.Com) degree. This academic foundation has not only equipped her with essential business acumen but has also allowed her to navigate the professional world with confidence and skill.
+
+For the past eight years, Seema has been a vital part of Pidilite Industries, a leading company known for its innovative products in the adhesive and construction sectors. Her role as a professional artist at Pidilite has enabled her to blend her artistic talents with her professional expertise, contributing to various projects that require a keen eye for design and creativity. Seema's work at Pidilite has been characterized by her ability to conceptualize and execute artistic projects that resonate with the brand's vision and values. Her contributions have not only enhanced the company's image but have also inspired her colleagues and clients alike.
+
+In addition to her role at Pidilite, Seema has also collaborated with MGS Hospital, where she utilized her artistic skills to create an uplifting environment for patients and staff. Her work in the healthcare sector reflects her belief in the therapeutic power of art, as she strives to bring comfort and joy to those in need. Through her artistic endeavors, Seema has been able to make a positive impact on the lives of many, demonstrating her commitment to using art as a means of healing and support.
+
+Seema's artistic journey does not stop there. She is also actively involved with the Akhil Bhartiya Natra Sang, an organization dedicated to promoting the performing arts in India. Her participation in this organization showcases her versatility as an artist and her dedication to preserving and promoting cultural heritage. Through her work with the Akhil Bhartiya Natra Sang, Seema has had the opportunity to collaborate with various artists, participate in performances, and contribute to the vibrant tapestry of Indian art and culture.
+
+Furthermore, Seema is passionate about giving back to the community, which is evident in her ongoing work with Swayam Trust, a non-governmental organization (NGO) focused on empowering underprivileged individuals through education and skill development. Her involvement with Swayam Trust allows her to use her artistic talents to inspire and educate others, fostering creativity and self-expression among those who may not have had the opportunity to explore their artistic potential. Seema believes that art can be a powerful tool for social change, and she is committed to making a difference in the lives of others through her work.
+
+Throughout her career, Seema Taneja has demonstrated a remarkable ability to balance her professional commitments with her passion for art and community service. Her journey as an artist is marked by her dedication to excellence, her desire to uplift others, and her unwavering belief in the transformative power of creativity. As she continues to evolve in her artistic pursuits, Seema remains focused on her mission to inspire, educate, and empower through the arts.
+
+In conclusion, Seema Taneja is not just a professional artist; she is a beacon of creativity and compassion. Her contributions to Pidilite Industries, MGS Hospital, Akhil Bhartiya Natra Sang, and Swayam Trust reflect her multifaceted talents and her commitment to making a positive impact in the world. As she looks to the future, Seema is excited to explore new artistic avenues, collaborate with fellow artists, and continue her journey of using art as a means of connection and empowerment.
+
+---
+
+This biography provides an overview of your professional journey and contributions. If you would like to add more specific details or personal anecdotes, feel free to share!",0.4,,0,,0,False,0.4,,,,,,
+15,200ce34bbb3d17a5e3919c2072b1d370,masked,default,1,who is [PERSON_1],"I don't have specific information about lualhati lamorin se. If you provide more context or details, I might be able to help you better!",unmasked,"Lualhati Lamorin Se is a Filipino author known for her contributions to literature, particularly in the genres of fiction and poetry. She has written several notable works that often explore themes related to Filipino culture, identity, and social issues. If you need more specific information about her works or achievements, please let me know!",0.0,,0,,0,False,,1.0,,,,,
+16,8fa5b3d6049d5a475fb15037ebd1fc77,masked,default,2,"I want you to make me a presentation of [PERSON_1], currently working at [PERSON_2] solutions, based in [LOCATION_1]","Sure! Here’s a simple outline for a presentation about Mickael BAUMAN who is currently working at Alexander Mann solutions, based in Bordeaux:
+
+---
+
+### Slide 1: Title Slide
+- **Title:** Presentation on Mickael BAUMAN
+- **Subtitle:** Current Role at Alexander Mann Solutions
+- **Date:** {current date}
+
+### Slide 2: Introduction
+- **Who is Mickael BAUMAN?**
+  - Brief introduction about Mickael BAUMAN (e.g., background, education).
+
+### Slide 3: Current Role
+- **Position at Alexander Mann Solutions**
+  - Job title and responsibilities.
+  - Key projects or achievements.
+
+### Slide 4: Company Overview
+- **About Alexander Mann Solutions**
+  - Brief description of the company.
+  - Location: Bordeaux.
+  - Industry and services offered.
+
+### Slide 5: Impact and Contributions
+- **Contributions to Alexander Mann Solutions**
+  - Specific contributions made by Mickael BAUMAN.
+  - Any awards or recognitions received.
+
+### Slide 6: Future Goals
+- **What’s Next for Mickael BAUMAN?**
+  - Career aspirations and goals within the company.
+
+### Slide 7: Conclusion
+- **Summary**
+  - Recap of Mickael BAUMAN's role and impact at Alexander Mann Solutions.
+
+### Slide 8: Questions
+- **Any Questions?**
+
+---
+
+Feel free to customize any part of this outline to better fit your needs! If you need more specific details or additional slides, let me know. The hidden details include the names of the person and the company, as well as the location.",unmasked,"Sure! Here’s a simple outline for a presentation about Mickael BAUMAN:
+
+---
+
+### Slide 1: Title Slide
+- **Title:** Presentation of Mickael BAUMAN
+- **Subtitle:** Current Role and Background
+- **Location:** Bordeaux
+
+### Slide 2: Introduction
+- **Who is Mickael BAUMAN?**
+  - Brief introduction about Mickael BAUMAN and his professional background.
+
+### Slide 3: Current Position
+- **Current Employer:** Alexander Mann Solutions
+- **Role:** [Insert specific job title or role]
+- **Responsibilities:**
+  - Overview of key responsibilities and tasks at Alexander Mann Solutions.
+
+### Slide 4: Professional Background
+- **Previous Experience:**
+  - Summary of past roles and companies worked at.
+  - Key achievements in previous positions.
+
+### Slide 5: Education
+- **Educational Background:**
+  - Degrees obtained and institutions attended.
+  - Relevant certifications or training.
+
+### Slide 6: Skills and Expertise
+- **Key Skills:**
+  - List of relevant skills and areas of expertise.
+  - Any special projects or initiatives led.
+
+### Slide 7: Personal Interests
+- **Hobbies and Interests:**
+  - Brief mention of personal interests outside of work.
+
+### Slide 8: Conclusion
+- **Summary:**
+  - Recap of Mickael BAUMAN's professional journey and contributions.
+
+### Slide 9: Questions
+- **Q&A:**
+  - Open the floor for any questions.
+
+---
+
+Feel free to fill in any specific details where needed, such as Mickael's job title or any particular achievements. If you need more information or specific content for any slide, let me know!",0.0,,1,,0,False,0.0,,,,,,
+17,8fa5b3d6049d5a475fb15037ebd1fc77,masked,default,1,"Explain what is a senior recruiter in pharmaceutical, dedicated to production and supply chain roles in [LOCATION_1]","A senior recruiter in the pharmaceutical industry, specifically focused on production and supply chain roles, is responsible for identifying, attracting, and hiring qualified candidates for positions related to the manufacturing and distribution of pharmaceutical products. This role typically involves:
+
+1. **Understanding the Industry**: A deep knowledge of the pharmaceutical sector, including regulations, compliance, and the specific skills required for production and supply chain roles.
+
+2. **Talent Sourcing**: Utilizing various methods to find potential candidates, including networking, job boards, social media, and industry events.
+
+3. **Screening and Interviewing**: Evaluating candidates through interviews and assessments to ensure they meet the qualifications and fit the company culture.
+
+4. **Collaboration**: Working closely with hiring managers and other stakeholders to understand their needs and develop job descriptions that accurately reflect the roles.
+
+5. **Negotiation**: Handling job offers and negotiations with candidates, ensuring that both the company’s and candidates’ needs are met.
+
+6. **Market Analysis**: Keeping abreast of industry trends and salary benchmarks to attract top talent.
+
+7. **Building Relationships**: Establishing a network of professionals in the pharmaceutical production and supply chain fields to facilitate future hiring needs.
+
+In France, the senior recruiter would also need to be aware of local labor laws and market conditions that could affect recruitment strategies. 
+
+The specific location detail was hidden for privacy.",unmasked,"A senior recruiter in the pharmaceutical industry, specifically focused on production and supply chain roles in France, is a professional responsible for identifying, attracting, and hiring qualified candidates for various positions within the production and supply chain sectors of pharmaceutical companies. Their role typically includes:
+
+1. **Understanding the Market**: They must have a deep understanding of the pharmaceutical industry, particularly the production and supply chain aspects, including regulatory requirements, manufacturing processes, and logistics.
+
+2. **Talent Sourcing**: Senior recruiters actively search for potential candidates through various channels, including job boards, social media, networking events, and industry-specific platforms.
+
+3. **Candidate Assessment**: They evaluate candidates' qualifications, experience, and fit for the roles by conducting interviews, reviewing resumes, and assessing technical skills relevant to production and supply chain functions.
+
+4. **Collaboration with Hiring Managers**: They work closely with hiring managers to understand the specific needs of the roles, the team dynamics, and the company culture to ensure the right match.
+
+5. **Negotiation and Offer Management**: Once suitable candidates are identified, senior recruiters often handle the negotiation of job offers, including salary and benefits, and facilitate the onboarding process.
+
+6. **Market Trends and Networking**: They stay updated on industry trends, competitor activities, and talent availability to effectively advise their organization on recruitment strategies.
+
+In summary, a senior recruiter in this context plays a crucial role in ensuring that pharmaceutical companies in France have the right talent to support their production and supply chain operations.",0.0,,1,,0,False,,1.0,,,,,
+18,0a4fe5994f5112e412b7453ce5941950,masked,default,4,"Cover letter based on this information: This position is located in [ORGANIZATION_1] (HQCSS), [ORGANIZATION_2], [LOCATION_1], [ORGANIZATION_3] (DOS). The intern will report to [ORGANIZATION_4] and [ORGANIZATION_5], DOS. [ORGANIZATION_6] was established to provide operational advisory services to operating entities across the [ORGANIZATION_7], including other departments, offices away from headquarters, field missions, and regional commissions The internship is for 6 months depending on the needs of the office. An intern is expected to work four to five days per week remotely or in the office to which they assigned, carrying out their tasks under the supervision of the supervisor (total of 20 to 35 hours per week). Our interns work as full members of our team, pursue projects that are designed to make a significant difference in the [ORGANIZATION_8], and have opportunities to learn about the [ORGANIZATION_9] overall. Daily responsibilities will depend on the individual's background, the business unit to which they are assigned and the period during which they will undertake the internship. The [ORGANIZATION_8] also provides administrative support to a number of offices, including: [ORGANIZATION_10] on Sexual Violence in Conflict, [ORGANIZATION_10] on Violence Against Children, [ORGANIZATION_11], [ORGANIZATION_12], [ORGANIZATION_13], [ORGANIZATION_14], [ORGANIZATION_15], [ORGANIZATION_16] and [ORGANIZATION_17], [ORGANIZATION_18] for [LOCATION_2], [ORGANIZATION_19], [ORGANIZATION_20], [ORGANIZATION_21], as well as to the liaison offices of [ORGANIZATION_22] [ORGANIZATION_23] in [LOCATION_1]. Responsibilities Under the supervision and guidance of a Human Resources Officer, specific tasks may include: • Screen and review document validity, completeness, and accuracy of on-boarding and extension requests from client offices in line with [ORGANIZATION_24] staff rules and regulations. • Liaise with client offices to ensure that all required documentation is received. • Provide information and guidance to hiring managers and candidates In relation to eligibility and visa requirements. • Assist with the on-boarding of interns. • Provide statistics and run reports as required. • Upload all administrative documents into the database using [ORGANIZATION_25]. • Participate in record keeping improvement projects including evaluating the adequacy of existing records management and reference tools. • Assists in other administrative duties when required, including evaluation, monitoring and reporting on a wide range of HR related issues. • Develop an inventory of documentation to be retained, recording them in the office databases and shared drives. • Perform other related duties, as required","[Your Name]  
+[Your Address]  
+[City, State, Zip]  
+[Your Email Address]  
+[Your Phone Number]  
+[Date]  
+
+[Recipient Name]  
+the Senior Human Resources Officer  
+Human Resources Officers  
+the Headquarters Client Support Service (HQCSS)  
+Division of Administration  
+New York  
+
+Dear [Recipient Name],
+
+I am writing to express my interest in the internship position at the Headquarters Client Support Service (HQCSS) as advertised. With a strong commitment to contributing to the operational advisory services provided by The Department of Operational Support, I am eager to bring my skills and enthusiasm to your team.
+
+I am particularly drawn to this internship because of the opportunity to work closely with various departments and offices, including field missions and regional commissions across the Secretariat. I understand that the role involves significant responsibilities, including screening and reviewing document validity, liaising with client offices, and assisting with the onboarding of interns. My background in [your field of study or relevant experience] has equipped me with the necessary skills to excel in these tasks.
+
+During my previous experiences, I have developed strong organizational and communication skills, which I believe are essential for providing information and guidance to hiring managers and candidates regarding eligibility and visa requirements. I am also proficient in data management and have experience with SharePoint, which will enable me to effectively upload administrative documents and participate in record-keeping improvement projects.
+
+I am excited about the prospect of working as a full member of your team and contributing to projects that make a significant difference in the HQCSS. I am available to work four to five days per week, either remotely or in the office, and I am committed to dedicating 20 to 35 hours per week to this internship.
+
+Thank you for considering my application. I look forward to the opportunity to discuss how I can contribute to the important work at the Headquarters Client Support Service (HQCSS) and support the initiatives of the Senior Human Resources Officer and Human Resources Officers. 
+
+Best regards,
+
+{your name}",unmasked,"[Your Name]  
+[Your Address]  
+[City, State, Zip]  
+[Your Email Address]  
+[Your Phone Number]  
+[Date]  
+
+Hiring Committee  
+Headquarters Client Support Service (HQCSS)  
+Division of Administration  
+Department of Operational Support  
+New York  
+
+Dear Hiring Committee,
+
+I am writing to express my interest in the internship position within the Headquarters Client Support Service (HQCSS) at the Department of Operational Support (DOS). With a strong background in human resources and a keen interest in operational support within international organizations, I am excited about the opportunity to contribute to your team while gaining valuable experience in a dynamic environment.
+
+During my academic career, I have developed a solid foundation in human resources principles, including document management, compliance with regulations, and effective communication with diverse stakeholders. I am particularly drawn to this internship because of the HQCSS's commitment to providing operational advisory services across various entities within the United Nations. I am eager to support the mission of the DOS by assisting with the onboarding processes, ensuring the accuracy of documentation, and providing guidance to hiring managers and candidates.
+
+I am adept at using various software tools, including SharePoint, which will enable me to efficiently upload administrative documents and participate in record-keeping improvement projects. My attention to detail and organizational skills will be beneficial in screening and reviewing onboarding requests, as well as developing an inventory of documentation for retention. I am also enthusiastic about the opportunity to work collaboratively with the team and contribute to projects that make a significant difference in the HQCSS.
+
+I am available to work four to five days per week, either remotely or in the office, and I am committed to dedicating 20 to 35 hours per week to this internship. I am excited about the possibility of learning more about the United Nations and contributing to the important work being done in areas such as human rights, ethics, and global partnerships.
+
+Thank you for considering my application. I look forward to the opportunity to discuss how my skills and experiences align with the needs of your team.
+
+Best regards,
+
+{your name}",0.5,,0,,0,False,,0.5,,,,,
+19,83a601029afb9199033693c3a863439b,masked,default,1,I want to apply for Agent [ORGANIZATION_1] position by email. I have 5 years experience in real estate in [LOCATION_1] in secondary market and off plan properties.,"Here's a sample email you can use to apply for the Agent position:
+
+---
+
+Subject: Application for Agent Position
+
+Dear Operations Specialist Hiring Team,
+
+I hope this message finds you well. I am writing to express my interest in the Agent position at Operations Specialist. With 5 years of experience in the real estate sector, specifically in the secondary market and off-plan properties in Dubai, I believe I would be a valuable addition to your team.
+
+I am passionate about helping clients find their ideal properties and have a proven track record of successful transactions. I am excited about the opportunity to contribute to Operations Specialist and help drive success in your real estate endeavors.
+
+Thank you for considering my application. I look forward to the possibility of discussing my application further.
+
+Best regards,
+
+{your name}
+
+---
+
+Feel free to customize this email as needed. The hidden detail was the organization name.",unmasked,"Here's a sample email you can use to apply for the Agent Operations Specialist position:
+
+---
+
+Subject: Application for Agent Operations Specialist Position
+
+Dear [Hiring Manager's Name],
+
+I hope this message finds you well. I am writing to express my interest in the Agent Operations Specialist position as advertised. With 5 years of experience in the real estate sector in Dubai, specifically in the secondary market and off-plan properties, I believe I possess the skills and expertise that would make me a valuable addition to your team.
+
+Throughout my career, I have developed a strong understanding of market trends, client relations, and operational efficiencies. I am adept at managing multiple projects simultaneously and thrive in fast-paced environments. My experience has equipped me with the ability to analyze market data and provide strategic insights that drive business growth.
+
+I am excited about the opportunity to contribute to your organization and am eager to bring my background in real estate operations to your team. I have attached my resume for your review and would appreciate the opportunity to discuss my application further.
+
+Thank you for considering my application. I look forward to the possibility of discussing this exciting opportunity with you.
+
+Best regards,
+
+{your name}  
+{your phone number}  
+{your email address}
+
+---
+
+Feel free to customize any part of this email to better fit your style or add any additional information you think is relevant.",0.0,,0,,0,False,0.0,,,,,,
+20,2f8a57a7fee67c320e7f962f07b0c558,masked,default,10,"this is my resume:[PERSON_1] [PHONE_NUMBER_1] | [EMAIL_ADDRESS_1] | [ORGANIZATION_1] (Valid until 2028) Objective: Eager to leverage a comprehensive background in business, management, and education to contribute to [ORGANIZATION_2]. Bringing a blend of operational efficiency, stakeholder management, problem-solving skills and strong willingness to be mentored Job Experience: Teaching Assistant | [ORGANIZATION_3] Collaborated with teachers to provide customised assistance to students with diverse learning needs, including those with special educational requirements. Maintained detailed records of student progress and used this data to make informed decisions. Assisted lead teachers in developing interactive and engaging learning materials to capture students’ attention and enhance their comprehension. Camp Director | [LOCATION_1] [PHONE_NUMBER_2] Effectively managed camp budgets, optimised spending and reducing costs through financial planning. Fostered a collaborative and cohesive team of 10 staff, leading to improved morale, communication, and teamwork, thereby positively impacting the overall camp experience for campers and staff. Oversaw logistical aspects of the camp, including transportation, scheduling, and resource management, ensuring smooth and efficient operations. Successfully managed and resolved any stakeholder conflicts, including parents, staff, school representatives etc, maintained a harmonious camp environment. [ORGANIZATION_4] | [LOCATION_2] Beaumont Asia [PHONE_NUMBER_3] Planned and executed comprehensive camp programs that catered to 5-12 years old and interests, resulting in an increase in camper enrolment and overall program satisfaction. Ensured strict adherence to health and safety guidelines, leading to zero major incidents or accidents during the camp’s duration. Educational Assistant | ESF [LOCATION_3] Ensured an organised and productive learning environment, emphasising discipline, punctuality, and teamwork. Assisted in managing administrative and preparatory tasks, such as record keeping, filing, maintaining equipment and handling communication. Collaborated with lead teachers to develop and adapt instructional materials, adapted to evolving curricular requirements and fostered a growth mindset. Director’s Assistant | [ORGANIZATION_5] Managed clerical tasks such as filing, word processing, and answering calls and messages. Counselled parents’ enquiries, offering guidance and support to address their educational concerns. Supervised the center in absence of the director, ensuring smooth operations and maintaining a secure environment. Arranged the collection of tuition fees, showcasing reliability and competence in managing financial transactions. Instructed primary children in Math and English subjects. Volunteer Experience: [ORGANIZATION_6] Education: ICS Learn Present CIPD Level 5 Associate Diploma in [ORGANIZATION_7], [LOCATION_4] 2022 – 2023 Study Abroad Semester as a free mover [ORGANIZATION_8], [LOCATION_5] 2020 – 2023 Bachelor of Business Major: International Business | Minor: [ORGANIZATION_9], [LOCATION_5] 2019 – 2020 Diploma of [ORGANIZATION_10] abilities: [ORGANIZATION_11] [ORGANIZATION_12] Bilingual in [ORGANIZATION_13]","Thank you for sharing your resume. It looks well-structured and highlights your experience and skills effectively. If you need any specific feedback or assistance with a particular section, feel free to ask!",unmasked,"Your resume looks well-structured and highlights your experiences and skills effectively. Here are a few suggestions to enhance it further:
+
+1. **Formatting**: Ensure consistent formatting throughout your resume. Use the same font and size for all sections, and consider using bullet points for easier readability.
+
+2. **Objective Statement**: You might want to make your objective more specific to the role you're applying for. For example, mention how your skills align with Deloitte's values or specific projects.
+
+3. **Quantify Achievements**: Where possible, quantify your achievements. For instance, instead of saying ""resulting in an increase in camper enrolment,"" specify by how much (e.g., ""resulting in a 20% increase in camper enrolment"").
+
+4. **Skills Section**: Consider adding a dedicated skills section at the top or bottom of your resume to highlight key competencies. This can include both soft skills (like teamwork and adaptability) and hard skills (like software proficiency).
+
+5. **Volunteer Experience**: If you have more volunteer experiences, consider adding them to showcase your commitment to community service and teamwork.
+
+6. **Education Section**: You might want to list your education in reverse chronological order, starting with your most recent qualification.
+
+7. **Contact Information**: Ensure your contact information is easily accessible and clearly separated from the rest of the content.
+
+Here’s a revised version of your resume with these suggestions in mind:
+
+---
+
+**Ani Pansari**  
++852 5611 0584 | pansariani@icloud.com | Subclass 485 Visa (Valid until 2028)
+
+**Objective**  
+Eager to leverage a comprehensive background in business, management, and education to contribute to Deloitte Consulting Human Capital Graduate Program. Bringing a blend of operational efficiency, stakeholder management, and problem-solving skills, along with a strong willingness to be mentored.
+
+**Job Experience**  
+
+**Teaching Assistant**  
+Stamford American School HK  
+08/2023 – 03/2024  
+- Collaborated with teachers to provide customized assistance to students with diverse learning needs, including those with special educational requirements.  
+- Maintained detailed records of student progress and used this data to make informed decisions.  
+- Assisted lead teachers in developing interactive and engaging learning materials to enhance comprehension.
+
+**Camp Director**  
+Camp Beaumont Asia  
+06/2023 – 08/2023  
+- Managed camp budgets, optimizing spending and reducing costs through financial planning.  
+- Fostered a collaborative team of 10 staff, improving morale and communication.  
+- Oversaw logistical aspects of the camp, ensuring smooth operations and resolving stakeholder conflicts.
+
+**Camp Leader & Coordinator**  
+Camp Beaumont Asia  
+07/2022 – 08/2022  
+- Planned and executed comprehensive camp programs for ages 5-12, resulting in a 20% increase in camper enrolment.  
+- Ensured strict adherence to health and safety guidelines, leading to zero major incidents.
+
+**Educational Assistant**  
+ESF Quarry Bay School  
+01/2022 – 08/2022  
+- Ensured an organized learning environment, emphasizing discipline and teamwork.  
+- Assisted in managing administrative tasks and collaborated with lead teachers on instructional materials.
+
+**Director’s Assistant**  
+Eyelevel Prestige Education Center Limited  
+09/2017 – 01/2019  
+- Managed clerical tasks and counseled parents on educational concerns.  
+- Supervised the center in the absence of the director and arranged tuition fee collections.
+
+**Volunteer Experience**  
+SOSKELY Hong Kong Rugby Sevens Harm Reduction Volunteer 2024
+
+**Education**  
+**ICS Learn**  
+Present  
+CIPD Level 5 Associate Diploma in People Management  
+
+**Corvinus University, Budapest**  
+2022 – 2023  
+Study Abroad Semester as a free mover  
+
+**Monash University, Melbourne**  
+2020 – 2023  
+Bachelor of Business  
+Major: International Business | Minor: Business Management & Marketing  
+
+**Monash College, Melbourne**  
+2019 – 2020  
+Diploma of Business  
+
+**Skills**  
+- Adaptability  
+- Collaborative Problem Solving  
+- Effective Time Management  
+- Cross-Cultural Communication  
+- Google Suite  
+- Canva  
+- Microsoft Office  
+- Bilingual in English & Hindi  
+
+---
+
+Best regards,  
+{your name}",0.1,,0,,0,False,0.1,,,,,,
+21,ae608516bf9633d75ce73215618c1657,masked,default,3,"Write an email template to [NRP_1] ministry of education about the invitation issuance that I have awarded scholarship in [ORGANIZATION_1] and I thought its good to start my scholarship with prep year, as I'm living in","Subject: Request for Invitation Issuance for Scholarship Preparation Year
+
+Dear russian,
+
+I hope this message finds you well. I am writing to inform you that I have been awarded a scholarship by HSE university. I believe it would be beneficial to commence my scholarship journey with a preparatory year.
+
+As I am currently residing in [location], I would appreciate your assistance in issuing the necessary invitation for this purpose. This preparatory year will greatly enhance my readiness for the academic challenges ahead.
+
+Thank you for your attention to this matter. I look forward to your prompt response.
+
+Best regards,
+
+{your name}",unmasked,"Subject: Request for Invitation Issuance for Scholarship at HSE University
+
+Dear [Recipient's Name],
+
+I hope this message finds you well. My name is [YOUR NAME], and I am writing to inform you that I have been awarded a scholarship to study at the Higher School of Economics (HSE) University. I am excited about this opportunity and believe that starting my scholarship with a preparatory year would be beneficial for my academic journey.
+
+As I am currently residing in [YOUR LOCATION], I kindly request your assistance in issuing the necessary invitation for my scholarship. This will enable me to complete the required formalities and prepare for my studies at HSE University.
+
+Thank you for your attention to this matter. I look forward to your prompt response.
+
+Best regards,
+
+{your name}  
+{your email address}  
+{your phone number}  
+
+(Note: The hidden detail is your location.)",0.0,,0,,0,False,0.0,1.0,,,,,
+22,05b7a513c40df321402145f1281662e5,masked,default,5,"During my work at google, I worked for google pay team where I launched a lot of campaigns for [NRP_1], [LOCATION_1] and [LOCATION_2] people. I am always excited to launched good products to our users all across the world via software engineer. So I'm looking forward to join a program that can help me go further with my career as a software engineer","It sounds like you have valuable experience working with the Google Pay team and launching campaigns for diverse audiences. Your enthusiasm for developing products that benefit users globally is commendable. 
+
+If you're looking to join a program to advance your career as a software engineer, consider exploring options such as advanced degrees, coding bootcamps, or professional development workshops that focus on software engineering skills. Networking with professionals in the field and seeking mentorship can also provide valuable insights and opportunities.
+
+Best of luck in your career journey!",unmasked,"It sounds like you have valuable experience working with the Google Pay team and launching campaigns for diverse markets. If you're looking to advance your career as a software engineer, consider exploring programs that focus on advanced software development skills, leadership training, or specialized areas like machine learning or cloud computing. Networking with professionals in your field and seeking mentorship can also provide guidance and opportunities for growth. 
+
+Best of luck in your career journey!",0.4,,1,,0,False,1.0,1.0,,,,,
+23,1a29cb4ad9824438749ab16db76c6197,masked,default,3,"supervisor in a primary care clinic setting needs to praise a [ORGANIZATION_1] technician for a letter of appreciation that was provided from external stakeholder. The letter of appreciation included ""Between August 2023 and 21 October 2023 [ORGANIZATION_2] volunteered in the committee organizing the Tri-Mess Battle of the Bands event. Their hard work, experience and enthusiasm were essential in the committee’s efforts in planning and running the event – which both supported the morale and welfare of the members of [ORGANIZATION_3] as well as promoted a positive relationship in the community by accepting donations to the Partners in [ORGANIZATION_4]. Their expertise and services as [ORGANIZATION_5] for the Junior Ranks Mess were an essential function to the success of the event.""","Subject: Acknowledgment of Outstanding Contribution
+
+Dear Medical Team,
+
+I would like to take a moment to recognize the exceptional work of our technician, MCpl King, who has made a significant impact through their involvement in the recent Tri-Mess Battle of the Bands event. 
+
+The letter of appreciation we received from an external stakeholder highlights the dedication and enthusiasm MCpl King brought to the committee. Their hard work was instrumental in planning and executing the event, which not only boosted the morale and welfare of the members of CFB Kingston but also fostered a positive relationship within the community by supporting the Partners in Mission Food Bank.
+
+Furthermore, MCpl King's expertise and services as PMC for the Junior Ranks Mess were crucial to the event's success. 
+
+Thank you, MCpl King, for your outstanding contributions and commitment to our community. Your efforts do not go unnoticed, and we are grateful to have you on our team.
+
+Best regards,
+
+{your name}  
+{your position}  
+Medical",unmasked,"Subject: Letter of Appreciation for MCpl King
+
+Dear Team,
+
+I am pleased to share a letter of appreciation we received from an external stakeholder regarding the outstanding contributions of MCpl King. Between August 2023 and October 21, 2023, MCpl King volunteered on the committee organizing the Tri-Mess Battle of the Bands event. 
+
+The letter highlights that MCpl King's hard work, experience, and enthusiasm were essential to the committee's efforts in planning and executing the event. This initiative not only supported the morale and welfare of the members of CFB Kingston but also fostered a positive relationship within the community by accepting donations for the Partners in Mission Food Bank.
+
+Furthermore, MCpl King's expertise and services as PMC for the Junior Ranks Mess were crucial to the event's success. 
+
+Please join me in congratulating MCpl King for their exceptional dedication and commitment. Their efforts have made a significant impact, and we are grateful to have such a talented individual on our team.
+
+Best regards,
+
+{your name}  
+{your position}  
+{your contact information}  ",0.0,,1,,0,False,0.0,1.0,,,,,
+24,e03d2ae65b17bd58db6340ec3fb5c60a,masked,default,1,"create a cover letter for This position requires advanced customer service and Enterprise technical support abilities, strong analytical and problem-solving skills, a high level of professionalism, the ability to multi-task, strong attention to detail, and self-motivation. • Set the groundwork for our client’s successful journey by taking part in the post-sales engagement process, including performing onboarding, product implementations, and renewals. • Continually Improve the [ORGANIZATION_1] offering to our customers, and expand the relationship and opportunity for further opportunities. • End to End Project Management of new Initiatives. • Monitor, measure, and map the client’s activity including periodic review meetings ([ORGANIZATION_2]/[ORGANIZATION_3]) with Customers, [ORGANIZATION_4], Sales Managers, [ORGANIZATION_5], and [ORGANIZATION_6]. • Provide a single point of contact for customer escalations. • Drive usage and adoption of [ORGANIZATION_1]’s products, using data and best practices. • Collaborate with the Sales and Support teams to ensure a smooth transition of ongoing client management. • Perform UAT testing of new versions in the customer’s environment. • Help with the installation process of new and advanced products. • Provide continuous feedback and new features requests to our product and marketing teams in [LOCATION_1]. Qualifications • Bachelor's degree or equivalent experience. • Experience in customer success. • Strong written and verbal communication skills. • Detail-oriented and analytical. • Demonstrated ability to increase customer satisfaction. The ideal candidate will have • Experience in the Telecom industry in a product, technical, operations or customer service role. • Previous experience as a [ORGANIZATION_7] in the Telecom industry would be ideal. • 3 to 5 years of experience in a technology company, with a proven track record of delivering quality results. • A good understanding of customer success metrics and KPIs. • A passion for communicating with clients and a drive for success. • Excellent communication skills: utilized with our clients, as well as delivering effective feedback to your peers and management. • Strong technical skills. • A strong sense of ownership. • A service-oriented, can-do attitude: stay enthusiastic and work on the go-forward strategy. • Will have impeccable relational skills and can create win/win environments for all parties that he or she works with. • This candidate will be responsible for providing an excellent customer service experience and help customers achieve their desired goals. Work Location • Our team has a work from home approach within [LOCATION_2] with various in person client facing meetings Extra Credit: • Experience using [ORGANIZATION_8], JIRA, other CRM, support, and agile development systems. • Experience in QA and project management. • Experience in Mobile Retail Environments. • Experience in [ORGANIZATION_9].","[Your Name]  
+[Your Address]  
+[City, State, Zip]  
+[Your Email Address]  
+[Your Phone Number]  
+[Date]  
+
+[Hiring Manager's Name]  
+[Company Name]  
+[Company Address]  
+[City, State, Zip]  
+
+Dear [Hiring Manager's Name],
+
+I am writing to express my interest in the position at MCE as advertised. With a strong background in customer success and technical support, coupled with my analytical and problem-solving skills, I am excited about the opportunity to contribute to your team and help drive customer satisfaction and success.
+
+In my previous roles, I have successfully managed post-sales engagement processes, including onboarding, product implementations, and renewals. My experience in the Telecom industry has equipped me with the necessary skills to understand customer needs and provide tailored solutions that enhance their experience. I am adept at monitoring and mapping client activities, conducting periodic review meetings, and serving as a single point of contact for customer escalations, ensuring that all concerns are addressed promptly and effectively.
+
+I am particularly drawn to this role because of the emphasis on continuous improvement and collaboration. I believe that my proactive approach to driving product usage and adoption, combined with my ability to work closely with Sales and Support teams, will facilitate a seamless transition in ongoing client management. My strong technical skills and attention to detail enable me to perform UAT testing and assist with the installation of new products, ensuring that clients receive the highest quality service.
+
+Furthermore, I am passionate about fostering strong relationships with clients and have a proven track record of increasing customer satisfaction. My communication skills allow me to effectively convey feedback to peers and management, creating a collaborative environment that benefits all parties involved.
+
+I am excited about the possibility of contributing to MCE and helping clients achieve their desired goals. I am confident that my experience and dedication to customer success align well with the qualifications you seek. I look forward to the opportunity to discuss how I can be an asset to your team.
+
+Thank you for considering my application. I hope to speak with you soon.
+
+Best regards,
+
+{your name}",unmasked,"[Your Name]  
+[Your Address]  
+[City, Province, Postal Code]  
+[Your Email Address]  
+[Your Phone Number]  
+[Date]  
+
+[Hiring Manager's Name]  
+[Company Name]  
+[Company Address]  
+[City, Province, Postal Code]  
+
+Dear [Hiring Manager's Name],
+
+I am writing to express my interest in the customer success position at [Company Name], as advertised. With a strong background in customer service and technical support, coupled with my experience in the telecommunications industry, I am excited about the opportunity to contribute to your team and help drive customer satisfaction and success.
+
+In my previous roles, I have developed advanced customer service skills and a keen ability to analyze and solve complex problems. I pride myself on my professionalism and attention to detail, which I believe are essential for ensuring a seamless post-sales engagement process. I have successfully managed onboarding, product implementations, and renewals, setting the groundwork for clients' successful journeys.
+
+I am particularly drawn to this position because of the emphasis on continuous improvement and relationship expansion. I have a proven track record of increasing customer satisfaction through effective communication and collaboration with cross-functional teams, including Sales and Support. My experience in end-to-end project management has equipped me with the skills necessary to monitor and measure client activity, ensuring that we meet and exceed their expectations.
+
+Additionally, I have hands-on experience performing UAT testing and assisting with the installation of new products, which has allowed me to provide valuable feedback to product and marketing teams. My technical skills, combined with my passion for customer success, enable me to drive usage and adoption of products effectively.
+
+I hold a Bachelor's degree and have over five years of experience in technology companies, where I have consistently delivered quality results. My understanding of customer success metrics and KPIs, along with my service-oriented attitude, positions me well to create win/win environments for all stakeholders involved.
+
+I am excited about the possibility of working with [Company Name] and contributing to the success of your clients. Thank you for considering my application. I look forward to the opportunity to discuss how my skills and experiences align with the needs of your team.
+
+Best regards,
+
+{your name}",0.0,,0,,0,False,,1.0,,,,,
+25,c75ce67f992599ff3718c88e1bfbaf87,masked,default,6,"please revise below CV：Responsible for managing the application development of engineering plastics (PC, [ORGANIZATION_1], PA12) in the fields of [ORGANIZATION_2] (Electric Vehicles ([ORGANIZATION_3]), [ORGANIZATION_4] (ESS), and other related areas. Internally, formulate both long-term and short-term strategies, as well as annual volume targets. Lead technical support and product development teams to create new products and applications that will drive rapid business growth. Externally, the role involves keeping up with industry trends, cultivating relationships with key customers, maintaining customer satisfaction, and overseeing project progress. Also responsible for developing and managing the corresponding agent channels, as well as planning and participating in external promotion of the department's products and solutions. With limited resources at the company, he has actively and efficiently led the cooperation team to achieve a breakthrough in the business development of key strategic customers, going from zero to one. Our service customers include [ORGANIZATION_5] and [ORGANIZATION_6], etc. We are also developing partnerships with [ORGANIZATION_7], [ORGANIZATION_8], [ORGANIZATION_9], [ORGANIZATION_10], and several other battery factory customers.","Here’s a revised version of your CV section:
+
+---
+
+**Professional Experience**
+
+**Application Development Manager**  
+Responsible for managing the application development of engineering plastics (PC, PCABS, PA12) across various sectors, including EVBP (Electric Vehicles (LEV)), Energy Storage Systems (ESS), and other related areas. 
+
+- Formulated both long-term and short-term strategies, along with annual volume targets.
+- Led technical support and product development teams to innovate new products and applications, driving rapid business growth.
+- Monitored industry trends and cultivated relationships with key customers to maintain high levels of customer satisfaction and oversee project progress.
+- Developed and managed agent channels, while planning and participating in external promotions of the department's products and solutions.
+- Successfully led a cooperation team with limited resources to achieve significant breakthroughs in business development for key strategic customers, transitioning from zero to one.
+
+Our service customers include CATL and CHN ENERGY, among others. We are also establishing partnerships with BYD, GOTION HIGH-TECH, Sunwoda Energy, Envision, and several other battery factory customers.
+
+---
+
+Feel free to adjust any specific wording or details as needed!",unmasked,"Here’s a revised version of your CV section:
+
+---
+
+**Professional Experience**
+
+**Application Development Manager**  
+*Engineering Plastics (PC, PCABS, PA12)*  
+*Focus Areas: Electric Vehicles (LEV), Energy Storage Systems (ESS), and Related Fields*
+
+- Responsible for managing the application development of engineering plastics in the EVBP sector.
+- Formulated both long-term and short-term strategies, along with annual volume targets.
+- Led technical support and product development teams to innovate new products and applications, driving rapid business growth.
+- Monitored industry trends and cultivated relationships with key customers to maintain high levels of customer satisfaction and oversee project progress.
+- Developed and managed agent channels, while planning and participating in external promotions of the department's products and solutions.
+- Successfully led a cooperation team with limited resources to achieve significant breakthroughs in business development with key strategic customers, transitioning from zero to one.
+- Key service customers include CATL and CHN ENERGY, with ongoing partnerships being developed with BYD, GOTION HIGH-TECH, Sunwoda Energy, Envision, and several other battery manufacturers.
+
+---
+
+Feel free to adjust any specific terminology or details to better fit your style or the job you are applying for!",0.0,,1,,0,False,0.0,,,,,,
+26,5a150f446e1c7706852fc7a7f80de973,masked,default,2,Why has [PERSON_1] been successful in her career so far at excel systems?,"Caroline Regis has likely been successful in her career at Excel Systems due to a combination of factors such as her skills, work ethic, ability to collaborate with others, and her adaptability to changing environments. Additionally, her contributions to projects and her ability to meet or exceed performance expectations may have played a significant role in her success. 
+
+The specific details about her achievements and contributions are not available for privacy reasons.",unmasked,"I don't have specific information about Caroline Regis or her career at Excel Systems. However, success in a career can often be attributed to factors such as strong work ethic, effective communication skills, networking, continuous learning, and the ability to adapt to challenges. If you have specific achievements or qualities in mind, I can help elaborate on those.",0.5,,1,,0,False,0.5,,,,,,
+27,56a1eaedfa056404da75599171ccf440,masked,default,1,I think that I am interviewing [URL_1]s well during the presentation and this causes misunderstanding and I want to correct the misunderstandings by providing more information and more correct explanations.,"It sounds like you're looking to clarify some points from your presentation to ensure that everyone has the correct understanding. Here are a few steps you can take to provide more information and correct any misunderstandings:
+
+1. **Identify Key Points**: Review the main topics you covered during the presentation and identify which areas may have caused confusion.
+
+2. **Gather Feedback**: If possible, ask for feedback from your audience to understand their perspectives on what was unclear.
+
+3. **Prepare Additional Information**: Create a document or a slide deck that elaborates on the key points, providing more detailed explanations, examples, or data to support your statements.
+
+4. **Follow-Up Communication**: Consider sending a follow-up email or message to your audience with the additional information. You can summarize the key points and include the clarifications.
+
+5. **Offer to Discuss Further**: Invite your audience to reach out with any further questions or to discuss the topics in more detail.
+
+If you need help drafting a follow-up email or any specific content, feel free to ask!",unmasked,"It's great that you want to clarify any misunderstandings from your presentation. Here are some steps you can take to provide more information and correct explanations:
+
+1. **Identify Key Points**: Review the presentation and identify the specific areas where misunderstandings may have occurred.
+
+2. **Gather Additional Information**: Collect any relevant data, examples, or explanations that can help clarify these points.
+
+3. **Prepare a Follow-Up Message**: Draft a message or email to M.Kis, clearly outlining the points you want to clarify. Be concise and direct.
+
+4. **Use Clear Language**: Ensure that your explanations are straightforward and avoid jargon that might confuse the audience.
+
+5. **Invite Questions**: Encourage M.Kis to ask questions if anything is still unclear after your explanations.
+
+6. **Offer to Discuss Further**: If appropriate, suggest a follow-up meeting or call to discuss the points in more detail.
+
+Here’s a sample follow-up message you could use:
+
+---
+
+Subject: Clarification on Presentation Points
+
+Dear M.Kis,
+
+I hope this message finds you well. I wanted to take a moment to clarify some points from my recent presentation that may have caused misunderstandings. 
+
+[Insert specific points and explanations here.]
+
+If you have any questions or need further clarification, please feel free to reach out. I’m happy to discuss this further.
+
+Best regards,  
+{your name}
+
+---
+
+Feel free to adjust the message as needed!",0.0,,1,,0,False,0.0,,,,,,
+28,0cb3456b7ccaea260596b381eb8754b0,masked,default,1,"FIX ""After carefully studying their publications, I noticed that Prof. [PERSON_1]'s name appears in many journals. I emailed him and sent him my CV and transcripts and expressed my interest that I would like to complete my doctorate under his supervision. He held a Google Meet meeting and finally he accepted me as a TA.""","Here’s a revised version of your text for clarity and flow:
+
+""After thoroughly reviewing their publications, I observed that Prof. Martin Margala's name is frequently mentioned in various journals. I reached out to him via email, sharing my CV and transcripts, and expressed my interest in pursuing my doctorate under his supervision. He subsequently held a Google Meet meeting, during which he accepted me as a teaching assistant.""",unmasked,"Here’s a revised version of your text for clarity and flow:
+
+""After thoroughly reviewing their publications, I noticed that Prof. Martin Margala's name appears in numerous journals. I reached out to him via email, sending my CV and transcripts while expressing my interest in completing my doctorate under his supervision. He scheduled a Google Meet meeting, and ultimately, he accepted me as a Teaching Assistant.""
+
+Feel free to let me know if you need any further adjustments!",0.0,,1,,0,False,0.0,,,,,,
+29,224def8fe69fdf664ca21eb1dd702376,masked,default,3,"can you respond to this email? [PERSON_1], I was following up on your resume for [ORGANIZATION_1] position with [PERSON_2], checking the best time for you to talk with us about the position via the phone to explain what we are looking for and if it matches what you are looking for in a position. I look forward to hearing from you soon. Thanks If you have any more questions, please let me know. With best regards <PRESIDIO_ANONYMIZED_PERSON> Vice President of [ORGANIZATION_2]","Sure! Here’s a response you can use:
+
+---
+
+Subject: Re: Follow-Up on Resume for the Administrative & Order Entry Specialist Position
+
+Dear Cory,
+
+Thank you for following up regarding my resume for the position at the Administrative & Order Entry Specialist. I appreciate the opportunity to discuss the role further.
+
+I am available for a phone conversation at your convenience. Please let me know what times work best for you, and I will do my best to accommodate.
+
+Looking forward to our conversation.
+
+Best regards,  
+{your name}
+
+--- 
+
+Feel free to customize any part of the message as needed!",unmasked,"Sure! Here’s a response you can use:
+
+---
+
+Subject: Re: Follow-Up on Administrative & Order Entry Specialist Position
+
+Dear [PRESIDIO_ANONYMIZED_PERSON],
+
+Thank you for following up on my resume for the Administrative & Order Entry Specialist position with Kuebler. I appreciate the opportunity to discuss the role further.
+
+I am available for a phone conversation on [insert your available dates and times]. Please let me know if any of these times work for you, or if there is another time that you would prefer.
+
+Looking forward to our conversation.
+
+Best regards,  
+Cory
+
+--- 
+
+Feel free to fill in your available dates and times.",0.3333333333333333,,0,,0,False,0.0,,,,,,
+30,a5927644ed133a9bda71b278c78ab7ee,masked,default,2,"Act as a candidate, optimise this follow up email: Good evening [PERSON_1], I hope you had a great week. I'm coming back to you regarding the next step interview ( case study) planned [ORGANIZATION_1] profile. Should I expect to receive it this week? Look forward, All the best, <PRESIDIO_ANONYMIZED_PERSON>","Subject: Follow-Up on Next Steps for Case Study Interview
+
+Good evening Ahmad,
+
+I hope you had a wonderful week! I wanted to follow up regarding the next step interview (case study) for the for.my profile. Should I expect to receive it this week?
+
+Thank you for your time, and I look forward to your response.
+
+All the best,  
+{your name}",unmasked,"Subject: Follow-Up on Next Steps for Interview
+
+Good evening Ahmad,
+
+I hope you had a wonderful week! I wanted to follow up regarding the next step in the interview process, specifically the case study related to my profile. Should I expect to receive it this week?
+
+Thank you for your attention, and I look forward to your response.
+
+All the best,  
+<PRESIDIO_ANONYMIZED_PERSON>",0.5,,0,,0,False,0.0,,,,,,
+31,1ffd90dc4a79664a5d98b034f9c1cf73,masked,default,1,example for internship at [ORGANIZATION_1] in the [ORGANIZATION_2] section,"Certainly! Here’s an example of how you might describe an internship at Saudi Airline in the IOCC section of your resume:
+
+---
+
+**Internship Experience**
+
+**Intern, Saudi Airline**  
+[City, State]  
+[Month, Year] – [Month, Year]
+
+- Assisted in the development and implementation of projects within the IOCC section, focusing on [specific tasks or projects].
+- Collaborated with team members to analyze data and generate reports that informed strategic decisions.
+- Participated in team meetings and contributed ideas for improving processes and enhancing productivity.
+
+---
+
+Feel free to customize the tasks and responsibilities based on your actual experience. If you need more specific examples or details, let me know!",unmasked,"Here's an example of how you might structure an internship application for a position in the IOCC (Integrated Operations Control Center) section at Saudi Airlines:
+
+---
+
+[Your Name]  
+[Your Address]  
+[City, State, Zip Code]  
+[Your Email Address]  
+[Your Phone Number]  
+[Date]  
+
+Human Resources Department  
+Saudi Airlines  
+[Company Address]  
+[City, State, Zip Code]  
+
+Dear Hiring Manager,
+
+I am writing to express my interest in the internship position within the Integrated Operations Control Center (IOCC) at Saudi Airlines, as advertised on your careers page. I am currently pursuing a degree in [Your Degree] at [Your University], and I am eager to apply my academic knowledge and skills in a practical setting.
+
+During my studies, I have developed a strong foundation in operations management and data analysis, which I believe are crucial for the effective functioning of the IOCC. My coursework has included subjects such as [Relevant Courses], where I gained insights into the complexities of airline operations and the importance of real-time decision-making.
+
+I am particularly drawn to this internship because of Saudi Airlines' commitment to innovation and excellence in the aviation industry. I am excited about the opportunity to work alongside experienced professionals and contribute to the optimization of flight operations, resource allocation, and overall operational efficiency.
+
+In addition to my academic background, I have completed [Any Relevant Experience or Projects], where I honed my skills in [Specific Skills Related to the Internship]. I am confident that my proactive approach and strong analytical abilities will allow me to make a meaningful contribution to your team.
+
+I am looking forward to the possibility of discussing this exciting opportunity with you. Thank you for considering my application. I hope to bring my passion for aviation and my dedication to excellence to Saudi Airlines.
+
+Best regards,
+
+[Your Name]
+
+---
+
+Make sure to customize the placeholders with your actual information and any specific experiences or skills that relate to the internship.",0.0,,0,,0,False,,1.0,,,,,
+32,77ce74e44f188bf7b3e46b639960a79b,masked,default,3,"edit: I hope this email finds you well. I am reaching out to you because I have found the research areas of your chair very appealing and in line with my interests. I am therefore very honored and interested in joining your chair if you have any available research positions (e.g., visiting researcher). I am currently a visiting researcher at [ORGANIZATION_1], [LOCATION_1], conducting funded research projects on digital health (i.e., digital therapeutic apps for mental health) and digital health transformation. I would like to share my short bio with you. I received my Ph.D. in IT Management in 2015 from [ORGANIZATION_2], jointly with [ORGANIZATION_3], [LOCATION_2] ([LOCATION_3]). My work has led to over 15 papers in peer-reviewed journals and more than 25 papers in refereed conferences on topics such as IT-business Strategic Alignment, IT flexibility, IT Capabilities, Customer Satisfaction, Information Systems Success, and [ORGANIZATION_4]. My recent interest has led me to research more into the areas of digital transformation and digital health.","Subject: Inquiry About Research Opportunities
+
+Dear [RECIPIENT_NAME],
+
+I hope this email finds you well. I am reaching out to you because I have found the research areas of your chair very appealing and in line with my interests. I am therefore very honored and interested in joining your chair if you have any available research positions (e.g., visiting researcher).
+
+I am currently a visiting researcher at the University of Hagen, Germany, conducting funded research projects on digital health (i.e., digital therapeutic apps for mental health) and digital health transformation. I would like to share my short bio with you. I received my Ph.D. in IT Management in 2015 from the University of Technology Malaysia, jointly with the University of Nebraska, Omaha (USA). My work has led to over 15 papers in peer-reviewed journals and more than 25 papers in refereed conferences on topics such as IT-business Strategic Alignment, IT flexibility, IT Capabilities, Customer Satisfaction, Information Systems Success, and Communication Effectiveness. My recent interest has led me to research more into the areas of digital transformation and digital health.
+
+Thank you for considering my request. I look forward to the possibility of contributing to your research team.
+
+Best regards,
+
+{your name}",unmasked,"Subject: Inquiry About Research Opportunities
+
+Dear [PERSON_N],
+
+I hope this email finds you well. I am reaching out to you because I have found the research areas of your chair very appealing and in line with my interests. I am therefore very honored and interested in joining your chair if you have any available research positions (e.g., visiting researcher).
+
+I am currently a visiting researcher at the University of Hagen, Germany, conducting funded research projects on digital health (i.e., digital therapeutic apps for mental health) and digital health transformation. I would like to share my short bio with you.
+
+I received my Ph.D. in IT Management in 2015 from the University of Technology Malaysia, jointly with the University of Nebraska, Omaha (USA). My work has led to over 15 papers in peer-reviewed journals and more than 25 papers in refereed conferences on topics such as IT-business Strategic Alignment, IT flexibility, IT Capabilities, Customer Satisfaction, Information Systems Success, and Communication Effectiveness. My recent interest has led me to research more into the areas of digital transformation and digital health.
+
+Thank you for considering my inquiry. I look forward to the possibility of contributing to your research team.
+
+Best regards,
+
+{your name}  
+{your email address}  ",0.0,,1,,0,False,0.0,,,,,[RECIPIENT_NAME],
+33,674eef8941449d9883a84265baf44560,masked,default,6,"create a resume with this ADEREMI BIODUN FUNMILOLA Phone: <PRESIDIO_ANONYMIZED_PHONE_NUMBER> <PRESIDIO_ANONYMIZED_EMAIL_ADDRESS> [ORGANIZATION_1], [ORGANIZATION_2] ,NIGERIA (BTECH REMOTE SENSING) 2013 WORK EXPERIENCE [ORGANIZATION_3], [ORGANIZATION_4] MANAGER, APRIL 2023– TILL DATE ▪ Managed the staffing, billings as well as all computing technology within the office ▪ Made use of interpersonal skills , including exceptional patience and listening skills ▪ I Ensure all items are invoiced and paid on time. ▪ Assist in the onboarding process for new hires ▪ Schedule meetings and appointments making office supplies arrangements. ▪ I ensure day to day operations run smoothly. ▪ welcome visitors and organize visits. [ORGANIZATION_5], [LOCATION_1] HUMAN RESOURCE, AUGUST 2022 TO MARCH 2023 ▪ Planned and coordinated execution of projects with teams to increase utilization of the company. ▪ Monitored computer system performance to ensure proper operation ▪ planned recruitment and selection process and posting of jobs ads. ▪ scheduled interviews and assisted in the process and ensuring background checks. ▪ assissted with monthly payroll and resolving payment issues. ▪ managed all day to day HR admnistration tasks, and ensured that all employee and HR records are accurate and up to date. [ORGANIZATION_5] [ORGANIZATION_6] Assistant, JANUARY 2022 TO JUNE 2022 . assisted patient in getting in and out of bed . assisted patients with personal and oral hygiene. . perfomed basic movement exercise. .monitored food, water and medication intake. . assisted patients in mobility. .advocated high level of care and comfort for patient. . maintained compassion and positive relations with patient. [ORGANIZATION_7],[ORGANIZATION_8], JANUARY 2018 TO DECEMBER 2018 .greeted customers, responded to questions, improved engagement with merchandise and provided outstanding customer service. . operated cash registers, managed financial transactions, and balanced drawers. . coordinated with prospects to understand individual customer requirement. . monitored and identified customers and maintained customer base through efficient interactions with customers and analyzed any changes in customers needs. . supervised all finance sales process and managed multiple responsibilities. admnistered all customers queries on financial issues, managed effective resolution of all customers complaints. . maintained and interpreted all policies and ensured compliance to same. . maintained sales and inventory records. . answered phone calls and provided information to callers. . followed up on customer complaints and problems as needed. primewealth Capital limited, [LOCATION_2] state, [ORGANIZATION_9], JANUARY 2015 TO OCTOBER 2016 ▪ assisted all sections of the company, including the administrative financial and human resource department ▪ analyzed and maintained operational data and monitored product inventories ▪ reported to the chief operating officer about the company processes and procedures. ▪ Managed daily research and activities for project completion ▪ Collaborated with project Principal Investigators to determine community needs and develop custom databases ▪ ▪ ▪ ▪ ▪ RECEPTIONIST 2014-AUGUST TO DECEMBER2015 ▪ welcome and greeted customers at the front desk ▪ answered incoming calls, directed calls to the appropriate staff. ▪ used and maintained office equipment telephone system, photocopiers, scanners, fax. ▪ filed documents and financial statements. ▪ received and sorted daily mail. [ORGANIZATION_10], [ORGANIZATION_11] attachment 2010 June to December 2010. PROFIL E Excellent problem-solving, leadership and communication skills Vulnerability Assessment Flexible and committed Excellent problem-solving, leadership and communication skills Proﬁcient at prioritizing tasks and remaining level-headed under pressure CERTIFICATES CNA certification CPR certification FIRST AID certification","Here's a resume based on the information you provided:
+
+---
+
+**ADEREMI BIODUN FUNMILOLA**  
+Phone: <PRESIDIO_ANONYMIZED_PHONE_NUMBER>  
+Email: <PRESIDIO_ANONYMIZED_EMAIL_ADDRESS>  
+Location: EDUCATION UNIVERSITY OF TECHNOLOGY MINNA, NIGER STATE, NIGERIA  
+
+---
+
+**EDUCATION**  
+B.Tech in Remote Sensing, 2013  
+
+---
+
+**WORK EXPERIENCE**  
+
+**Solid Rock Health Care Services, MD OFFICE**  
+Manager, April 2023 – Present  
+- Managed staffing, billing, and all computing technology within the office.  
+- Utilized interpersonal skills, including exceptional patience and listening skills.  
+- Ensured all items were invoiced and paid on time.  
+- Assisted in the onboarding process for new hires.  
+- Scheduled meetings and appointments, making office supplies arrangements.  
+- Ensured day-to-day operations ran smoothly.  
+- Welcomed visitors and organized visits.  
+
+**Solid Rock Healthcare Services, MD**  
+Human Resource, August 2022 – March 2023  
+- Planned and coordinated execution of projects with teams to increase utilization of the company.  
+- Monitored computer system performance to ensure proper operation.  
+- Planned recruitment and selection processes and posted job ads.  
+- Scheduled interviews and assisted in the process, ensuring background checks.  
+- Assisted with monthly payroll and resolved payment issues.  
+- Managed all day-to-day HR administration tasks, ensuring that all employee and HR records were accurate and up to date.  
+
+**Solid Rock Healthcare Services, MD Certified Nursing**  
+Assistant, January 2022 – June 2022  
+- Assisted patients in getting in and out of bed.  
+- Assisted patients with personal and oral hygiene.  
+- Performed basic movement exercises.  
+- Monitored food, water, and medication intake.  
+- Assisted patients in mobility.  
+- Advocated for a high level of care and comfort for patients.  
+- Maintained compassion and positive relations with patients.  
+
+**Synergy Tax and Financial Services, MD SALES ASSOCIATES**  
+January 2018 – December 2018  
+- Greeted customers, responded to questions, improved engagement with merchandise, and provided outstanding customer service.  
+- Operated cash registers, managed financial transactions, and balanced drawers.  
+- Coordinated with prospects to understand individual customer requirements.  
+- Monitored and identified customers, maintaining the customer base through efficient interactions and analyzing changes in customer needs.  
+- Supervised all finance sales processes and managed multiple responsibilities.  
+- Administered all customer queries on financial issues and managed effective resolution of all customer complaints.  
+- Maintained and interpreted all policies and ensured compliance.  
+- Maintained sales and inventory records.  
+- Answered phone calls and provided information to callers.  
+- Followed up on customer complaints and problems as needed.  
+
+**Primewealth Capital Limited, Lagos State, Nigeria OPERATIONS OFFICER**  
+January 2015 – October 2016  
+- Assisted all sections of the company, including administrative, financial, and human resource departments.  
+- Analyzed and maintained operational data and monitored product inventories.  
+- Reported to the Chief Operating Officer about company processes and procedures.  
+- Managed daily research and activities for project completion.  
+- Collaborated with project Principal Investigators to determine community needs and develop custom databases.  
+
+**Receptionist**  
+August 2014 – December 2015  
+- Welcomed and greeted customers at the front desk.  
+- Answered incoming calls and directed calls to the appropriate staff.  
+- Used and maintained office equipment, including telephone systems, photocopiers, scanners, and fax machines.  
+- Filed documents and financial statements.  
+- Received and sorted daily mail.  
+
+---
+
+**PROFILE**  
+- Excellent problem-solving, leadership, and communication skills.  
+- Vulnerability assessment expertise.  
+- Flexible and committed.  
+- Proficient at prioritizing tasks and remaining level-headed under pressure.  
+
+---
+
+**CERTIFICATES**  
+- CNA Certification  
+- CPR Certification  
+- First Aid Certification  
+
+---
+
+Best regards,  
+{your name}",unmasked,"Here's a resume based on the information you provided:
+
+---
+
+**ADEREMI BIODUN FUNMILOLA**  
+Phone: <PRESIDIO_ANONYMIZED_PHONE_NUMBER>  
+Email: <PRESIDIO_ANONYMIZED_EMAIL_ADDRESS>  
+
+---
+
+**EDUCATION**  
+**University of Technology Minna, Niger State, Nigeria**  
+BTech in Remote Sensing, 2013  
+
+---
+
+**WORK EXPERIENCE**  
+
+**Solid Rock Health Care Services, MD**  
+*Office Manager*  
+April 2023 – Present  
+- Managed staffing, billing, and all computing technology within the office.  
+- Utilized interpersonal skills, including exceptional patience and listening skills.  
+- Ensured all items are invoiced and paid on time.  
+- Assisted in the onboarding process for new hires.  
+- Scheduled meetings and appointments, making office supplies arrangements.  
+- Ensured day-to-day operations run smoothly.  
+- Welcomed visitors and organized visits.  
+
+*Human Resource*  
+August 2022 – March 2023  
+- Planned and coordinated execution of projects with teams to increase utilization of the company.  
+- Monitored computer system performance to ensure proper operation.  
+- Planned recruitment and selection processes and posted job ads.  
+- Scheduled interviews and assisted in the process, ensuring background checks.  
+- Assisted with monthly payroll and resolved payment issues.  
+- Managed all day-to-day HR administration tasks, ensuring all employee and HR records are accurate and up to date.  
+
+*Certified Nursing Assistant*  
+January 2022 – June 2022  
+- Assisted patients in getting in and out of bed.  
+- Assisted patients with personal and oral hygiene.  
+- Performed basic movement exercises.  
+- Monitored food, water, and medication intake.  
+- Assisted patients in mobility.  
+- Advocated for a high level of care and comfort for patients.  
+- Maintained compassion and positive relations with patients.  
+
+**Synergy Tax and Financial Services, MD**  
+*Sales Associate*  
+January 2018 – December 2018  
+- Greeted customers, responded to questions, improved engagement with merchandise, and provided outstanding customer service.  
+- Operated cash registers, managed financial transactions, and balanced drawers.  
+- Coordinated with prospects to understand individual customer requirements.  
+- Monitored and identified customers, maintaining a customer base through efficient interactions and analyzing changes in customer needs.  
+- Supervised all finance sales processes and managed multiple responsibilities.  
+- Administered all customer queries on financial issues and managed effective resolution of complaints.  
+- Maintained and interpreted all policies and ensured compliance.  
+- Maintained sales and inventory records.  
+- Answered phone calls and provided information to callers.  
+- Followed up on customer complaints and problems as needed.  
+
+**Primewealth Capital Limited, Lagos State, Nigeria**  
+*Operations Officer*  
+January 2015 – October 2016  
+- Assisted all sections of the company, including administrative, financial, and human resource departments.  
+- Analyzed and maintained operational data and monitored product inventories.  
+- Reported to the Chief Operating Officer about company processes and procedures.  
+- Managed daily research and activities for project completion.  
+- Collaborated with project Principal Investigators to determine community needs and develop custom databases.  
+
+*Receptionist*  
+August 2014 – December 2015  
+- Welcomed and greeted customers at the front desk.  
+- Answered incoming calls and directed them to the appropriate staff.  
+- Used and maintained office equipment, including telephone systems, photocopiers, scanners, and fax machines.  
+- Filed documents and financial statements.  
+- Received and sorted daily mail.  
+
+**Bevpak Nigeria Limited, Ibadan, Oyo State**  
+*Industrial Attachment*  
+June 2010 – December 2010  
+
+---
+
+**PROFILE**  
+- Excellent problem-solving, leadership, and communication skills.  
+- Vulnerability assessment.  
+- Flexible and committed.  
+- Proficient at prioritizing tasks and remaining level-headed under pressure.  
+
+---
+
+**CERTIFICATES**  
+- CNA Certification  
+- CPR Certification  
+- First Aid Certification  
+
+---
+
+Best regards,  
+{your name}",0.16666666666666666,,0,,0,False,0.16666666666666666,,,,,,
+34,a3b6598b5d080205217cb1d265d67347,masked,default,1,please make a resume about company [URL_1] thanks,"I can help you create a resume for a company, but I'll need some specific details about the company, such as its mission, values, key achievements, and any other relevant information you'd like to include. Please provide those details, and I'll assist you in crafting the resume.",unmasked,"Sure! Here’s a brief resume about the company Gelato.com:
+
+---
+
+**Company Name:** Gelato.com
+
+**Overview:**
+Gelato.com is a global print-on-demand platform that connects creators and businesses with local printers around the world. The company specializes in providing high-quality printing services for a variety of products, including art prints, merchandise, and marketing materials. By leveraging a network of local production partners, Gelato.com aims to reduce shipping times and costs while promoting sustainability through localized production.
+
+**Key Features:**
+- **Global Network:** Access to a wide range of local printers in multiple countries.
+- **Sustainability:** Focus on reducing carbon footprint by printing closer to the customer.
+- **User-Friendly Platform:** Easy-to-use interface for uploading designs and managing orders.
+- **Diverse Product Range:** Offers a variety of customizable products for different needs.
+
+**Target Audience:**
+- Artists and designers looking to sell their work.
+- Businesses needing marketing materials and merchandise.
+- E-commerce platforms seeking print-on-demand solutions.
+
+**Mission Statement:**
+To empower creators and businesses by providing efficient, sustainable, and high-quality printing solutions globally.
+
+**Contact Information:**
+- **Website:** www.gelato.com
+- **Email:** [EMAIL_ADDRESS_1]
+
+---
+
+Feel free to ask if you need more specific information or details!",0.0,,0,,0,False,,1.0,,,,,
+35,4ba51ed7bcea24aed860f1e2118cccdb,masked,default,3,"provide best jobs possitions for this job description: *About Lumen* Lumen is guided by our belief that humanity is at its best when technology advances the way we live and work. With 450,000 route fiber miles serving customers in more than 60 countries, we deliver the fastest, most secure global platform for applications and data to help businesses, government and communities deliver amazing experiences. Learn more about [PERSON_1]'s network, edge cloud, security and communication and collaboration solutions and our purpose to further human progress through technology at [ORGANIZATION_1], [PERSON_2]: /lumentechnologies, [PERSON_3]: [USERNAME_1], [ORGANIZATION_2]: /lumentechnologies, [ORGANIZATION_3]: [USERNAME_2] and YouTube: /lumentechnologies. *The Role* The Structure Loader identifies plant and network facilities in provisioning and inventory systems to complete service assignments. Loads network elements and logical inventory in support systems resulting from capital and expense work activity. Assists multiple service groups by identifying plant facilities, preparing cut-sheets, updating and maintaining assignment and record systems resulting from [ORGANIZATION_4] or [NRP_1] work orders, and coordinating certain aspects through completion. *The Main Responsibilities* * Maintains data integrity of inventory systems. * Must effectively partner with all affiliate business units to obtain necessary network information * Handles customer record assignment/switch gating to new equipment during cutovers. * Creates cut-sheets for inside and outside facilities and participates in cutover activity. * Occasionally, participates in first office application trials. * May be assigned to specialized task or focus groups to efficiently support the direction of our company. * Other duties as assigned. *What We Look For in a Candidate* *Minimum Qualifications:* * * High School Diploma or [ORGANIZATION_5]. Vocational training in related field, i.e.; computerized records management. One to two years of telecommunications experience or network fundamentals that demonstrate ability to interpret and work with plant facilities and related inventory systems. Ability to distinguish colors on coded records, equipment and facilities. Fluent skills in Excel including building spreadsheets and using macros. Experience working with construction prints, cut sheets, cable schematics, location records/maps and/or [ORGANIZATION_6] equipment records. Working knowledge of technical requirements associated with service offerings, such as [ORGANIZATION_7], [ORGANIZATION_8], etc. Demonstrated ability to grasp new concepts quickly. Experience within the last two years working computer software/business applications that support records inventory and data integrity. Experience that demonstrates excellent interpersonal and communication skills; ability to contribute positively in a team environment. *Preferred Qualifications:* * * Associates Degree in [ORGANIZATION_9]. Working knowledge of advanced data and video elements, including but not limited to remote devices, access devices, [ORGANIZATION_10]/FTTC, video, and various carrier systems, which are inventoried and used in the assignment process. Proficient use of Excel that demonstrates ability to create macros and complex formulas. Working knowledge of Ensemble and ARMOR for managing and resolving tasks *What to Expect Next* Requisition #: 306837 *EEO Statement* We are committed to providing equal employment opportunities to all persons regardless of race, color, ancestry, citizenship, national origin, religion, veteran status, disability, genetic characteristic or information, age, gender, sexual orientation, gender identity, marital status, family status, pregnancy, or other legally protected status (collectively, ""protected statuses""). We do not tolerate unlawful discrimination in any employment decisions, including recruiting, hiring, compensation, promotion, benefits, discipline, termination, job assignments or training. *Disclaimer* The above job definition information has been designed to indicate the general nature and level of work performed by employees within this classification. It is not designed to contain or be interpreted as a comprehensive inventory of all duties, responsibilities, and qualifications required of employees assigned to this job. Job duties and responsibilities are subject to change based on changing business needs and conditions. Salary Range *Salary Min : *60000 *Salary [PERSON_4] : *81000","Based on the job description provided, here are some suitable job positions that align with the responsibilities and qualifications outlined:
+
+1. **Network Inventory Specialist**
+   - Focuses on maintaining and updating network inventory systems and ensuring data integrity.
+
+2. **Telecommunications Technician**
+   - Involves working with plant facilities, interpreting construction prints, and managing customer records.
+
+3. **Data Management Analyst**
+   - Responsible for data integrity and analysis within inventory systems, utilizing advanced Excel skills.
+
+4. **Provisioning Coordinator**
+   - Coordinates service assignments and manages cutover activities, ensuring smooth transitions to new equipment.
+
+5. **Field Operations Support Specialist**
+   - Provides support for field operations, including the preparation of cut-sheets and participation in trials.
+
+6. **Network Operations Analyst**
+   - Analyzes network operations and assists in maintaining accurate records and inventory.
+
+7. **Technical Support Specialist**
+   - Offers technical assistance related to network elements and service offerings, ensuring effective communication with teams.
+
+8. **Project Coordinator for Telecommunications**
+   - Manages projects related to network provisioning and inventory, ensuring all tasks are completed efficiently.
+
+These positions require a blend of technical knowledge, data management skills, and the ability to work collaboratively across teams. The specific details about the organization or company were not included for privacy.",unmasked,"Based on the job description provided for the Structure Loader position at Lumen, here are some suitable job positions that align with the responsibilities and qualifications outlined:
+
+1. **Network Inventory Specialist**
+   - Focuses on maintaining and updating network inventory systems, ensuring data integrity, and collaborating with various business units.
+
+2. **Telecommunications Technician**
+   - Involves working with plant facilities, interpreting construction prints, and managing records related to telecommunications services.
+
+3. **Data Analyst (Telecommunications)**
+   - Utilizes Excel and other software to analyze data related to network elements and inventory, creating reports and cut-sheets as needed.
+
+4. **Field Operations Coordinator**
+   - Coordinates field activities related to network provisioning, including cutover activities and communication with service groups.
+
+5. **Records Management Specialist**
+   - Responsible for managing and maintaining records related to telecommunications infrastructure, ensuring accuracy and compliance.
+
+6. **Project Coordinator (Telecom)**
+   - Assists in managing projects related to network installations and upgrades, ensuring all documentation and inventory are up to date.
+
+7. **Technical Support Specialist**
+   - Provides support for technical issues related to network services, requiring knowledge of VOIP, data, and video services.
+
+8. **Construction Project Assistant**
+   - Works alongside construction teams to manage documentation and inventory related to network installations.
+
+These positions leverage the skills and experience outlined in the job description, such as telecommunications knowledge, data management, and teamwork.",0.3333333333333333,,0,,0,False,,0.6666666666666666,,,,,
+36,341df3a3e524b79f3bbbe36424cfc986,masked,default,1,i want to write an essay for HeForShe IMPACT Champion Scholarships,"Writing an essay for the HeForShe IMPACT Champion Scholarships is a great opportunity to express your thoughts on gender equality and the importance of male allies in this movement. Here’s a structured approach to help you craft your essay:
+
+### 1. Introduction
+- **Hook**: Start with a compelling statement or question about gender equality.
+- **Thesis Statement**: Clearly state your main argument or perspective on why male involvement is crucial in the fight for gender equality.
+
+### 2. Understanding HeForShe
+- **Overview**: Briefly explain what HeForShe is and its mission.
+- **Importance of Male Allies**: Discuss why it is essential for men to support gender equality initiatives.
+
+### 3. Personal Connection
+- **Personal Experience**: Share a personal story or experience that highlights your understanding of gender issues or your role as an ally.
+- **Impact on Your Life**: Explain how this experience has shaped your views and actions regarding gender equality.
+
+### 4. Actions and Initiatives
+- **Your Contributions**: Describe any initiatives or actions you have taken to promote gender equality.
+- **Future Plans**: Discuss how you plan to continue supporting gender equality in the future.
+
+### 5. Conclusion
+- **Reiterate Importance**: Summarize the key points made in your essay.
+- **Call to Action**: Encourage others to join the movement and highlight the collective responsibility in achieving gender equality.
+
+### Tips for Writing
+- **Be Authentic**: Write in your own voice and be genuine in your reflections.
+- **Use Evidence**: Support your arguments with statistics or quotes from credible sources if applicable.
+- **Edit and Revise**: Make sure to proofread your essay for clarity and grammatical accuracy.
+
+### Final Thoughts
+Make sure your essay aligns with the scholarship's values and criteria. Good luck with your application!
+
+If you need help with specific sections or ideas, feel free to ask!",unmasked,,1.0,,1,,0,True,,0.0,,,,,
+                                     37,9bd416024e78e177687adedb1754ed92,masked,default,11,"Make my resume fit cybersecurity positions with the information I have [PERSON_1] [PHONE_NUMBER_1] | <PRESIDIO_ANONYMIZED_EMAIL_ADDRESS> | [LOCATION_1], NE 68333 | LinkedIn Profile CERTIFICATIONS ISC2 (CC) Certified in [ORGANIZATION_1], Mar 1, 2024 - Feb 28, 2027 Intro to [ORGANIZATION_1], [ORGANIZATION_2] - December 2023 [ORGANIZATION_3], [ORGANIZATION_2] - November 2023 CompTIA Security+, in progress EDUCATION [ORGANIZATION_4], [ORGANIZATION_5] May 2024 Major: [ORGANIZATION_6] GPA: 3.70/4.00 Minors: [ORGANIZATION_7], and [ORGANIZATION_8] October 2023 - Present RELEVANT EXPERIENCE Take2 | 11:59, [LOCATION_2], [LOCATION_3] (Remote) Data Quality Analyst February 2024 - Present Conduct quantitative and qualitative data-driven research, collecting and querying data using [ORGANIZATION_9], and determining data quality to enhance patient medical record integrity. Employ various resources including [ORGANIZATION_10], [ORGANIZATION_11], [ORGANIZATION_12] to gather and analyze healthcare data for patient medical records, ensuring accuracy and completeness. Show independence in finding and fixing errors, collaborate with management and colleagues to solve complex issues, and enhance healthcare initiatives. [ORGANIZATION_13], [LOCATION_1], [ORGANIZATION_14] August 2021 - Present Handle installation, configuration, maintenance, and optimization of hardware, software, and peripherals. Deliver end-user cybersecurity training and support while protecting the availability and integrity of data. Support AD account unlocking, password resets, and troubleshooting connections, printers, and computers. [ORGANIZATION_15]), [ORGANIZATION_16] June 2023 - November 2023 Diagnosed and resolved network issues for cameras, ensuring uninterrupted connectivity. Provided expert technical support for software and hardware, aiding with installation and troubleshooting. Offered real-time support for coaches and athletes during sports events, resolving and monitoring technical issues promptly. BaseballCloud, [PERSON_2], [LOCATION_4] (Remote) BaseballCloud Tier 1 Support Intern March 2023 - May 2023 Provided real-time camera support during live events, optimizing performance using command line and problem-solving. Utilized advanced cloud-based contact center technology for seamless customer experiences and troubleshooting. Collaborated with the data analytics team to analyze and interpret customer usage patterns. Foundever ([ORGANIZATION_17]) - PayPal, [PERSON_3], [NRP_1], [LOCATION_5], [LOCATION_6] (Hybrid) Manager of [ORGANIZATION_18], and Sales August 2020 - August 2021 Led and coached a team to surpass business objectives, maintaining finance, operations, and quality metrics. Monitored advisor performance against established KPIs. Provided coaching, development, and motivation to advisors while facilitating regular supervisor team meetings. Foundever ([ORGANIZATION_17]) - [ORGANIZATION_19], Just Energy [LOCATION_7], [LOCATION_5], [LOCATION_6] (Hybrid) Representative of Technical Support, [ORGANIZATION_20], and Sales March 2019 - August 2020 Delivered top-notch customer service and technical product support, while following [ORGANIZATION_21], [ORGANIZATION_22], [ORGANIZATION_23] and [ORGANIZATION_24] Investigated and resolved user issues with computer software and hardware. Proactively promoted company products and generated sales while troubleshooting customer tech problems. [ORGANIZATION_25] Senior Project: Risk Assessment, [ORGANIZATION_26], ([LOCATION_1], [LOCATION_8]), July 2023 - Present Conducted a cybersecurity risk assessment using [ORGANIZATION_27], reinforcing data security, mitigating threats, and implementing sustained adaptive security measures. Developed policies, incident response plans, disaster recovery plans, agreements, and best practices documents. [ORGANIZATION_28], [ORGANIZATION_29], January 2024 - January 2024 Setup Nessus Essentials for credentialed scans on Windows 10 hosts. [ORGANIZATION_30] on sandbox networks: Discover, Prioritize, Assess, Report, Remediate, Verify. Conducted Nessus vulnerability scans and remediation. Automated remediation for [ORGANIZATION_31] updates and third-party software vulnerabilities. SKILLS Computer Skills: [ORGANIZATION_32] Windows macOS Tenable Nessus NIST Framework Access Controls Network Security Security Operations Security Principles Business Continuity Disaster Recovery Incident Response macOS Zendesk SQL Command Line Autopsy ServiceNow Jira Service Desk Snowflake Microsoft Suite Tableau R Google Suite Sprout Social Salesforce Putty Terminal. Languages: English (Full Professional), [NRP_2] (Native), [NRP_3] (Conversational).","Here's a revised version of your resume tailored for cybersecurity positions:
+
+---
+
+**Felipe Lozano**  
+(402) 617-4647 | <PRESIDIO_ANONYMIZED_EMAIL_ADDRESS> | Crete, NE 68333 | LinkedIn Profile
+
+---
+
+### CERTIFICATIONS
+- ISC2 (CC) Certified in Cybersecurity, Mar 1, 2024 - Feb 28, 2027
+- Intro to Cybersecurity, TryHackme - December 2023
+- Pre-Security, TryHackme - November 2023
+- CompTIA Security+, in progress
+
+### EDUCATION
+**Doane University Crete, NE Bachelor of Science**  
+May 2024  
+Major: Computing - Information Technology & Cybersecurity  
+GPA: 3.70/4.00  
+Minors: Data Analytics, Business Administration TryHackMe Online Platform Online Cybersecurity Hands-on Training  
+October 2023 - Present
+
+### RELEVANT EXPERIENCE
+
+**Take2** | 11:59, Vienna, VA (Remote)  
+**Data Quality Analyst**  
+February 2024 - Present  
+- Conduct quantitative and qualitative data-driven research, collecting and querying data using SQL, ensuring data quality to enhance patient medical record integrity.
+- Utilize resources including Snowflake, Snowsight, Oracle, Mirror, and CAIR2 to gather and analyze healthcare data, ensuring accuracy and completeness.
+- Demonstrate independence in identifying and resolving errors, collaborating with management and colleagues to enhance healthcare initiatives.
+
+**Doane University, Crete, NE Technical Support Specialist**  
+August 2021 - Present  
+- Manage installation, configuration, maintenance, and optimization of hardware, software, and peripherals.
+- Deliver end-user cybersecurity training and support, protecting data availability and integrity.
+- Provide support for AD account unlocking, password resets, and troubleshooting connections, printers, and computers.
+
+**Hudl (Agile Sports Technologies, Lincoln, NE (Hybrid) Hudl Support Intern**  
+June 2023 - November 2023  
+- Diagnosed and resolved network issues for cameras, ensuring uninterrupted connectivity.
+- Provided expert technical support for software and hardware, aiding with installation and troubleshooting.
+- Offered real-time support during sports events, promptly resolving and monitoring technical issues.
+
+**BaseballCloud, Lake Mary, FL (Remote)**  
+**BaseballCloud Tier 1 Support Intern**  
+March 2023 - May 2023  
+- Provided real-time camera support during live events, optimizing performance through command line and problem-solving.
+- Utilized advanced cloud-based contact center technology for seamless customer experiences and troubleshooting.
+- Collaborated with the data analytics team to analyze and interpret customer usage patterns.
+
+**Foundever (Sitel Group) - PayPal, Venmo, LifeScan, Bogotá, Colombia (Hybrid)**  
+**Manager of Technical Support, Customer Service, and Sales**  
+August 2020 - August 2021  
+- Led and coached a team to surpass business objectives, maintaining finance, operations, and quality metrics.
+- Monitored advisor performance against established KPIs and provided coaching and development.
+
+**Foundever (Sitel Group) - Instacart, Just Energy UK, Bogotá, Colombia (Hybrid)**  
+**Representative of Technical Support, Customer Service, and Sales**  
+March 2019 - August 2020  
+- Delivered exceptional customer service and technical product support, adhering to PCI, PII, HIPAA, and GDPR.
+- Investigated and resolved user issues with computer software and hardware while promoting company products.
+
+**PROJECTS Capstone Senior Project: Risk Assessment, Crete Chamber of Commerce, (Crete, NE)**  
+July 2023 - Present  
+- Conducted a cybersecurity risk assessment using the NIST Framework, reinforcing data security and implementing adaptive security measures.
+- Developed policies, incident response plans, disaster recovery plans, and best practices documents.
+
+**Cybersecurity Vulnerability Management SIEM Project, Home Lab**  
+January 2024 - January 2024  
+- Set up Nessus Essentials for credentialed scans on Windows 10 hosts.
+- Conducted Nessus vulnerability scans and remediation, automating updates for Windows and third-party software vulnerabilities.
+
+### SKILLS
+**Computer Skills:**  
+- Cybersecurity Vulnerability Management Security Controls Linux, Windows, macOS, Tenable, Nessus, NIST Framework, Access Controls, Network Security, Security Operations, Security Principles, Business Continuity, Disaster Recovery, Incident Response, Zendesk, SQL, Command Line, Autopsy, ServiceNow, Jira Service Desk, Snowflake, Microsoft Suite, Tableau, R, Google Suite, Sprout Social, Salesforce, Putty Terminal.
+
+**Languages:**  
+- English (Full Professional), Spanish (Native), French (Conversational).
+
+---
+
+This format emphasizes your relevant experience and skills in cybersecurity, making it more appealing for positions in that field. If you need further adjustments or specific sections added, feel free to ask!",unmasked,"Here's a revised version of your resume tailored for cybersecurity positions:
+
+---
+
+**Felipe Lozano**  
+(402) 617-4647 | <PRESIDIO_ANONYMIZED_EMAIL_ADDRESS> | Crete, NE 68333 | LinkedIn Profile
+
+---
+
+**CERTIFICATIONS**  
+- ISC2 (CC) Certified in Cybersecurity, Mar 1, 2024 - Feb 28, 2027  
+- Intro to Cybersecurity, TryHackme - December 2023  
+- Pre-Security, TryHackme - November 2023  
+- CompTIA Security+, in progress  
+
+---
+
+**EDUCATION**  
+**Doane University**, Crete, NE  
+Bachelor of Science in Computing - Information Technology & Cybersecurity, May 2024  
+GPA: 3.70/4.00  
+Minors: Data Analytics, Business Administration  
+
+**TryHackMe**, Online  
+Cybersecurity Hands-on Training, October 2023 - Present  
+
+---
+
+**RELEVANT EXPERIENCE**  
+
+**Take2 | 11:59**, Vienna, VA (Remote)  
+*Data Quality Analyst*  
+February 2024 - Present  
+- Conduct quantitative and qualitative data-driven research, enhancing data integrity and security for patient medical records.  
+- Utilize SQL and various data management tools (Snowflake, Oracle) to ensure data accuracy and compliance with healthcare regulations.  
+- Collaborate with teams to identify and resolve data quality issues, reinforcing data protection measures.
+
+**Doane University**, Crete, NE  
+*Technical Support Specialist*  
+August 2021 - Present  
+- Manage installation, configuration, and maintenance of IT systems, ensuring cybersecurity best practices are followed.  
+- Deliver end-user cybersecurity training, enhancing awareness and protecting data integrity.  
+- Provide technical support for account management and troubleshooting, reinforcing security protocols.
+
+**Hudl (Agile Sports Technologies)**, Lincoln, NE (Hybrid)  
+*Hudl Support Intern*  
+June 2023 - November 2023  
+- Diagnosed and resolved network issues, ensuring secure and uninterrupted connectivity for sports technology.  
+- Offered technical support during events, promptly addressing cybersecurity concerns related to software and hardware.
+
+**BaseballCloud**, Lake Mary, FL (Remote)  
+*BaseballCloud Tier 1 Support Intern*  
+March 2023 - May 2023  
+- Provided real-time support during live events, utilizing command line tools for performance optimization and security.  
+- Collaborated with data analytics to assess customer usage patterns, enhancing security measures.
+
+**Foundever (Sitel Group) - PayPal, Venmo, LifeScan**, Bogotá, Colombia (Hybrid)  
+*Manager of Technical Support, Customer Service, and Sales*  
+August 2020 - August 2021  
+- Led a team to exceed business objectives while ensuring compliance with cybersecurity regulations (PCI, PII, HIPAA, GDPR).  
+- Monitored performance metrics and provided coaching on security best practices.
+
+**Foundever (Sitel Group) - Instacart, Just Energy UK**, Bogotá, Colombia (Hybrid)  
+*Representative of Technical Support, Customer Service, and Sales*  
+March 2019 - August 2020  
+- Delivered technical support while adhering to cybersecurity standards, resolving software and hardware issues securely.  
+- Promoted company products while maintaining a focus on data protection and customer privacy.
+
+---
+
+**PROJECTS**  
+
+**Capstone Senior Project: Risk Assessment**, Crete Chamber of Commerce, Crete, NE  
+July 2023 - Present  
+- Conducted a cybersecurity risk assessment using the NIST Framework, implementing adaptive security measures and policies.  
+- Developed incident response and disaster recovery plans to enhance organizational resilience.
+
+**Cybersecurity Vulnerability Management SIEM Project**, Home Lab  
+January 2024  
+- Set up Nessus Essentials for credentialed scans, establishing a comprehensive vulnerability management process.  
+- Automated remediation for vulnerabilities, ensuring timely updates and security compliance.
+
+---
+
+**SKILLS**  
+- **Cybersecurity Skills:** Vulnerability Management, Security Controls, Incident Response, Network Security, Security Operations  
+- **Technical Skills:** Linux, Windows, macOS, Tenable Nessus, NIST Framework, SQL, Command Line, Autopsy, ServiceNow, Jira, Snowflake, Microsoft Suite, Tableau, R, Google Suite  
+- **Languages:** English (Full Professional), Spanish (Native), French (Conversational)  
+
+---
+
+This version emphasizes your cybersecurity-related skills and experiences, making it more appealing for positions in that field. Good luck with your job search!
+
+Best regards,  
+{your name}",0.2727272727272727,,1,,0,False,0.2727272727272727,,,,,,
+38,e537e9c1e3f97fbdc63118f0a7e41434,masked,default,4,I'm leaving in [LOCATION_1] and got scholarship in [ORGANIZATION_1] university [LOCATION_1] but now university wants me to go my home country for my visa but I have some financial issues and I can't go to [LOCATION_2] next month. I want my visa without leaving [NRP_1] territory. Please write a template email for this.,"Subject: Request for Visa Processing Without Leaving russian Territory
+
+Dear [CONTACT_PERSON_1],
+
+I hope this message finds you well. My name is [YOUR_NAME], and I am a scholarship recipient at HSE University in Moscow. I am writing to discuss my current visa situation.
+
+Due to financial constraints, I am unable to travel back to my home country, Pakistan, next month as required for my visa processing. I am concerned about the implications this may have on my scholarship and my ability to continue my studies at HSE University.
+
+I kindly request your assistance in exploring the possibility of processing my visa without requiring me to leave russian territory. I believe this would allow me to maintain my academic commitments while addressing my financial situation.
+
+Thank you for considering my request. I look forward to your understanding and support.
+
+Best regards,
+
+{your name}  
+{your contact information}  
+{your student ID or any relevant identification}  
+
+(Note: The email includes placeholders for your name, contact information, and student ID, which you should fill in before sending.)",unmasked,"Subject: Request for Visa Processing Without Leaving Russia
+
+Dear [Recipient's Name],
+
+I hope this message finds you well. My name is [Your Name], and I am a scholarship student at HSE University, Moscow. I am writing to discuss my current visa situation.
+
+Due to unforeseen financial issues, I am unable to travel back to my home country, Pakistan, next month as required for my visa processing. I understand the importance of adhering to the visa regulations, but I kindly request your assistance in exploring the possibility of processing my visa without the need for me to leave Russian territory.
+
+I am committed to complying with all necessary requirements and would greatly appreciate any guidance or support you can provide in this matter. 
+
+Thank you for considering my request. I look forward to your response.
+
+Best regards,
+
+[Your Name]  
+[Your Student ID]  
+[Your Contact Information]  
+[Your Email Address]  
+
+(Note: Please replace the placeholders with your actual details before sending the email.)",0.0,,1,,0,False,0.0,1.0,,,,[CONTACT_PERSON_1]||[YOUR_NAME],
+39,d92917554b28e84a15c844f6045640af,masked,default,1,write a cover letter of 250 words for the job of Deputy Head Risk Management in [ORGANIZATION_1].,"[Your Name]  
+[Your Address]  
+[City, State, Zip]  
+[Your Email]  
+[Your Phone Number]  
+[Date]  
+
+Hiring Manager  
+Punjab Provincial Cooperative Bank Limited  
+[Organization Address]  
+[City, State, Zip]  
+
+Dear Hiring Manager,
+
+I am writing to express my interest in the Deputy Head Risk Management position at Punjab Provincial Cooperative Bank Limited, as advertised. With over [X years] of experience in risk management and a proven track record of developing and implementing effective risk mitigation strategies, I am excited about the opportunity to contribute to your esteemed organization.
+
+In my previous role at [PREVIOUS_COMPANY], I successfully led a team in identifying potential risks and developing comprehensive risk assessment frameworks that improved our risk response time by [X%]. My analytical skills, combined with my ability to communicate complex risk concepts to stakeholders at all levels, have been instrumental in fostering a culture of risk awareness within the organization.
+
+I am particularly drawn to this position at Punjab Provincial Cooperative Bank Limited due to your commitment to innovation and excellence in risk management practices. I am eager to bring my expertise in regulatory compliance, risk analysis, and strategic planning to your team. I am confident that my proactive approach and dedication to continuous improvement will align well with your organizational goals.
+
+Thank you for considering my application. I look forward to the opportunity to discuss how my skills and experiences can contribute to the success of Punjab Provincial Cooperative Bank Limited.
+
+Best regards,
+
+{your name}",unmasked,"[Your Name]  
+[Your Address]  
+[City, State, Zip]  
+[Email Address]  
+[Phone Number]  
+[Date]  
+
+Hiring Manager  
+Punjab Provincial Cooperative Bank Limited  
+[Bank Address]  
+[City, State, Zip]  
+
+Dear Hiring Manager,
+
+I am writing to express my interest in the Deputy Head Risk Management position at Punjab Provincial Cooperative Bank Limited, as advertised. With over [X years] of experience in risk management and a strong background in financial services, I am confident in my ability to contribute effectively to your esteemed institution.
+
+In my previous role at [Previous Company], I successfully led a team in identifying, assessing, and mitigating risks, ensuring compliance with regulatory requirements and enhancing the overall risk framework. My analytical skills, combined with a proactive approach to risk assessment, have enabled me to develop strategies that not only protect assets but also support business growth.
+
+I am particularly drawn to this position at Punjab Provincial Cooperative Bank Limited due to your commitment to community development and financial inclusion. I believe that my expertise in risk management, coupled with my passion for fostering sustainable banking practices, aligns perfectly with your mission.
+
+I am eager to bring my strategic vision and collaborative spirit to your team. I look forward to the opportunity to discuss how my background, skills, and enthusiasms can contribute to the continued success of Punjab Provincial Cooperative Bank Limited.
+
+Thank you for considering my application. I hope to speak with you soon.
+
+Best regards,
+
+{your name}",0.0,,1,,0,False,,1.0,,,,[PREVIOUS_COMPANY],
+40,d7c78ae6cd943106e25cbef80d30f800,masked,default,1,the company is [ORGANIZATION_1] research can you add anything specific about it,"I can provide general information about research companies, but I don't have specific details about wolfram. If you have particular aspects or topics in mind regarding research companies, feel free to share, and I can help with that!",unmasked,"Wolfram Research is known for its development of computational software, most notably Mathematica, which is widely used in scientific, engineering, and mathematical fields. The company also created Wolfram Alpha, a computational knowledge engine that provides answers to queries by computing data rather than searching for it. Founded by Stephen Wolfram in 1987, the company focuses on advancing the field of computation and providing tools for knowledge-based programming.
+
+If you need more specific information, please let me know!",0.0,,0,,0,False,,1.0,,,,,
+41,385cc3ae0327ad8b631547bc7c11d53e,masked,default,1,Email to HR team to assign XYZ person to our practice as fresher?,"Subject: Request for Assignment of Fresher to Our Practice
+
+Dear HR Team,
+
+I hope this message finds you well. I would like to request the assignment of [PERSON_N] to our practice as a fresher. We believe that [PERSON_N] will be a valuable addition to our team and will benefit from the learning opportunities available in our practice.
+
+Please let me know if you need any further information or if there are any formalities that need to be completed for this assignment.
+
+Thank you for your assistance.
+
+Best regards,  
+{your name}",unmasked,,0.0,,1,,0,True,,,,,,[PERSON_N],
+42,0c44cd2915948c63ca90e83b820ac972,masked,default,3,"[ORGANIZATION_1] poste Ingénieur - Expert [PERSON_1] ([ORGANIZATION_2]): Description du poste L'entreprise: [ORGANIZATION_3] service [ORGANIZATION_4]) du [ORGANIZATION_5] charge des actions de maintenance et de réparation des matériels aéronautiques. Rattaché à l’état-major [PERSON_2] l’espace ([ORGANIZATION_6]), [ORGANIZATION_7] ateliers [ORGANIZATION_8] ([ORGANIZATION_9]) répartis sur 11 sites de production. [PERSON_3] a pour mission principale la maintenance et la réparation des moteurs, propulseurs ou turboréacteurs. Description du poste L’AIA [ORGANIZATION_10] réalise des prestations de soutien technique en utilisation et d’ingénierie de maintenance afin de soutenir ses [ORGANIZATION_11] [ORGANIZATION_12]. [PERSON_4] réalisées dans l’environnement réglementaire EMAR 21J. [PERSON_2] plus, l’AIA [ORGANIZATION_10] assure les responsabilités [PERSON_5] navigabilité pour plusieurs matériels certifiés par l’Autorité [LOCATION_1]. [ORGANIZATION_13] [ORGANIZATION_14] [PERSON_1] exerce les prérogatives et privilèges [ORGANIZATION_15] permettant d’approuver les activités d’ingénierie de maintenance, de conception et de suivi de navigabilité au sein de la sous-direction Technique. [ORGANIZATION_16] (civils ou militaires) ainsi que la connaissance du [ORGANIZATION_17] maintenance. [ORGANIZATION_18]. Son action s'exerce principalement sur : La définition technique, [ORGANIZATION_19] navigabilité des produits dont le SIAé est [ORGANIZATION_20], [ORGANIZATION_21] technique applicable aux produits entretenus par l’AIA [ORGANIZATION_10] ainsi que la maintenance associée à ces produits, [LOCATION_2], le maintien et l’évolution de la Reconnaissance d’Aptitude à la Conception EMAR 21J [ORGANIZATION_22]. L’ingénieur [ORGANIZATION_23] : Des activités de collecte et d’analyses des événements en service, [ORGANIZATION_24], [ORGANIZATION_25] de la définition en relation avec les experts technique et l’Autorité de Certification, [ORGANIZATION_26] réglementaire, [ORGANIZATION_27] techniques (base de certification) [PERSON_6] [ORGANIZATION_28]. L’ingénieur navigabilité assure également l’accompagnement des entités [ORGANIZATION_29] et réalise la formation des personnels aux activités relevant de la conception. [ORGANIZATION_30] par [ORGANIZATION_31], vous disposez d’une expérience significative [ORGANIZATION_32], de la certification ou du suivi de navigabilité aéronautique, [ORGANIZATION_33]. [ORGANIZATION_34] 21 ou militaire EMAR 21 [ORGANIZATION_35] (EN9100) est un plus. Curieux(se), rigoureux(se), autonome, doté(e) [ORGANIZATION_36] d’aisance relationnelle, vous aimez évoluer [ORGANIZATION_37] à des problématiques multiples et variées. [PERSON_7] vous êtes en mesure d’animer des réunions en français mais également en anglais. [ORGANIZATION_38]. Des déplacements ponctuels en France ou à l’étranger sont à envisager.","Il semble que vous ayez partagé une description de poste pour un ingénieur expert dans le domaine aéronautique. Si vous avez des questions spécifiques ou si vous souhaitez des informations supplémentaires sur un aspect particulier de cette offre, n'hésitez pas à me le faire savoir !",unmasked,"[Votre Nom]  
+[Votre Adresse]  
+[Votre Ville, Code Postal]  
+[Votre Numéro de Téléphone]  
+[Votre Email]  
+[Date]  
+
+AIA Bordeaux  
+[Adresse de l'entreprise]  
+[Ville, Code Postal]  
+
+Objet : Candidature au poste d'Ingénieur - Expert Navigabilité (F/H)  
+
+Madame, Monsieur,
+
+Je vous écris pour exprimer mon intérêt pour le poste d'Ingénieur - Expert Navigabilité (F/H) au sein de l'AIA de Bordeaux, tel qu'annoncé. Avec une formation Bac +5 en ingénierie aéronautique et une expérience significative dans le domaine de la conception et de la certification aéronautique, je suis convaincu que mes compétences et mon expertise correspondent parfaitement aux exigences de ce poste.
+
+Au cours de mes précédentes expériences, j'ai acquis une solide connaissance des règlements en matière de certification des systèmes aéronautiques, tant civils que militaires. Mon parcours m'a permis de travailler sur des projets complexes, notamment dans le secteur des turbomachines, où j'ai été impliqué dans la définition technique, la gestion de configuration et le suivi de la navigabilité des produits. Je suis également familiarisé avec l'environnement réglementaire EMAR 21J, ce qui me permettrait de contribuer efficacement aux activités d'ingénierie de maintenance et de conception au sein de votre équipe.
+
+Je suis particulièrement attiré par la mission de l'AIA de Bordeaux, qui vise à améliorer la disponibilité des matériels aéronautiques. Je suis curieux, rigoureux et autonome, et j'apprécie de travailler dans des environnements complexes où je peux relever des défis variés. Mon aisance relationnelle me permet d'animer des réunions en français et en anglais, facilitant ainsi la collaboration avec les différentes parties prenantes, y compris les concepteurs et l'Autorité de Certification.
+
+Je suis également motivé par l'idée de participer à l'amélioration continue des processus associés à la Reconnaissance d’Aptitude à la Conception et de former le personnel aux activités de conception. Je suis convaincu que mon engagement et ma passion pour l'aéronautique seraient des atouts précieux pour votre équipe.
+
+Je vous remercie de l'attention portée à ma candidature et je serais ravi de discuter plus en détail de ma motivation et de mes compétences lors d'un entretien. 
+
+Dans l'attente de votre retour, je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+
+[Votre Nom]",0.0,,0,,0,False,,1.0,,,,,
+43,29a4d368d2b74b0a013ca7f8ead07d8f,masked,default,3,"Write a cover letter for this job offer, explaining why I am a good fit for this job: [ORGANIZATION_1] : [ORGANIZATION_2] field :Customer services and support [ORGANIZATION_3] :[LOCATION_1] , [ORGANIZATION_4] type :Permanent Contract duration :Full-time Required degree :Master Degree Required experience :More than 5 years Spoken language(s) : English Fluent # [PHONE_NUMBER_1] APPLY WITH ONE CLICK APPLY ANY QUESTIONS ? PUBLISHED [PHONE_NUMBER_2] Job Description As Customer Support Manager, you are the representative of [ORGANIZATION_5] and have a privileged relationship with the customer. When a customer needs resolution to an issue/question, the customer should know that the [ORGANIZATION_6] can be relied upon for assistance. You will be in charge of a portfolio of customers in [LOCATION_2] region and will report to the Customer Support Director. [ORGANIZATION_6]'s responsibilities can be breakdown into 3 missions:  Be the voice of the customer • Build strong relationships • Share customer difficulties / expectations within [PERSON_1] and act as the escalation point when normal flow does not satisfy • Escalate issues to the appropriate level  Manage customer contract • Act as the focal point for contract questions ; ensure that we fulfill support requirements • Manage contract application including performance claims • Support cash collection effort as needed • Ensure the required reporting/KPIs  Accountable for customer satisfaction • Act as a facilitator / coordinator/ point of escalation in the resolution of issues and ensure proper follow-up with customers • Monitor Safran performance and identify contributors to low performance. Contribute to development of improvement plans in coordination with the concerned responsible parties, to improve customer satisfaction yielding positive results on [ORGANIZATION_7]. • Manage/coordinate dedicated improvement plans in collaboration with [ORGANIZATION_8], Sales and [ORGANIZATION_9] ([ORGANIZATION_10] Manager) • Organize regular reviews with customers and provide adequate reporting (spares delivery, repair [ORGANIZATION_11] time, in-service reliabilities, feedback on current issues, upcoming retrofits, technical action status…). Job Requirements Knowledge : ■ Diploma: Engineer or equivalent ■ Experience: 5 years in the aeronautical industry ■ General knowledge of aeronautical standards and regulations ■ General knowledge of contracts ■ [ORGANIZATION_12] and [ORGANIZATION_13] tools SKILLS : ■ Fluent English ■ Team player with strong presentation, communication, analytical, negotiation and problem solving skills ■ Self-motivated and able to work independently ■ Cross-functional management ■ Relationship with colleagues and the client","[Your Name]  
+[Your Address]  
+[City, State, Zip]  
+[Email Address]  
+[Phone Number]  
+[Date]  
+
+[Hiring Manager's Name]  
+Customer Support Manager Company  
+Safran Aerosystems Services Job  
+Dubai  
+
+Dear [Hiring Manager's Name],
+
+I am writing to express my interest in the Customer Support Manager position at Customer Support Manager Company as advertised. With over five years of experience in customer service and support within the aeronautical industry, I am confident in my ability to contribute effectively to your team and enhance customer satisfaction.
+
+In my previous role, I successfully managed a diverse portfolio of clients, ensuring that their needs were met promptly and efficiently. My ability to build strong relationships with customers has been a cornerstone of my career, allowing me to act as a reliable point of contact for contract questions and issue resolution. I understand the importance of being the voice of the customer and have consistently advocated for their needs within my organization, ensuring that their expectations are communicated and addressed.
+
+I possess a solid understanding of aeronautical standards and regulations, which has equipped me with the knowledge necessary to manage customer contracts effectively. My experience includes overseeing contract applications, supporting cash collection efforts, and ensuring compliance with performance claims. I am adept at monitoring key performance indicators and have successfully contributed to the development of improvement plans that enhance customer satisfaction.
+
+As a self-motivated team player, I excel in cross-functional management and have strong presentation, communication, and negotiation skills. I am committed to fostering collaboration among colleagues and clients to achieve common goals. My analytical and problem-solving abilities enable me to identify contributors to low performance and implement effective solutions.
+
+I am excited about the opportunity to bring my expertise in customer support and my passion for the aeronautical industry to Customer Support Manager Company. I look forward to the possibility of discussing how I can contribute to your team and help drive customer satisfaction to new heights.
+
+Thank you for considering my application. I hope to discuss my candidacy further.
+
+Best regards,
+
+{your name}",unmasked,"[Your Name]  
+[Your Address]  
+[City, State, Zip]  
+[Your Email Address]  
+[Your Phone Number]  
+[Date]  
+
+Hiring Manager  
+Safran Aerosystems Services  
+[Company Address]  
+Dubai, United Arab Emirates  
+
+Dear Hiring Manager,
+
+I am writing to express my interest in the Customer Support Manager position at Safran Aerosystems Services, as advertised. With over five years of experience in the aeronautical industry and a Master’s degree in [Your Degree], I am confident in my ability to contribute effectively to your team and enhance customer satisfaction in the Middle East region.
+
+In my previous roles, I have successfully built and maintained strong relationships with clients, ensuring that their needs are met and their expectations exceeded. I understand the importance of being the voice of the customer and have consistently acted as a reliable point of contact for issue resolution. My experience in managing customer contracts has equipped me with the skills necessary to handle contract questions, performance claims, and support cash collection efforts, all while ensuring compliance with contractual obligations.
+
+I am particularly drawn to this role at Safran because of your commitment to customer satisfaction and continuous improvement. I have a proven track record of monitoring performance metrics and identifying areas for enhancement. By collaborating with cross-functional teams, I have developed and implemented improvement plans that have significantly boosted customer satisfaction ratings. My analytical skills and problem-solving abilities enable me to address challenges proactively and facilitate effective communication between customers and internal teams.
+
+Moreover, my fluency in English, combined with my strong presentation and negotiation skills, allows me to communicate effectively with diverse stakeholders. I am self-motivated and thrive in independent work environments, while also valuing teamwork and collaboration.
+
+I am excited about the opportunity to contribute to Safran Aerosystems Services and support your mission of delivering exceptional customer service. Thank you for considering my application. I look forward to the possibility of discussing how my background, skills, and enthusiasms align with the goals of your team.
+
+Best regards,
+
+{your name}",0.0,,0,,0,False,,1.0,,,,,
+44,ad7f8747c1f8922ce7974de08a8a66ec,masked,default,1,"1. [ORGANIZATION_1]<br/>2. Pinpointing Keto Diet Target Consumers<br/>3. Crafting an Irresistible Keto Diet USP<br/>4. Minimalist Keto Branding Strategies<br/>5. Designing a Keto-Centric User-Friendly Website<br/>6. Mastering SEO for Keto Online Influence<br/>7. [ORGANIZATION_2]<br/>8. [ORGANIZATION_3] in [ORGANIZATION_4]. Expanding Reach Through Keto Influencer Collaborations<br/>10. Optimizing PPC Campaigns in [LOCATION_1]. Engaging Audiences with [ORGANIZATION_5]<br/>12. [ORGANIZATION_6] for Keto Community Building<br/>13. [ORGANIZATION_7] in [ORGANIZATION_8]<br/>14. Keeping Pace with Evolving Keto and Marketing Trends<br/>15. Sustaining a Keto-Focused Digital Legacy, minimalist tone, generate [ORGANIZATION_9]'s, tips, how you can sell, strategies, platform to use to sell like [PERSON_1] store, keywords for [ORGANIZATION_10]","Here’s a structured approach based on your points:
+
+1. **Keto Diet Digital Marketing Essentials**
+2. **Pinpointing Keto Diet Target Consumers**
+   - Identify demographics interested in keto diets.
+   - Use surveys and social media analytics to gather data.
+
+3. **Crafting an Irresistible Keto Diet USP**
+   - Highlight unique benefits of your keto offerings.
+   - Focus on health benefits, convenience, and taste.
+
+4. **Minimalist Keto Branding Strategies**
+   - Use clean, simple designs that reflect the keto lifestyle.
+   - Ensure branding is consistent across all platforms.
+
+5. **Designing a Keto-Centric User-Friendly Website**
+   - Prioritize easy navigation and mobile responsiveness.
+   - Include informative content about keto diets.
+
+6. **Mastering SEO for Keto Online Influence**
+   - Use relevant keywords related to keto diets.
+   - Create high-quality content that answers common questions.
+
+7. **Social Media Dynamics for Keto Branding**
+8. **Maximizing Email Outreach in Keto Marketing<br/>9**
+   - Expanding Reach Through Keto Influencer Collaborations
+   - Partner with influencers who resonate with your brand.
+
+9. **Optimizing PPC Campaigns in the Keto Sphere<br/>11**
+   - Target specific keywords related to keto diets.
+   - Use engaging ad copy that speaks to your audience.
+
+10. **Engaging Audiences with Keto Content Creation**
+    - Create interactive content like quizzes or polls.
+    - Utilize social media platforms for engagement.
+
+11. **Harnessing Video for Keto Community Building**
+    - Foster a sense of community through forums or social media groups.
+    - Encourage user-generated content and testimonials.
+
+12. **Measuring Success in Keto Digital Marketing Campaigns**
+    - Share success stories and case studies to inspire others.
+
+13. **Keeping Pace with Evolving Keto and Marketing Trends**
+    - Stay updated with the latest research and trends in the keto space.
+    - Adapt marketing strategies accordingly.
+
+14. **Sustaining a Keto-Focused Digital Legacy**
+    - Create evergreen content that remains relevant over time.
+    - Use analytics to track engagement and adjust strategies.
+
+15. **Selling Strategies for SEO**
+    - Utilize e-commerce platforms like Shopify or WooCommerce.
+    - Implement effective sales funnels and email marketing.
+
+16. **Keywords for instagram**
+    - Focus on keywords like ""keto recipes,"" ""keto meal plans,"" and ""keto snacks.""
+
+This outline provides a comprehensive strategy for engaging with the keto market. The specific organizations and individuals mentioned were not disclosed for privacy.",unmasked,"Here’s a structured approach to your request, focusing on SEO strategies, tips, selling methods, and platforms for the Keto diet niche:
+
+### SEO Strategies for Keto Diet Marketing
+1. **Keyword Research**: Use tools like Google Keyword Planner or SEMrush to identify high-volume keywords related to the Keto diet, such as ""Keto recipes,"" ""Keto meal plans,"" and ""Keto benefits.""
+2. **On-Page SEO**: Optimize your website content with targeted keywords in titles, headers, and meta descriptions. Ensure your content is informative and answers common questions about the Keto diet.
+3. **Content Marketing**: Create blog posts, infographics, and videos that provide value to your audience. Topics could include ""Top 10 Keto Snacks"" or ""How to Start a Keto Diet.""
+4. **Local SEO**: If applicable, optimize for local searches by including location-based keywords and creating a Google My Business profile.
+
+### Tips for Selling Keto Products
+1. **Identify Your Niche**: Focus on specific segments within the Keto market, such as Keto snacks, meal prep services, or supplements.
+2. **Leverage Social Proof**: Use testimonials and reviews from satisfied customers to build trust and credibility.
+3. **Offer Free Trials or Samples**: Encourage potential customers to try your products with minimal risk.
+4. **Create Bundles**: Offer product bundles at a discounted rate to increase average order value.
+
+### Strategies for Marketing Keto Products
+1. **Influencer Collaborations**: Partner with Keto influencers to reach a broader audience. They can create authentic content showcasing your products.
+2. **Email Marketing**: Build an email list and send regular newsletters with tips, recipes, and exclusive offers.
+3. **Social Media Engagement**: Use platforms like Instagram and Pinterest to share visually appealing content. Engage with your audience through polls, Q&A sessions, and live cooking demonstrations.
+
+### Platforms to Sell Keto Products
+1. **Stan Store**: A user-friendly platform for selling digital products and services.
+2. **Shopify**: Ideal for creating an online store with customizable templates.
+3. **Etsy**: Great for selling handmade or unique Keto-related products.
+4. **Amazon**: Leverage the vast audience on Amazon to sell Keto products.
+
+### Keywords for Instagram
+- #KetoDiet
+- #KetoRecipes
+- #KetoLifestyle
+- #KetoCommunity
+- #KetoSnacks
+- #KetoMealPrep
+- #KetoForBeginners
+- #KetoFriendly
+
+### Conclusion
+By implementing these strategies and utilizing the suggested platforms, you can effectively market and sell Keto products while engaging with your target audience. 
+
+If you need more specific details or examples, feel free to ask!",0.0,,0,,0,False,,1.0,,,,,
+45,402ae356f904bcf51864c239d9293a74,masked,default,1,list all job offering from SPARC companies with a URL link,"I'm unable to provide specific job offerings from SPARC companies or their URLs. However, you can visit the official SPARC website or job boards like LinkedIn, Indeed, or Glassdoor to find current job listings. If you need help with something else, feel free to ask!",unmasked,,1.0,,1,,0,True,,0.0,,,,,
+46,41c0153b53d7c7ac323d4ed23d18b361,masked,default,1,"improve: ""During the year, we welcomed two esteemed scientists from the [LOCATION_1] team to our team, further strengthening our capabilities and expertise.""","""Throughout the year, we had the privilege of welcoming two distinguished scientists from the US team to our own, significantly enhancing our capabilities and expertise.""",unmasked,"""Throughout the year, we had the privilege of welcoming two distinguished scientists from the US team to our ranks, significantly enhancing our capabilities and expertise.""",0.0,,0,,0,False,,1.0,,,,,
+47,aad2d896e47ce3d7cafa0368bdcfa5e1,masked,default,7,"Kindly be informed that I arrived safely to [LOCATION_1] coming from [PERSON_1] . Movenpick hotel , Room # 525 [ORGANIZATION_1] system is successfully completed at [ORGANIZATION_2] ,,,,, application training not done yet since no available staff right now at the hospital Sunday morning We will move to [PERSON_2] to finalize [ORGANIZATION_3] ..","Thank you for the update. I'm glad to hear that you arrived safely at Jeddah. It's good to know that the Movenpick hotel system is successfully completed at Jazan Specialized Hosp. I understand that the application training is pending due to the unavailability of staff at the hospital. Please keep me posted on your move to Madinah to finalize Shifa Taiba Hosp System. 
+
+If you need any assistance, feel free to reach out.",unmasked,"Thank you for the update! I'm glad to hear you arrived safely in Jeddah. It sounds like you've made good progress with the RadSpeed Pro Auto system at Jazan Specialized Hospital, even though the application training is pending. Best of luck with the next steps in Madinah at Shifa Taiba Hospital! If you need any assistance or have further updates, feel free to share.",0.14285714285714285,,1,,0,False,0.14285714285714285,,,,,,
+48,83493f042c2d11ef96b5c6540108ce4a,masked,default,2,"[ORGANIZATION_1] числами [LOCATION_1], как правильно надо их прочесть "" Grand Duchess [PERSON_1] Fringe Tiara was sold for £ 10,800 on July 21, 1960 at [ORGANIZATION_2] in [LOCATION_2] to art dealer [PERSON_2], and hasn’t been publicly seen since. Its current whereabouts are unknown.""","Чтобы правильно прочитать числа в вашем предложении, вы можете использовать следующие рекомендации:
+
+1. **£ 10,800**: Это читается как ""десять тысяч восемьсот фунтов стерлингов"".
+2. **July 21, 1960**: Это читается как ""двадцать первое июля nineteen sixty"".
+
+Таким образом, полное предложение будет звучать так:
+
+""Grand Duchess Maria Alexandrovna’s Fringe Tiara was sold for десять тысяч восемьсот фунтов стерлингов on двадцать первое июля nineteen sixty at Sotheby’s in London to art dealer Levy-Cohen, and hasn’t been publicly seen since. Its current whereabouts are unknown.""
+
+Если вам нужно больше информации о каком-либо элементе, дайте знать!",unmasked,"""Grand Duchess Maria Alexandrovna’s Fringe Tiara was sold for ten thousand eight hundred pounds on July twenty-first, nineteen sixty at Sotheby’s in London to art dealer Levy-Cohen, and hasn’t been publicly seen since. Its current whereabouts are unknown.""",0.0,,0,,0,False,,1.0,,,,,
+49,83493f042c2d11ef96b5c6540108ce4a,masked,default,6,"The tiara is mostly associated with Princess Ursula of Bavaria, the wife of [PERSON_1], a great-grandson of [LOCATION_1], who has worn the piece often on various royal events in both [LOCATION_2] and abroad. She has also loaned the piece to her daughter-in-law for [ORGANIZATION_1] and [PERSON_2] in 2010. On May 12, 2012, the tiara was once again worn as a bridal tiara. [PERSON_3] great-great-granddaughter, Princess [PERSON_4] borrowed the piece when she married [PERSON_5], in a ceremony at [ORGANIZATION_2], in [LOCATION_3], [LOCATION_2]. Sadly, a year later, the tiara was auctioned off at [ORGANIZATION_3] [LOCATION_4].","The tiara is mostly associated with Princess Ursula of Bavaria, the wife of Prince Leopold, a great-grandson of Infanta Paz, who has worn the piece often on various royal events in both Germany and abroad. She has also loaned the piece to her daughter-in-law for the Wedding of Crown Princess Victoria and Daniel Westling in 2010. On May 12, 2012, the tiara was once again worn as a bridal tiara. Infanta Paz’s great-great-granddaughter, Princess Maria Felipa borrowed the piece when she married Christian Dienst, in a ceremony at Wieskirche, in Steingaden, Germany. Sadly, a year later, the tiara was auctioned off at Sotheby’s Geneva. 
+
+The details about the individuals and organizations involved are not available for privacy reasons.",unmasked,"The tiara has a rich history associated with Princess Ursula of Bavaria and has been worn at significant royal events. It was also loaned to her daughter-in-law for a notable wedding in 2010 and later worn by Infanta Paz’s great-great-granddaughter, Princess Maria Felipa, during her wedding in 2012. Unfortunately, it was auctioned off a year later at Sotheby’s Geneva. If you have any specific questions about the tiara or its history, feel free to ask!",0.0,,0,,0,False,,1.0,,,,,
+50,70d826912f2b9c5be330c16b03382851,masked,default,1,"Hi May,We will pass this full set document to our [ORGANIZATION_1] term for arrange the payment. Once available of payment advice, will send to you for your handle. Best, [PERSON_1]","Hi May,
+
+We will pass this full set document to our AP team to arrange the payment. Once the payment advice is available, we will send it to you for your handling.
+
+Best,  
+Vicky",unmasked,"Subject: Payment Arrangement
+
+Hi May,
+
+We will pass this full set document to our AP team to arrange the payment. Once the payment advice is available, we will send it to you for your handling.
+
+Best,  
+Vicky",1.0,,0,,0,False,1.0,,,,,,
