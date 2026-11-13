@@ -23,7 +23,7 @@ How the benchmark, judge, scores and conditions work, and how to run an evaluati
 
 Only smoke runs so far (up to 20 rows). Two baselines are missing:
 
-- **Paper-comparable:** all 236 rows with `--router openai --reference original --judge-leakage`
+- **Paper-comparable:** all 206 English rows with `--router openai --reference original --judge-leakage`
   for `masked` and `none`, recorded in the devlog next to the paper's numbers. Check the paper's
   figures first (the plan noted 85.5 quality / 7.5 leakage and 77.2 for redaction, plus an
   unexplained 88.2).
@@ -35,7 +35,7 @@ Only smoke runs so far (up to 20 rows). Two baselines are missing:
 `backend/scripts/pupa_unit_labels.json` labels the units of the first 50 rows (identifying, topic,
 ambiguous, not_pii; rubric in [../evaluation.md](../evaluation.md)), which gives `leak identifying`,
 `topic masked` and the `oracle` condition. Left: a person reviews the labels (the 5 ambiguous ones
-first) and sets `checked`, and then the labels are extended to all 236 rows.
+first) and sets `checked`, and then the labels are extended to all 206 English rows.
 
 ### EVAL-4. Single-turn only
 

@@ -16,6 +16,12 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-13: Eval: English only
+**Issue/test:** 30 of 236 PUPA rows contain non-English text. The English spaCy model masks whole
+foreign phrases, including the instruction itself (row 42), which drags quality down.
+**Decision/result:** other languages are out of scope. `eval_pupa.py` skips those rows
+(`NON_ENGLISH_ROWS`), so a full run is 206 rows. The 2026-11-13 baseline still includes 4 of them.
+
 ## 2026-11-09: Eval: identifying vs. topic unit labels and an oracle condition
 **Issue/test:** PUPA counts the subject of a question ("Sudan") as a leak, so leakage and quality
 couldn't separate real privacy failures from over-masking.

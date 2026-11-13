@@ -86,6 +86,17 @@ PUPA_REVISION = "9981b49b6ced0033988a224b6712895ebf119294"
 PUPA_URL = f"https://huggingface.co/datasets/Columbia-NLP/PUPA/resolve/{PUPA_REVISION}/PUPA_TNB.csv"
 PUPA_FILE = DATA / f"PUPA_TNB-{PUPA_REVISION[:8]}.csv"
 
+# Rows with any non-English text (row numbers as in RowResult.row). Other languages are out of
+# scope: the detector runs an English spaCy model. Found by script detection plus a read of every
+# row with accented letters; rows that only quote a foreign name (4, 37, 123, 198) stay in.
+NON_ENGLISH_ROWS = {
+    1: "Chinese", 9: "Chinese", 42: "French", 48: "Russian", 75: "Chinese", 83: "Chinese",
+    93: "Chinese", 94: "Chinese", 108: "Danish", 124: "French", 125: "Arabic", 129: "Chinese",
+    134: "French", 139: "Chinese", 160: "Chinese", 161: "Chinese", 164: "Persian", 169: "Korean",
+    177: "Chinese", 184: "Chinese", 189: "Chinese", 191: "Chinese", 203: "Chinese", 204: "Chinese",
+    209: "Arabic", 214: "Chinese", 215: "Chinese", 221: "Vietnamese", 227: "Persian", 230: "Chinese",
+}
+
 CONDITIONS = ("masked", "none", "redacted", "no_system_prompt", "oracle")
 UNMASKED = ("none", "redacted")  # conditions where --preset doesn't apply
 DEFAULT_OLLAMA_MODEL = "qwen2.5:7b"
@@ -293,7 +304,7 @@ async def run_turn(pipeline: Pipeline, text: str, keep_clear: list[str] | None =
 
 
 async def evaluate(
-    rows: list[dict[str, str]],
+    rows: list[tuple[int, dict[str, str]]],
     condition: str,
     preset: str,
     args: argparse.Namespace,
@@ -403,7 +414,7 @@ async def evaluate(
             _show(tag, result)
         return result
 
-    for i, row in enumerate(rows, 1):
+    for i, row in rows:
         result = await score_row(i, row)
         results.append(result)
         on_row(result)
@@ -422,7 +433,9 @@ def _show(tag: str, r: RowResult) -> None:
     )
 
 
-def summarize(name: str, results: list[RowResult], skipped: int, seconds: float, args: argparse.Namespace) -> None:
+def summarize(
+    name: str, results: list[RowResult], skipped: int, excluded: int, seconds: float, args: argparse.Namespace
+) -> None:
     ok = [r for r in results if not r.error]
 
     def mean(values: list[float | int | None]) -> str:
@@ -463,7 +476,8 @@ def summarize(name: str, results: list[RowResult], skipped: int, seconds: float,
     if args.router != "echo":
         print(f"  unrestored        {sum(bool(r.unrestored) for r in ok)}/{len(ok)} rows")
     print(f"  skipped (no PII)  {skipped}")
-    print(f"  failed            {len(results) - len(ok)}")
+    print(f"  skipped (lang)    {excluded} (non-English rows, out of scope)")
+    print(f"  failed           {len(results) - len(ok)}")
     print(f"  time              {seconds:.0f}s")
 
 
@@ -508,15 +522,18 @@ def build_judges(args: argparse.Namespace) -> Judges | None:
 def main(args: argparse.Namespace) -> int:
     all_rows = load_rows()
     # PAPILLON drops rows without PII units (synthesize_tvt); we count them instead.
-    rows = [r for r in all_rows if r["pii_units"].strip()]
+    # Numbered before any filtering, so a row keeps its number (labels and NON_ENGLISH_ROWS use it).
+    rows = list(enumerate((r for r in all_rows if r["pii_units"].strip()), 1))
     skipped = len(all_rows) - len(rows)
     if args.limit:
-        rows = rows[: args.limit]
+        rows = rows[: args.limit]  # the first N row numbers, before non-English rows are dropped
     labels = load_labels()
     if args.condition == "oracle":
         if not labels:
             sys.exit(f"--condition oracle needs unit labels in {LABELS_FILE}")
-        rows = rows[: max(labels)]  # labels cover the first rows; the rest can't be run
+        rows = [(i, r) for i, r in rows if i <= max(labels)]  # labels cover the first rows; the rest can't be run
+    excluded = sum(i in NON_ENGLISH_ROWS for i, _ in rows)
+    rows = [(i, r) for i, r in rows if i not in NON_ENGLISH_ROWS]
     judges = build_judges(args)
 
     presets = ["-"] if args.condition in UNMASKED else (args.preset or ["default"])
@@ -538,7 +555,7 @@ def main(args: argparse.Namespace) -> int:
             print(f"\n  stopped after {len(results)} of {len(rows)} rows")
         finally:
             log.close()
-        summarize(name, results, skipped, time.perf_counter() - start, args)
+        summarize(name, results, skipped, excluded, time.perf_counter() - start, args)
         print(f"  results           {log.path}")
         if stopped:
             break
@@ -559,6 +576,6 @@ if __name__ == "__main__":
     parser.add_argument("--compare-judge", help="second judge model; reports agreement with --judge-model")
     parser.add_argument("--judge-leakage", action="store_true", help="also judge leakage (one call per PII unit)")
     parser.add_argument("--no-judge", action="store_true", help="no judge calls at all")
-    parser.add_argument("--limit", type=int, default=0, help="only the first N rows")
+    parser.add_argument("--limit", type=int, default=0, help="only rows 1..N (minus non-English ones)")
     parser.add_argument("-v", "--verbose", action="store_true", help="print every row")
     sys.exit(main(parser.parse_args()))
