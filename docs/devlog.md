@@ -16,6 +16,28 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-09: Eval: identifying vs. topic unit labels and an oracle condition
+**Issue/test:** PUPA counts the subject of a question ("Sudan") as a leak, so leakage and quality
+couldn't separate real privacy failures from over-masking.
+**Decision/result:** Claude labeled the first 50 rows' units by hand (rubric in `evaluation.md`).
+Default masking hides 85% of topic units yet leaks 18% of identifying ones; an oracle `keep_clear`
+condition gets topic masking to 0 with no extra identifying leaks. Found MASK-12 along the way.
+
+## 2026-11-08: Eval: string-match leakage, own-reply quality, local judge fails pilot
+**Issue/test:** judge leakage cost a call per PII unit, and quality against PUPA's 2023 reply mixed
+masking's cost with model differences. A local qwen2.5:7b judge agreed with GPT-4o-mini on 5/10 rows.
+**Decision/result:** leakage is string match by default (masking never rewords, so leaks are verbatim);
+quality compares to the same model's unmasked reply. Frequent runs: local replies, GPT-4o-mini judge.
+
+## 2026-11-08: Evaluation on PUPA with PAPILLON's judge
+**Issue/test:** needed an end-to-end leakage and quality measure that rests on published work.
+**Decision/result:** `scripts/eval_pupa.py` runs PUPA (237 WildChat rows with labeled PII) through
+our pipeline and scores it with PAPILLON's LLM judge, copied unchanged into `papillon_judge.py`, so
+numbers compare to the paper's. The driver is our own (theirs is hard-coded to their pipeline). DSPy
+is pinned to 3.3.1 (`eval` extra) since it formats the judge's prompts. Added offline string-match
+leakage alongside the judge. First 20 rows, string match: none 100%, masked (default) 18.5%,
+redacted 0%.
+
 ## 2026-10-24: Multiple chats: conversation sidebar
 **Issue/test:** the UI could only reach the conversation in its URL; the backend couldn't list them.
 **Decision/result:** `GET /conversations` (titles are the first *masked* message, empty chats left

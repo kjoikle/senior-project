@@ -45,6 +45,8 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
 .venv/bin/python -m privacy_layer.try_mask [--preset NAME] "text"   # detector/mask/unmask smoke test
 .venv/bin/python -m privacy_layer.try_risk [--preset NAME ...] [--model M ...] [--infer] "text"   # needs Ollama
 .venv/bin/python scripts/eval_risk.py [--preset NAME ...]             # score risk presets on scripts/risk_cases.json
+.venv/bin/pip install -e '.[eval]'                                   # DSPy, for the PUPA judge
+.venv/bin/python scripts/eval_pupa.py [--condition C] [--preset NAME ...] [--router echo|openai|ollama] [--judge-model M] [--limit N]   # leakage + quality on PUPA (docs/evaluation.md)
 .venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload        # serve the HTTP API
 .venv/bin/pytest ../router-lambda/tests                              # router proxy (Lambda) handler
 ```

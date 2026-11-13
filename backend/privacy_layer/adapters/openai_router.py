@@ -25,6 +25,7 @@ class OpenAIRouter:
         *,
         base_url: str = OPENAI_BASE_URL,
         timeout: float = 90.0,
+        temperature: float | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         if not api_key or not model:
@@ -33,6 +34,7 @@ class OpenAIRouter:
         self._model = model
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._timeout = timeout
+        self._temperature = temperature  # None: the provider's default
         self._transport = transport
 
     async def stream(self, prompt: MaskedPrompt) -> AsyncIterator[MaskedText]:
@@ -41,6 +43,8 @@ class OpenAIRouter:
             "messages": prompt.model_dump()["messages"],
             "stream": False,
         }
+        if self._temperature is not None:
+            body["temperature"] = self._temperature
         async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client:
             response = await client.post(
                 self._url, json=body, headers={"Authorization": f"Bearer {self._api_key}"}

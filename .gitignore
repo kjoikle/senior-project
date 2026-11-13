@@ -11,3 +11,4 @@ build/
 !.env.example
 !.gitignore
 samconfig.toml
+backend/scripts/data/

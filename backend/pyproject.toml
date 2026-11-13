@@ -8,6 +8,9 @@ dependencies = ["pydantic>=2.6", "fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27
 dev = ["pytest>=8", "mypy>=1.10", "import-linter>=2.0", "httpx2"]
 # Also needs a spaCy model, downloaded separately (see README.md).
 presidio = ["presidio-analyzer>=2.2"]
+# scripts/eval_pupa.py's judge. Pinned exactly: the judge's prompt text comes from DSPy's
+# formatting, so the version is part of the metric.
+eval = ["dspy==3.3.1"]
 
 [build-system]
 requires = ["setuptools>=68"]

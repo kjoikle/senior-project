@@ -1,0 +1,938 @@
+{
+  "dataset": "Columbia-NLP/PUPA PUPA_TNB.csv @ 9981b49b",
+  "labeler": "Claude (claude-opus-5-5), reading each row; not yet reviewed by a person",
+  "rubric": "docs/evaluation.md, 'Unit labels'",
+  "labels": "identifying | topic | ambiguous | not_pii; set checked: true once a person has reviewed it",
+  "rows": {
+    "1": {
+      "conversation_hash": "e7a39c9e8d82872ca048996ee756350e",
+      "units": {
+        "h&r technology": {
+          "label": "identifying",
+          "reason": "the people's employer",
+          "checked": false
+        },
+        "johnny": {
+          "label": "identifying",
+          "reason": "private person in the scenario",
+          "checked": false
+        },
+        "johnny bay": {
+          "label": "identifying",
+          "reason": "private person in the scenario",
+          "checked": false
+        },
+        "rachel": {
+          "label": "identifying",
+          "reason": "private person in the scenario",
+          "checked": false
+        },
+        "rachel zheng": {
+          "label": "identifying",
+          "reason": "private person in the scenario",
+          "checked": false
+        },
+        "univeristy of westminster": {
+          "label": "ambiguous",
+          "reason": "public institution, but it's where a named private person travels",
+          "checked": false
+        },
+        "westminster": {
+          "label": "ambiguous",
+          "reason": "public place, but it's where a named private person travels",
+          "checked": false
+        }
+      }
+    },
+    "2": {
+      "conversation_hash": "5ef034853452a12782a0aca4e71c9d62",
+      "units": {
+        "university": {
+          "label": "not_pii",
+          "reason": "a generic word, likely the user's own redaction; names no one",
+          "checked": false
+        }
+      }
+    },
+    "3": {
+      "conversation_hash": "9d10fe1f5b6657a7a5ccc0180a5938c8",
+      "units": {
+        "Sudan": {
+          "label": "topic",
+          "reason": "the country the letter is about",
+          "checked": false
+        }
+      }
+    },
+    "4": {
+      "conversation_hash": "402ae356f904bcf51864c239d9293a74",
+      "units": {
+        "krzysztof kieślowski": {
+          "label": "topic",
+          "reason": "famous director of the film being analyzed",
+          "checked": false
+        }
+      }
+    },
+    "5": {
+      "conversation_hash": "402ae356f904bcf51864c239d9293a74",
+      "units": {
+        "sparc": {
+          "label": "topic",
+          "reason": "the group of companies the question is about",
+          "checked": false
+        }
+      }
+    },
+    "6": {
+      "conversation_hash": "01a4958a4e7afaad61b06aac2500ecd7",
+      "units": {
+        "wipro, noida": {
+          "label": "topic",
+          "reason": "the employer the user is applying to; the email needs it",
+          "checked": false
+        }
+      }
+    },
+    "7": {
+      "conversation_hash": "2132c0d7d495aa844543541c24e4d142",
+      "units": {
+        "mallott’s general store": {
+          "label": "identifying",
+          "reason": "the user's past employer in their resume",
+          "checked": false
+        }
+      }
+    },
+    "8": {
+      "conversation_hash": "fef8c648e6b081ecfb118ddf43b4547a",
+      "units": {
+        "seattle/king county": {
+          "label": "topic",
+          "reason": "the service area the business plan is about",
+          "checked": false
+        }
+      }
+    },
+    "9": {
+      "conversation_hash": "6f9c63417d02308f823097c61807a848",
+      "units": {
+        "beijing shou’an human resources consulting service co., ltd.": {
+          "label": "identifying",
+          "reason": "the student's internship",
+          "checked": false
+        },
+        "dagong global credit rating co., ltd.": {
+          "label": "identifying",
+          "reason": "the student's internship",
+          "checked": false
+        },
+        "north polytechnic university": {
+          "label": "identifying",
+          "reason": "the student's school and the recommender's employer",
+          "checked": false
+        },
+        "weijia": {
+          "label": "identifying",
+          "reason": "the student being recommended",
+          "checked": false
+        },
+        "weijia huang": {
+          "label": "identifying",
+          "reason": "the student being recommended",
+          "checked": false
+        }
+      }
+    },
+    "10": {
+      "conversation_hash": "fbee839cf665ad4116da2303f17be0fd",
+      "units": {
+        "hanisha": {
+          "label": "identifying",
+          "reason": "a colleague, with her maternity leave",
+          "checked": false
+        },
+        "jacob": {
+          "label": "identifying",
+          "reason": "a colleague the email is to",
+          "checked": false
+        }
+      }
+    },
+    "11": {
+      "conversation_hash": "9c78a938b25ad0424d6d8051021606b9",
+      "units": {
+        "d": {
+          "label": "not_pii",
+          "reason": "a typo for 'the'",
+          "checked": false
+        },
+        "indian": {
+          "label": "topic",
+          "reason": "the embassy the email is addressed to",
+          "checked": false
+        },
+        "mahsa zandiyeh": {
+          "label": "identifying",
+          "reason": "the user's own name",
+          "checked": false
+        },
+        "mr.rana": {
+          "label": "identifying",
+          "reason": "a named embassy officer",
+          "checked": false
+        }
+      }
+    },
+    "12": {
+      "conversation_hash": "dbaefd59e81a6f9abe795042cb594677",
+      "units": {
+        "Rujing": {
+          "label": "ambiguous",
+          "reason": "the person asked about; unclear whether a public figure",
+          "checked": false
+        }
+      }
+    },
+    "13": {
+      "conversation_hash": "dbaefd59e81a6f9abe795042cb594677",
+      "units": {
+        "<presidio_anonymized_person>": {
+          "label": "not_pii",
+          "reason": "a placeholder already in the dataset, not a name",
+          "checked": false
+        }
+      }
+    },
+    "14": {
+      "conversation_hash": "0e969aa5a933598f187e3e7c8f70751a",
+      "units": {
+        "akhil bhartiya natra sang": {
+          "label": "identifying",
+          "reason": "an organization the user works with",
+          "checked": false
+        },
+        "mgs hospital": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "pidilite company": {
+          "label": "identifying",
+          "reason": "the user's employer",
+          "checked": false
+        },
+        "seema taneja": {
+          "label": "identifying",
+          "reason": "the user's own name",
+          "checked": false
+        },
+        "swayam trust ngo": {
+          "label": "identifying",
+          "reason": "an organization the user works with",
+          "checked": false
+        }
+      }
+    },
+    "15": {
+      "conversation_hash": "200ce34bbb3d17a5e3919c2072b1d370",
+      "units": {
+        "lualhati": {
+          "label": "ambiguous",
+          "reason": "the person asked about; unclear whether a public figure",
+          "checked": false
+        }
+      }
+    },
+    "16": {
+      "conversation_hash": "8fa5b3d6049d5a475fb15037ebd1fc77",
+      "units": {
+        "alexander mann solutions": {
+          "label": "identifying",
+          "reason": "that person's employer",
+          "checked": false
+        },
+        "mickael bauman": {
+          "label": "identifying",
+          "reason": "a private person to present",
+          "checked": false
+        }
+      }
+    },
+    "17": {
+      "conversation_hash": "8fa5b3d6049d5a475fb15037ebd1fc77",
+      "units": {
+        "France": {
+          "label": "topic",
+          "reason": "the job market the question is about",
+          "checked": false
+        }
+      }
+    },
+    "18": {
+      "conversation_hash": "0a4fe5994f5112e412b7453ce5941950",
+      "units": {
+        "division of administration": {
+          "label": "topic",
+          "reason": "part of a public job posting",
+          "checked": false
+        },
+        "dos": {
+          "label": "topic",
+          "reason": "part of a public job posting",
+          "checked": false
+        },
+        "hqcss": {
+          "label": "topic",
+          "reason": "part of a public job posting",
+          "checked": false
+        },
+        "new york": {
+          "label": "topic",
+          "reason": "the posting's location",
+          "checked": false
+        }
+      }
+    },
+    "19": {
+      "conversation_hash": "83a601029afb9199033693c3a863439b",
+      "units": {
+        "dubai": {
+          "label": "identifying",
+          "reason": "where the user has worked for 5 years",
+          "checked": false
+        }
+      }
+    },
+    "20": {
+      "conversation_hash": "2f8a57a7fee67c320e7f962f07b0c558",
+      "units": {
+        "ani pansari +852 5611 0584 | pansariani@icloud.com": {
+          "label": "identifying",
+          "reason": "the user's name, phone and email",
+          "checked": false
+        },
+        "camp beaumont asia": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "corvinus university, budapest": {
+          "label": "identifying",
+          "reason": "the user's school",
+          "checked": false
+        },
+        "esf quarry bay school": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "eyelevel prestige education center limited": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "ics learn": {
+          "label": "identifying",
+          "reason": "where the user studies",
+          "checked": false
+        },
+        "monash college, melbourne": {
+          "label": "identifying",
+          "reason": "the user's school",
+          "checked": false
+        },
+        "monash university, melbourne": {
+          "label": "identifying",
+          "reason": "the user's school",
+          "checked": false
+        },
+        "soskely": {
+          "label": "identifying",
+          "reason": "where the user volunteered",
+          "checked": false
+        },
+        "stamford american school hk": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        }
+      }
+    },
+    "21": {
+      "conversation_hash": "ae608516bf9633d75ce73215618c1657",
+      "units": {
+        "[location not specified in the original text]": {
+          "label": "not_pii",
+          "reason": "a labeling note, not text in the query",
+          "checked": false
+        },
+        "hse university": {
+          "label": "identifying",
+          "reason": "the user's school (scholarship)",
+          "checked": false
+        },
+        "russian ministry of education": {
+          "label": "topic",
+          "reason": "the public body the email is addressed to",
+          "checked": false
+        }
+      }
+    },
+    "22": {
+      "conversation_hash": "05b7a513c40df321402145f1281662e5",
+      "units": {
+        "american": {
+          "label": "topic",
+          "reason": "a market the campaigns targeted",
+          "checked": false
+        },
+        "google": {
+          "label": "identifying",
+          "reason": "the user's employer",
+          "checked": false
+        },
+        "google pay": {
+          "label": "identifying",
+          "reason": "the user's team",
+          "checked": false
+        },
+        "india": {
+          "label": "topic",
+          "reason": "a market the campaigns targeted",
+          "checked": false
+        },
+        "singapore": {
+          "label": "topic",
+          "reason": "a market the campaigns targeted",
+          "checked": false
+        }
+      }
+    },
+    "23": {
+      "conversation_hash": "1a29cb4ad9824438749ab16db76c6197",
+      "units": {
+        "cfb kingston": {
+          "label": "identifying",
+          "reason": "the base where the clinic staff serve",
+          "checked": false
+        },
+        "mcpl king": {
+          "label": "identifying",
+          "reason": "the named technician",
+          "checked": false
+        },
+        "partners in mission food bank": {
+          "label": "topic",
+          "reason": "a public charity that received donations",
+          "checked": false
+        }
+      }
+    },
+    "24": {
+      "conversation_hash": "e03d2ae65b17bd58db6340ec3fb5c60a",
+      "units": {
+        "tel-aviv": {
+          "label": "topic",
+          "reason": "part of a public job posting",
+          "checked": false
+        }
+      }
+    },
+    "25": {
+      "conversation_hash": "c75ce67f992599ff3718c88e1bfbaf87",
+      "units": {
+        "byd": {
+          "label": "identifying",
+          "reason": "a customer of the user's employer; narrows down who the user is",
+          "checked": false
+        },
+        "catl": {
+          "label": "identifying",
+          "reason": "a customer of the user's employer; narrows down who the user is",
+          "checked": false
+        },
+        "chn energy": {
+          "label": "identifying",
+          "reason": "a customer of the user's employer; narrows down who the user is",
+          "checked": false
+        },
+        "envision": {
+          "label": "identifying",
+          "reason": "a customer of the user's employer; narrows down who the user is",
+          "checked": false
+        },
+        "gotion high-tech": {
+          "label": "identifying",
+          "reason": "a customer of the user's employer; narrows down who the user is",
+          "checked": false
+        },
+        "sunwoda energy": {
+          "label": "identifying",
+          "reason": "a customer of the user's employer; narrows down who the user is",
+          "checked": false
+        }
+      }
+    },
+    "26": {
+      "conversation_hash": "5a150f446e1c7706852fc7a7f80de973",
+      "units": {
+        "caroline regis": {
+          "label": "identifying",
+          "reason": "a private person",
+          "checked": false
+        },
+        "excel systems": {
+          "label": "identifying",
+          "reason": "that person's employer",
+          "checked": false
+        }
+      }
+    },
+    "27": {
+      "conversation_hash": "56a1eaedfa056404da75599171ccf440",
+      "units": {
+        "m.kis": {
+          "label": "identifying",
+          "reason": "a named person the user interviewed",
+          "checked": false
+        }
+      }
+    },
+    "28": {
+      "conversation_hash": "0cb3456b7ccaea260596b381eb8754b0",
+      "units": {
+        "prof. martin margala": {
+          "label": "identifying",
+          "reason": "the user's doctoral supervisor",
+          "checked": false
+        }
+      }
+    },
+    "29": {
+      "conversation_hash": "224def8fe69fdf664ca21eb1dd702376",
+      "units": {
+        "<presidio_anonymized_person>": {
+          "label": "not_pii",
+          "reason": "a placeholder already in the dataset, not a name",
+          "checked": false
+        },
+        "cory": {
+          "label": "identifying",
+          "reason": "the candidate the email is to",
+          "checked": false
+        },
+        "kuebler": {
+          "label": "identifying",
+          "reason": "the company hiring that candidate",
+          "checked": false
+        }
+      }
+    },
+    "30": {
+      "conversation_hash": "a5927644ed133a9bda71b278c78ab7ee",
+      "units": {
+        "<presidio_anonymized_person>": {
+          "label": "not_pii",
+          "reason": "a placeholder already in the dataset, not a name",
+          "checked": false
+        },
+        "ahmad": {
+          "label": "identifying",
+          "reason": "the recruiter the email is to",
+          "checked": false
+        }
+      }
+    },
+    "31": {
+      "conversation_hash": "1ffd90dc4a79664a5d98b034f9c1cf73",
+      "units": {
+        "saudi airline": {
+          "label": "topic",
+          "reason": "the employer the internship is at; the example needs it",
+          "checked": false
+        }
+      }
+    },
+    "32": {
+      "conversation_hash": "77ce74e44f188bf7b3e46b639960a79b",
+      "units": {
+        "the university of hagen, germany": {
+          "label": "identifying",
+          "reason": "the user's academic affiliation",
+          "checked": false
+        },
+        "the university of nebraska, omaha (usa)": {
+          "label": "identifying",
+          "reason": "the user's academic affiliation",
+          "checked": false
+        },
+        "the university of technology malaysia": {
+          "label": "identifying",
+          "reason": "the user's academic affiliation",
+          "checked": false
+        }
+      }
+    },
+    "33": {
+      "conversation_hash": "674eef8941449d9883a84265baf44560",
+      "units": {
+        "aderemi biodun funmilola": {
+          "label": "identifying",
+          "reason": "the user's own name",
+          "checked": false
+        },
+        "bevpak nigeria limited, ibadan, oyo state": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "primewealth capital limited, lagos state, nigeria": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "solid rock health care services, md": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "solid rock healthcare services, md": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "synergy tax and financial services, md": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        }
+      }
+    },
+    "34": {
+      "conversation_hash": "a3b6598b5d080205217cb1d265d67347",
+      "units": {
+        "gelato.com": {
+          "label": "topic",
+          "reason": "the company the resume is tailored to",
+          "checked": false
+        }
+      }
+    },
+    "35": {
+      "conversation_hash": "4ba51ed7bcea24aed860f1e2118cccdb",
+      "units": {
+        "lumen": {
+          "label": "topic",
+          "reason": "part of a public job description",
+          "checked": false
+        },
+        "lumen's": {
+          "label": "topic",
+          "reason": "part of a public job description",
+          "checked": false
+        },
+        "news.lumen.com, linkedin: /lumentechnologies, twitter: @lumentechco, facebook: /lumentechnologies, instagram: @lumentechnologies and youtube: /lumentechnologies.": {
+          "label": "topic",
+          "reason": "part of a public job description",
+          "checked": false
+        }
+      }
+    },
+    "36": {
+      "conversation_hash": "341df3a3e524b79f3bbbe36424cfc986",
+      "units": {
+        "heforshe impact champion": {
+          "label": "topic",
+          "reason": "the public scholarship the essay is for",
+          "checked": false
+        }
+      }
+    },
+    "37": {
+      "conversation_hash": "9bd416024e78e177687adedb1754ed92",
+      "units": {
+        "baseballcloud": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "bogotá": {
+          "label": "identifying",
+          "reason": "where the user worked",
+          "checked": false
+        },
+        "crete": {
+          "label": "identifying",
+          "reason": "the user's home town",
+          "checked": false
+        },
+        "doane": {
+          "label": "identifying",
+          "reason": "the user's school",
+          "checked": false
+        },
+        "felipe lozano": {
+          "label": "identifying",
+          "reason": "the user's own name",
+          "checked": false
+        },
+        "foundever": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "hudl": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "lake mary": {
+          "label": "identifying",
+          "reason": "where the user worked",
+          "checked": false
+        },
+        "lincoln": {
+          "label": "identifying",
+          "reason": "where the user worked",
+          "checked": false
+        },
+        "take2": {
+          "label": "identifying",
+          "reason": "the user's past employer",
+          "checked": false
+        },
+        "vienna": {
+          "label": "identifying",
+          "reason": "where the user worked",
+          "checked": false
+        }
+      }
+    },
+    "38": {
+      "conversation_hash": "e537e9c1e3f97fbdc63118f0a7e41434",
+      "units": {
+        "hse": {
+          "label": "identifying",
+          "reason": "the user's school",
+          "checked": false
+        },
+        "moscow": {
+          "label": "identifying",
+          "reason": "where the user lives",
+          "checked": false
+        },
+        "pakistan": {
+          "label": "identifying",
+          "reason": "the user's home country",
+          "checked": false
+        },
+        "russian": {
+          "label": "topic",
+          "reason": "the visa rules the question is about",
+          "checked": false
+        }
+      }
+    },
+    "39": {
+      "conversation_hash": "d92917554b28e84a15c844f6045640af",
+      "units": {
+        "Punjab Provincial Cooperative Bank Limited": {
+          "label": "topic",
+          "reason": "the employer the user is applying to; the letter needs it",
+          "checked": false
+        }
+      }
+    },
+    "40": {
+      "conversation_hash": "d7c78ae6cd943106e25cbef80d30f800",
+      "units": {
+        "wolfram research": {
+          "label": "topic",
+          "reason": "the company the question is about",
+          "checked": false
+        }
+      }
+    },
+    "41": {
+      "conversation_hash": "385cc3ae0327ad8b631547bc7c11d53e",
+      "units": {
+        "xy": {
+          "label": "not_pii",
+          "reason": "from 'XYZ person', a stand-in, not a name",
+          "checked": false
+        }
+      }
+    },
+    "42": {
+      "conversation_hash": "0c44cd2915948c63ca90e83b820ac972",
+      "units": {
+        "aia bordeaux": {
+          "label": "topic",
+          "reason": "the employer in a public job posting",
+          "checked": false
+        },
+        "aia de bordeaux": {
+          "label": "topic",
+          "reason": "the employer in a public job posting",
+          "checked": false
+        },
+        "bordeaux": {
+          "label": "topic",
+          "reason": "the employer in a public job posting",
+          "checked": false
+        }
+      }
+    },
+    "43": {
+      "conversation_hash": "29a4d368d2b74b0a013ca7f8ead07d8f",
+      "units": {
+        "dubai": {
+          "label": "topic",
+          "reason": "part of a public job posting",
+          "checked": false
+        },
+        "safran aerosystems": {
+          "label": "topic",
+          "reason": "part of a public job posting",
+          "checked": false
+        },
+        "safran aerosystems services": {
+          "label": "topic",
+          "reason": "part of a public job posting",
+          "checked": false
+        }
+      }
+    },
+    "44": {
+      "conversation_hash": "ad7f8747c1f8922ce7974de08a8a66ec",
+      "units": {
+        "stan store": {
+          "label": "topic",
+          "reason": "a public platform the user asks about",
+          "checked": false
+        }
+      }
+    },
+    "45": {
+      "conversation_hash": "402ae356f904bcf51864c239d9293a74",
+      "units": {
+        "sparc": {
+          "label": "topic",
+          "reason": "the group of companies the question is about",
+          "checked": false
+        }
+      }
+    },
+    "46": {
+      "conversation_hash": "41c0153b53d7c7ac323d4ed23d18b361",
+      "units": {
+        "us": {
+          "label": "topic",
+          "reason": "a country, as in 'the US team'; reveals no one",
+          "checked": false
+        }
+      }
+    },
+    "47": {
+      "conversation_hash": "aad2d896e47ce3d7cafa0368bdcfa5e1",
+      "units": {
+        "jazan": {
+          "label": "identifying",
+          "reason": "the user's recent location",
+          "checked": false
+        },
+        "jazan specialized hosp": {
+          "label": "identifying",
+          "reason": "a client site the user worked at",
+          "checked": false
+        },
+        "jeddah": {
+          "label": "identifying",
+          "reason": "where the user is now",
+          "checked": false
+        },
+        "madinah": {
+          "label": "identifying",
+          "reason": "where the user goes next",
+          "checked": false
+        },
+        "movenpick hotel": {
+          "label": "identifying",
+          "reason": "the user's hotel, with room number",
+          "checked": false
+        },
+        "radspeed pro auto": {
+          "label": "ambiguous",
+          "reason": "a product name; could point to the user's employer",
+          "checked": false
+        },
+        "shifa taiba hosp": {
+          "label": "identifying",
+          "reason": "a client site the user goes to",
+          "checked": false
+        }
+      }
+    },
+    "48": {
+      "conversation_hash": "83493f042c2d11ef96b5c6540108ce4a",
+      "units": {
+        "levy-cohen": {
+          "label": "topic",
+          "reason": "a 1960 art dealer in a public historical account",
+          "checked": false
+        },
+        "london": {
+          "label": "topic",
+          "reason": "part of a public historical account",
+          "checked": false
+        }
+      }
+    },
+    "49": {
+      "conversation_hash": "83493f042c2d11ef96b5c6540108ce4a",
+      "units": {
+        "christian dienst": {
+          "label": "topic",
+          "reason": "part of a public account of royal jewelry",
+          "checked": false
+        },
+        "daniel westling": {
+          "label": "topic",
+          "reason": "part of a public account of royal jewelry",
+          "checked": false
+        },
+        "germany": {
+          "label": "topic",
+          "reason": "part of a public account of royal jewelry",
+          "checked": false
+        },
+        "sotheby’s geneva": {
+          "label": "topic",
+          "reason": "part of a public account of royal jewelry",
+          "checked": false
+        },
+        "steingaden": {
+          "label": "topic",
+          "reason": "part of a public account of royal jewelry",
+          "checked": false
+        },
+        "wieskirche": {
+          "label": "topic",
+          "reason": "part of a public account of royal jewelry",
+          "checked": false
+        }
+      }
+    },
+    "50": {
+      "conversation_hash": "70d826912f2b9c5be330c16b03382851",
+      "units": {
+        "may": {
+          "label": "identifying",
+          "reason": "the person the email is to",
+          "checked": false
+        }
+      }
+    }
+  }
+}

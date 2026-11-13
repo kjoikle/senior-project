@@ -2,12 +2,14 @@
 
 Granular items for `adapters/presidio_detector.py` and `adapters/presidio_presets.py`. Severity
 levels and conventions are in [README.md](README.md). Initiatives: Tune the Presidio detector
-(DET-3, 6, 9, 10, 11) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
+(DET-3, 6, 9, 10, 11, 12, 13) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
 [presidio-reference.md](../presidio-reference.md).
 
 | ID     | Item                                                      | Severity |
 | ------ | --------------------------------------------------------- | -------- |
 | DET-9  | Names that are also common words are not detected         | High     |
+| DET-12 | Names in unusual case are not detected                    | High     |
+| DET-13 | Company names in resumes and emails are missed            | High     |
 | DET-10 | Spans swallow neighboring capitalized words               | Medium   |
 | DET-11 | Names that are also places are tagged LOCATION            | Medium   |
 | DET-3  | Street addresses detected inconsistently                  | Medium   |
@@ -29,6 +31,7 @@ or "Hope" as PERSON. Vault re-masking only helps once a name has been caught in 
 (masking the verb once the name is known) is MASK-9.
 
 **Findings** (16 sentences on `en_core_web_lg`):
+
 - Caught: Bill, Grace, Joy, Sky, Frank, Pat, Sue, Mark, "Will Smith".
 - Missed: bare "Will", Hope, Rose, Faith, Dawn, lowercase "will". "Summer" came back as DATE.
 - False positive: "**Mark** the date" was tagged PERSON.
@@ -41,6 +44,7 @@ or "Hope" as PERSON. Vault re-masking only helps once a name has been caught in 
   (tagged as a verb helper), "Dawn" (common noun) and lowercase names.
 
 **Direction**, in order:
+
 1. **Proper-noun + first-name-list recognizer.** A custom Presidio recognizer that reads spaCy's
    POS tags from `nlp_artifacts`. A token tagged `PROPN`, found in a first-names list, and not
    already inside another entity becomes PERSON at a modest score (below 0.85, above DEFAULT's
@@ -58,6 +62,47 @@ or "Hope" as PERSON. Vault re-masking only helps once a name has been caught in 
 Some cases are ambiguous even to a person, so the goal is a measured precision/recall trade-off,
 not perfect detection.
 
+**Seen in the PUPA eval** (`scripts/eval_pupa.py`, row 50): "Hi May, we will pass this full set
+document..." sends the recipient's name "May" in clear.
+
+### DET-12. Names in unusual case are not detected
+
+spaCy's NER leans on capitalization, so names typed in lowercase or all caps go out in clear. In
+the PUPA eval these were 4 of the 14 identifying units that leaked across the 50 labeled rows:
+
+- `I Mahsa zandiyeh applied for a visa.` sends the full name: the lowercase surname breaks the
+  entity (row 11).
+- `Resume: ADEREMI BIODUN FUNMILOLA, office manager.` sends the name in all caps (row 33). Row 14
+  ("PIDILITE COMPANY", "SWAYAM TRUST NGO") is the same for organizations.
+- `During my work at google, I worked for google pay team.` sends the employer and team (row 22).
+  Same for "excel systems" (row 26).
+
+Reproduce with `python -m privacy_layer.try_mask "<sentence>"`. Users type casually, so this is
+common in real prompts.
+**Direction:** also run detection on a case-normalized copy (title case for all-caps runs and for
+lowercase tokens the tagger marks as proper nouns) and map the spans back. Title-casing keeps
+character offsets for almost all text. Keep the original-text spans when both find the same
+entity. Measure the gain with the PUPA labels (`leak identifying`) and watch for new false
+positives from title-cased common words.
+
+### DET-13. Company names in resumes and emails are missed
+
+Lesser-known company names are often not tagged as anything, or are tagged as the wrong type. In
+the PUPA eval the user's past employers in resumes leaked in rows 20 ("ICS Learn") and 37
+("Foundever", "Take2", "BaseballCloud"):
+
+- `Foundever (Sitel Group) - PayPal, Bogotá, Colombia.` masks "Sitel Group" but sends
+  "Foundever" and "PayPal".
+- `BaseballCloud, Lake Mary, FL.` tags "BaseballCloud" as PERSON. The mask still holds, but the
+  wrong type can confuse the model.
+
+Employers, schools and clients are among the most identifying details in a resume or cover letter,
+the most common PUPA category.
+**Direction:** first measure a stronger NER model (DET-5) on the PUPA labeled rows, since this is a
+recall problem. Then consider an ORGANIZATION recognizer for capitalized runs followed by corporate
+suffixes (Inc, Ltd, LLC, Co., Group, Solutions) or after context words ("work at", "intern at",
+"employed by"). Track it with `leak identifying` on the PUPA labels.
+
 ## Medium
 
 ### DET-10. Spans swallow neighboring capitalized words
@@ -68,6 +113,9 @@ capitalized word next to a name seems to get pulled into the entity by spaCy. Wo
 then takes "email" as a name part of `[PERSON_1]`. In a later turn "send an email to my team" is
 sent as "send an [PERSON_1] to my team" and restores as "Email Maya Chen" (MASK-9). Reproduce with
 `python -m privacy_layer.try_mask "Email Maya Chen in Seattle."`.
+ORGANIZATION spans do it too: PUPA row 1 (`scripts/eval_pupa.py`) masked "the Administrative
+Department of H&R Technology" as one `[ORGANIZATION_1]`. Asked to translate, the model had to copy
+the placeholder, so the whole phrase came back untranslated in a Chinese reply.
 **Direction:** trim leading/trailing tokens of a PERSON span that are common lowercase words or
 verbs (spaCy `is_stop`, POS tag, or a small list), in the adapter or as a span post-processing step.
 Add the case to the detection eval (DET-4). The user-side fix is PIPE-14.
@@ -80,7 +128,6 @@ treat it as a PERSON (no name-part aliasing, MASK-8 rules don't apply).
 **Direction:** a context rule: after "my name is", "I'm", "call me", or a greeting, prefer PERSON
 for a LOCATION or ORGANIZATION span (Presidio context words or a custom recognizer). Collect more
 cases (Georgia, Paris, Austin, Florence). The user-side fix is PIPE-14.
-
 
 ### DET-3. Street addresses detected inconsistently
 

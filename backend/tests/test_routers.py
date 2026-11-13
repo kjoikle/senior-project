@@ -108,6 +108,18 @@ def test_openai_request_and_reply() -> None:
     }
 
 
+def test_openai_sends_temperature_only_when_set() -> None:
+    reply = {"choices": [{"message": {"role": "assistant", "content": "ok"}}]}
+    transport, requests = recording(lambda _: httpx.Response(200, json=reply))
+
+    collect(OpenAIRouter("sk-test", "gpt-test", transport=transport))
+    collect(OpenAIRouter("sk-test", "gpt-test", temperature=0, transport=transport))
+
+    default, pinned = (json.loads(r.content) for r in requests)
+    assert "temperature" not in default
+    assert pinned["temperature"] == 0
+
+
 def test_openai_failure_raises_without_body_or_key() -> None:
     transport, _ = recording(lambda _: httpx.Response(401, json={"error": "bad key sk-test"}))
     router = OpenAIRouter("sk-test", "gpt-test", transport=transport)

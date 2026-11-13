@@ -5,6 +5,7 @@ and conventions are in [README.md](README.md). Initiative: Harden masking and th
 
 | ID      | Item                                                         | Severity |
 | ------- | ------------------------------------------------------------ | -------- |
+| MASK-12 | Entities caught in a message aren't masked elsewhere in it   | High     |
 | MASK-4  | Model rewrites placeholders, so unmasking misses them        | Medium   |
 | MASK-6  | Placeholder literals in user text restore to the wrong value | Medium   |
 | MASK-8  | A first name shared by two people resolves to the first one  | Medium   |
@@ -14,6 +15,26 @@ and conventions are in [README.md](README.md). Initiative: Harden masking and th
 | MASK-7  | Assistant replies are not scanned for new PII                | Low      |
 
 ---
+
+## High
+
+### MASK-12. Entities caught in a message aren't masked elsewhere in it
+
+`mask()` sweeps the text for known vault spellings and name parts, but only for entities from
+earlier turns. In the message that first introduces an entity, any other mention the detector misses
+goes out in clear:
+
+- A first name after the full name: `python -m privacy_layer.try_mask "Weijia Huang is great. I
+taught Weijia for years."` gives `[PERSON_1] is great. I taught Weijia for years.` (PUPA row 9, a
+  recommendation letter).
+- A repeat of the same spelling: `"BaseballCloud, Lake Mary, FL. Tier 1 Support Intern at
+BaseballCloud."` masks the first "BaseballCloud" and sends the second (PUPA row 37, a resume).
+
+Long single messages like resumes and letters repeat names often, so this leaks the most identifying
+details exactly where they matter.
+**Direction:** after applying the detector's spans, sweep the rest of the message for the spellings
+and name parts of the entities just added, the same way known spellings are swept. Add both cases
+above as tests.
 
 ## Medium
 

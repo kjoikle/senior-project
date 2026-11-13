@@ -4,15 +4,16 @@ The overview of open work on the privacy layer. This file holds the big items: i
 enhancements and ideas, each a few lines long. The granular, concrete gaps live in one file per
 layer and are linked from here.
 
-NEXT PRIORITY:
+NEXT PRIORITY: evaluation methods --> fine tuning each segment to improve --> stretch goals (?)
 
-| File                       | Covers                                                          |
-| -------------------------- | --------------------------------------------------------------- |
-| [masking.md](masking.md)   | `steps/masking.py`, `steps/unmasking.py`, `core/vault.py`       |
-| [detector.md](detector.md) | `adapters/presidio_detector.py`, `adapters/presidio_presets.py` |
-| [pipeline.md](pipeline.md) | `pipeline.py`, `app.py`, tests and dev tooling                  |
-| [risk.md](risk.md)         | `steps/risk.py`, `adapters/ollama_risk.py`, risk presets        |
-| [frontend.md](frontend.md) | `frontend/`                                                     |
+| File                           | Covers                                                          |
+| ------------------------------ | --------------------------------------------------------------- |
+| [masking.md](masking.md)       | `steps/masking.py`, `steps/unmasking.py`, `core/vault.py`       |
+| [detector.md](detector.md)     | `adapters/presidio_detector.py`, `adapters/presidio_presets.py` |
+| [pipeline.md](pipeline.md)     | `pipeline.py`, `app.py`, tests and dev tooling                  |
+| [risk.md](risk.md)             | `steps/risk.py`, `adapters/ollama_risk.py`, risk presets        |
+| [frontend.md](frontend.md)     | `frontend/`                                                     |
+| [evaluation.md](evaluation.md) | `scripts/eval_pupa.py`, the copied PAPILLON judge, benchmarks   |
 
 The build order for the architecture itself (HTTP layer, risk step, routers, packaging) is in
 [handoff.md](../handoff.md#build-order). Items below only point at it; they don't restate it.
@@ -45,8 +46,8 @@ Severity applies to granular items.
 | Initiative                                                                        | Status  | Granular items              |
 | --------------------------------------------------------------------------------- | ------- | --------------------------- |
 | [User-controlled masking](#user-controlled-masking)                               | Active  | PIPE-12, 13, 14, UI-6, 7, 9 |
-| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6, 7, 8, 9, 10, 11  |
-| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, 6, 9, 10, 11         |
+| [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6–12                |
+| [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, 6, 9, 10, 11, 12, 13 |
 | [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                |
 | [Routing](#routing)                                                               | Active  | PIPE-7, 8, 10               |
 | [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Active  | RISK-1 to RISK-7            |
@@ -79,7 +80,7 @@ Placeholders must be stable across a whole conversation (a hard requirement in t
 and nothing a detector once caught should leak in a later turn. The vault now matches spellings
 case-insensitively and across entity types, aliases a PERSON's name parts ("Maya" → the placeholder
 of "Maya Chen", restoring to the full name), and `mask()` re-masks every known spelling. What's
-left: ambiguous shared name parts, over-masking of name words, unmasking placeholders the model
+left: other mentions of an entity in the message that introduced it (MASK-12, High), ambiguous shared name parts, over-masking of name words, unmasking placeholders the model
 rewrote, and placeholder-shaped user text.
 
 Granular items: [masking.md](masking.md), all of it.
@@ -92,7 +93,7 @@ that are also common words (first try a recognizer that uses POS tags and a firs
 lists the further options). `scripts/mask_examples.py`, `scripts/fix_examples.py` and `try_mask`
 are the tools for finding cases.
 
-Granular items: DET-3, DET-6, DET-9, DET-10, DET-11 in [detector.md](detector.md).
+Granular items: DET-3, DET-6, DET-9, DET-10, DET-11, DET-12, DET-13 in [detector.md](detector.md).
 
 ### Choose the NER model with evidence
 
