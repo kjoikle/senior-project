@@ -16,6 +16,21 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-17: Split the LLM baseline into a rewriter and an LLM detector
+**Issue/test:** One Ollama call both reworded and listed PII, so an eval couldn't tell the two effects
+apart, and the combined prompt made qwen2.5:7b delete names ("hello my name is kaitlyn oikle" → "hello").
+**Decision/result:** Two independent options: `Rewriter` only rewords and keeps values verbatim for
+masking (`PRIVACY_LAYER_REWRITE=llm`), and `OllamaDetector` sits behind `Detector`, one for one with
+Presidio (`PRIVACY_LAYER_DETECTOR=llm`). Smoke test: the detector masks the kaitlyn example, and the new
+rewrite prompt keeps names and generalizes "ICU nurse" and "34". Merge them back into one call if two
+calls prove too slow.
+
+## 2026-11-17: LLM rewriter as a detection baseline
+**Issue/test:** Want a baseline for replacing Presidio with an LLM that can also reword, not only mask.
+**Decision/result:** Optional `Rewriter` port (pipeline step before `mask()`): a local Ollama model
+rephrases the clear message and lists values left in it; `mask()` runs on the rephrasing, so the vault,
+`keep_clear` and the `MaskedText` invariant are unchanged. `PRIVACY_LAYER_DETECTOR=llm` / `eval_pupa.py --detector llm`.
+
 ## 2026-11-13: Eval: English only
 **Issue/test:** 30 of 236 PUPA rows contain non-English text. The English spaCy model masks whole
 foreign phrases, including the instruction itself (row 42), which drags quality down.

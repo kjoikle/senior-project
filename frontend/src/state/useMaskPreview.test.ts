@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 it("previews only the draft typing paused on, with the current keep_clear", async () => {
-  const preview = vi.spyOn(client, "previewMessage").mockResolvedValue({ spans: [], masked: "" });
+  const preview = vi.spyOn(client, "previewMessage").mockResolvedValue({ spans: [], masked: "", rewritten: null });
   const keep = new Set(["apple"]);
   const { rerender, result } = renderHook(({ text }) => useMaskPreview("c1", text, keep), {
     initialProps: { text: "Who" },

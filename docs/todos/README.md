@@ -6,6 +6,21 @@ layer and are linked from here.
 
 NEXT PRIORITY: fine tuning each segment to improve --> stretch goals (?)
 
+CURRENT: working on LLM PII detector and rephrase modules
+
+- need to test them officially
+
+new modules to test:
+
+- local LLM PII detector + rephrase
+- local LLM PII detector
+- tuned system prompts
+- decision model
+- other local models
+- presidio but allow user to customize the pii masking more (if llm stuff is too slow)
+
+idea for next plan at : /Users/kaitlynoikle/.claude/plans/eventual-purring-ripple.mdp
+
 | File                           | Covers                                                          |
 | ------------------------------ | --------------------------------------------------------------- |
 | [masking.md](masking.md)       | `steps/masking.py`, `steps/unmasking.py`, `core/vault.py`       |
@@ -147,4 +162,25 @@ Granular items: PIPE-5 in [pipeline.md](pipeline.md); UI-4, UI-8 in [frontend.md
 
 Not committed to. Promote to an initiative once it's decided.
 
-_None right now._
+### Local-model presets by machine tier
+
+Every local-model part (LLM detector, rewriter, risk analyzer) uses `qwen2.5:7b` (`standard`, about
+4.7 GB at Q4_K_M) or `qwen2.5:3b` (`small`, about 1.9 GB). Benchmark a few alternatives for speed
+(seconds per call, first-token and total) and quality (PUPA leakage and quality, `eval_risk.py`),
+then define presets by machine tier instead of by model name, e.g.:
+
+| Tier       | Machine                  | Candidates to try                                                                     |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `low`      | 8 GB RAM, older CPU/GPU  | `qwen2.5:1.5b`, `qwen2.5:3b`, `llama3.2:3b`, `gemma3:1b`                              |
+| `standard` | 16 GB Apple Silicon      | `qwen2.5:7b`, `qwen3:4b`/`8b` (thinking off), `gemma3:4b`, `phi4-mini`, `llama3.1:8b` |
+| `high`     | 32 GB+ or a discrete GPU | `qwen2.5:14b`, `qwen3:14b`, `gemma3:12b`, `phi4`                                      |
+
+Things to settle while testing:
+
+- A turn can make three model calls (rewrite, detect, risk). One shared model keeps one copy in
+  memory, while a different model per part costs RAM and model-swap time.
+- Whether detection and rewriting tolerate a smaller model better than risk analysis does.
+- Picking a tier: a setting, or a guess from installed RAM at startup.
+
+Related: DET-5 (NER model comparison), DET-15 (preview latency), DET-17, RISK presets in
+[risk.md](risk.md).

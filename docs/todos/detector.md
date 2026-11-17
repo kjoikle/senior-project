@@ -1,6 +1,7 @@
 # Detector
 
-Granular items for `adapters/presidio_detector.py` and `adapters/presidio_presets.py`. Severity
+Granular items for `adapters/presidio_detector.py` and `adapters/presidio_presets.py`, and the LLM
+detector and rewriter (`adapters/ollama_detector.py`, `adapters/ollama_rewriter.py`). Severity
 levels and conventions are in [README.md](README.md). Initiatives: Tune the Presidio detector
 (DET-3, 6, 9, 10, 11, 12, 13) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
 [presidio-reference.md](../presidio-reference.md).
@@ -18,6 +19,11 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 | DET-6  | No allow list configured                                  | Low      |
 | DET-7  | Hardcoded copy of Presidio's NLP config                   | Low      |
 | DET-8  | `SPACY_SMALL` preset needs an extra model download        | Low      |
+| DET-14 | LLM rewriter and detector see only the current message    | Medium   |
+| DET-15 | LLM mode makes the masking preview slow                   | Medium   |
+| DET-17 | The rewriter still drops values sometimes, reformats code | Medium   |
+| DET-16 | No check that the LLM rewrite kept the question           | Low      |
+| DET-18 | LLM detector entities not in the text are skipped silently | Low      |
 
 ---
 
@@ -151,7 +157,27 @@ an LLM recognizer on local Ollama. `PresidioConfig` currently only takes a `spac
 backends need a config field for the NLP engine. Depends on DET-4 for a fair comparison. Include
 names that are also common words in the comparison: they're `lg`'s clearest weak spot (DET-9).
 
-## Low
+### DET-14. LLM rewriter and LLM detector see only the current message
+
+`adapters/ollama_rewriter.py` and `adapters/ollama_detector.py` each read one message alone, so they
+can't tell that "she" or "the clinic" refers to something identified earlier, and the detector may
+list a name inconsistently across turns. The vault still re-masks spellings caught in earlier turns.
+Passing prior masked turns as context would help, at the cost of a longer prompt per keystroke.
+
+### DET-15. LLM mode makes the masking preview slow
+
+With `PRIVACY_LAYER_DETECTOR=llm` or `PRIVACY_LAYER_REWRITE=llm`, every debounced preview is one or
+two 7B model calls (seconds on a laptop). `Pipeline` caches rewrites by text, so the send reuses the
+preview's rewrite, but detector spans are not cached, so a send runs the LLM detector again after its
+preview. Options: cache detector spans by text, or a longer debounce in LLM mode.
+
+### DET-17. The rewriter still drops values sometimes, and reformats code
+
+With the rewording-only prompt, qwen2.5:7b keeps names and emails, but in some runs it still drops a
+workplace ("an ICU nurse at Yale New Haven" → "a nurse"), and it re-lays out inline code
+(`def f(x): return x+1` across lines, `x + 1`). A dropped value can't leak, but it changes the
+question (P-2). **Direction:** measure on PUPA with `--rewrite llm`; try a larger model, or skip
+rewording inside code blocks.
 
 ### DET-6. No allow list configured
 
@@ -173,3 +199,16 @@ won't follow. There's a TODO in the code.
 
 The preset fails at startup unless `en_core_web_sm` is installed. This is documented in
 `backend/README.md`. The same will apply to any future model presets.
+
+### DET-16. No check that the LLM rewrite kept the question
+
+The rewriter is told to keep the user's task and add nothing, but nothing verifies it. A rewrite
+that drops a constraint or changes the question is only visible in the preview's "Rephrased before
+sending" line. The PUPA quality judge measures it in aggregate for now. See P-2.
+
+### DET-18. LLM detector entities that aren't in the text are skipped silently
+
+`OllamaDetector` turns each listed value into spans by whole-word match. A value the model listed in
+a form that isn't in the text (paraphrased, case or punctuation changed beyond what the match
+ignores) produces no span and nothing says so, so a leak looks like a miss. **Direction:** log a
+count (never the values) of unmatched entities per message.

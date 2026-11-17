@@ -58,7 +58,7 @@ export function previewForMock(text: string, keepClear: string[]): MaskPreview {
     masked += text.slice(cursor, span.start) + span.placeholder;
     cursor = span.end;
   }
-  return { spans, masked: masked + text.slice(cursor) };
+  return { spans, masked: masked + text.slice(cursor), rewritten: null };
 }
 
 function turn(id: string, userMasked: string, assistantMasked: string, findings: Finding[]): TurnView {

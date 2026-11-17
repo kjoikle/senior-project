@@ -80,11 +80,15 @@ def create_app(pipeline: Pipeline, *, cors_origins: Sequence[str] = ()) -> FastA
 
     # Called on every pause in typing. Dry run only, and the draft is never logged.
     @app.post("/conversations/{conversation_id}/preview")
-    def preview(conversation_id: str, request: PreviewRequest) -> MaskPreview:
+    async def preview(conversation_id: str, request: PreviewRequest) -> MaskPreview:
         try:
-            return pipeline.preview(conversation_id, request)
+            return await pipeline.preview(conversation_id, request)
         except KeyError:
             raise HTTPException(status_code=404, detail="Unknown conversation") from None
+        except Exception as e:
+            # A rewriter failure. Type only: its message could quote the draft.
+            logger.warning("preview failed: %s", type(e).__name__)
+            raise HTTPException(status_code=503, detail="Masking preview unavailable") from None
 
     # On demand (the report page) and cached until the next turn.
     @app.get("/conversations/{conversation_id}/inferences")

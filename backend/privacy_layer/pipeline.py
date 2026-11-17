@@ -1,6 +1,7 @@
 """The fixed shape of a turn.
 
     ChatRequest
+      -> rewrite (optional Rewriter)      -> reworded clear text
       -> mask (Detector + Vault)          -> MaskedPrompt
       -> transforms*                      -> MaskedPrompt
       |-> RiskAnalyzer (concurrent)       -> Finding*   (new user message only)
@@ -21,11 +22,19 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
+from collections import OrderedDict
 from collections.abc import AsyncGenerator, AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from privacy_layer.core.ports import ConversationStore, Detector, RiskAnalyzer, Router, Transform
+from privacy_layer.core.ports import (
+    ConversationStore,
+    Detector,
+    Rewriter,
+    RiskAnalyzer,
+    Router,
+    Transform,
+)
 from privacy_layer.core.types import (
     ChatRequest,
     ConversationCreated,
@@ -59,6 +68,8 @@ from privacy_layer.steps.unmasking import unmask, unrestored_tokens
 
 logger = logging.getLogger(__name__)
 
+REWRITE_CACHE_SIZE = 32
+
 
 class ConversationBusyError(Exception):
     """A turn is in progress for this conversation."""
@@ -71,7 +82,11 @@ class Pipeline:
     router: Router
     store: ConversationStore
     transforms: Sequence[Transform] = ()
+    # Optional: rewords the clear message before masking.
+    rewriter: Rewriter | None = None
     _locks: dict[str, asyncio.Lock] = field(default_factory=dict, init=False)
+    # Keyed by clear text, so a send reuses the exact rewrite its preview showed.
+    _rewrites: OrderedDict[str, str] = field(default_factory=OrderedDict, init=False)
 
     def create_conversation(self) -> ConversationCreated:
         return ConversationCreated(id=self.store.create().id)
@@ -123,13 +138,16 @@ class Pipeline:
             kept_clear=sorted(state.kept_clear),
         )
 
-    def preview(self, conversation_id: str, request: PreviewRequest) -> MaskPreview:
+    async def preview(self, conversation_id: str, request: PreviewRequest) -> MaskPreview:
         """What masking would do with a draft, without committing anything: it runs
         on a copy of the vault, so numbering is unchanged and the placeholders
-        match what the next send would use. Raises KeyError for an unknown id."""
+        match what the next send would use. Raises KeyError for an unknown id,
+        and whatever the rewriter or detector raises."""
         vault = self.store.get(conversation_id).vault.copy()
-        spans = analyze(request.text, self.detector, vault, request.keep_clear)
-        masked, placeholders = apply_with_placeholders(request.text, spans, vault)
+        text = await self._prepare(request.text)
+        # Off the event loop: a detector may be a slow local model (or spaCy).
+        spans = await asyncio.to_thread(analyze, text, self.detector, vault, request.keep_clear)
+        masked, placeholders = apply_with_placeholders(text, spans, vault)
         return MaskPreview(
             spans=[
                 PreviewSpan(
@@ -144,7 +162,23 @@ class Pipeline:
                 for span, placeholder in zip(spans, placeholders, strict=True)
             ],
             masked=masked,
+            rewritten=text if self.rewriter is not None else None,
         )
+
+    async def _prepare(self, text: str) -> str:
+        """The text to mask: the rewriter's rewording, or the text itself without
+        one. Rewriter errors propagate: like detection, rewriting fails closed."""
+        if self.rewriter is None:
+            return text
+        rewrite = self._rewrites.get(text)
+        if rewrite is None:
+            rewrite = await self.rewriter.rewrite(text)
+            self._rewrites[text] = rewrite
+            while len(self._rewrites) > REWRITE_CACHE_SIZE:
+                self._rewrites.popitem(last=False)
+        else:
+            self._rewrites.move_to_end(text)
+        return rewrite
 
     async def inferences(self, conversation_id: str) -> InferenceReport:
         """What could be inferred about the user from the whole masked
@@ -183,8 +217,10 @@ class Pipeline:
             turn_id = uuid.uuid4().hex
 
             keep_clear = {normalize_spelling(k) for k in request.keep_clear}
-            spans = analyze(request.text, self.detector, state.vault, keep_clear)
-            masked_user = apply(request.text, spans, state.vault)
+            text = await self._prepare(request.text)
+            # Off the event loop; analyze() doesn't change the vault, and the lock is held.
+            spans = await asyncio.to_thread(analyze, text, self.detector, state.vault, keep_clear)
+            masked_user = apply(text, spans, state.vault)
             yield MaskedEvent(turn_id=turn_id, text=masked_user)
 
             prompt = MaskedPrompt(

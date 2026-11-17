@@ -105,6 +105,8 @@ class PreviewSpan(OutboundModel):
 class MaskPreview(OutboundModel):
     spans: list[PreviewSpan]
     masked: MaskedText
+    # The rephrased draft when a rewriter ran; spans then index into it, not the draft.
+    rewritten: str | None = None
 
 
 # --- risk -> UI --------------------------------------------------------------

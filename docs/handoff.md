@@ -173,7 +173,8 @@ are what must survive.
 | Backend       | Python                              | Presidio is a Python library; import it in-process, no HTTP hop     |
 | Frontend      | React + TypeScript                  | Plain client; wrap in Tauri/Electron later if desktop is needed     |
 | Transport     | HTTP POST + SSE                     | One-directional streaming; simpler than WebSockets                  |
-| PII detection | Presidio                            | Behind `Detector`                                                   |
+| PII detection | Presidio, or a local LLM (`PRIVACY_LAYER_DETECTOR=llm`) | Behind `Detector`; presets in `presidio_presets.py` / `llm_presets.py` |
+| Rewording     | Off, or a local LLM (`PRIVACY_LAYER_REWRITE=llm`)       | Behind `Rewriter`; runs before `mask()`, keeps values for masking   |
 | Risk analysis | Local model via Ollama              | Behind `RiskAnalyzer`; REST over httpx, presets in `risk_presets.py` |
 | Routing       | Lambda proxy, or direct to provider | Behind `Router`; OpenAI-compatible API, non-streaming for now       |
 | Contracts     | Pydantic models, TS types generated | Hand-maintained parallel types drift within weeks                   |

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import re
 from collections.abc import Collection
 from dataclasses import dataclass
 
 from privacy_layer.core.ports import Detector
+from privacy_layer.core.text import find_whole_word
 from privacy_layer.core.types import MaskedText, Span
 from privacy_layer.core.vault import Vault, normalize_spelling
 
@@ -96,9 +96,8 @@ def _known_spans(text: str, vault: Vault) -> list[Span]:
         entity_type = vault.entity_type_of(placeholder)
         if entity_type is None:
             continue
-        words = r"\s+".join(re.escape(w) for w in alias.split())
-        for m in re.finditer(rf"(?<!\w){words}(?!\w)", text, re.IGNORECASE):
-            spans.append(Span(start=m.start(), end=m.end(), entity_type=entity_type))
+        for start, end in find_whole_word(text, alias):
+            spans.append(Span(start=start, end=end, entity_type=entity_type))
     return spans
 
 

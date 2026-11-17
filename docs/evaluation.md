@@ -268,6 +268,16 @@ detector presets.
 .venv/bin/python scripts/eval_pupa.py --limit 20 -v                         # print every row
 ```
 
+The LLM baseline has two independent switches, so four runs separate their effects (all need
+Ollama; `--judge-leakage` because rewording can paraphrase a unit past the string match):
+
+```sh
+.venv/bin/python scripts/eval_pupa.py --router ollama --judge-leakage --limit 20                              # Presidio, no rewording
+.venv/bin/python scripts/eval_pupa.py --router ollama --judge-leakage --limit 20 --detector llm               # LLM detector vs. Presidio
+.venv/bin/python scripts/eval_pupa.py --router ollama --judge-leakage --limit 20 --rewrite llm               # rewording alone
+.venv/bin/python scripts/eval_pupa.py --router ollama --judge-leakage --limit 20 --detector llm --rewrite llm # full LLM baseline
+```
+
 ### Quality with local replies: the everyday run
 
 A local model writes both replies (masked and unmasked) and GPT-4o-mini judges them: replies cost
@@ -324,7 +334,10 @@ agree, plus the rows where they don't. Read those rows to decide which judge was
 | Flag                | Default                       | Meaning                                                                   |
 | ------------------- | ----------------------------- | ------------------------------------------------------------------------- |
 | `--condition C`     | `masked`                      | `masked`, `none`, `redacted`, `no_system_prompt` or `oracle`              |
-| `--preset NAME`     | `default`                     | Presidio preset; repeat to run several. Ignored for `none` and `redacted` |
+| `--detector D`      | `presidio`                    | `presidio`, or `llm`: a local Ollama model lists the values to mask. Result names read `masked-llm-<preset>` |
+| `--preset NAME`     | `default` (`standard` for llm) | Detector preset (`presidio_presets.py` or `llm_presets.py`); repeat to run several. Ignored for `none` and `redacted` |
+| `--rewrite R`       | `off`                         | `off`, or `llm`: a local Ollama model generalizes identifying detail before masking (not with `oracle`). Rewording means a paraphrased unit can leak without a string match, so add `--judge-leakage`. Result names gain `-rw-<preset>` |
+| `--rewrite-preset NAME` | `standard`                | Rewriter preset from `llm_presets.py`                                     |
 | `--router R`        | `echo`                        | `echo` (no network, leakage only), `openai` or `ollama`                   |
 | `--reply-model M`   | `OPENAI_MODEL` / `qwen2.5:7b` | model that writes replies                                                 |
 | `--temperature T`   | `0`                           | reply sampling temperature                                                |

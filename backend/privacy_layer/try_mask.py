@@ -2,6 +2,10 @@
 
 Run with: python -m privacy_layer.try_mask [--preset NAME] "Maya Chen works at Acme in Boston"
 Presets are defined in adapters/presidio_presets.py.
+
+Both options below need Ollama, with presets from adapters/llm_presets.py:
+  --llm [--llm-preset NAME]          a local model detects the values to mask instead of Presidio
+  --rewrite [--rewrite-preset NAME]  a local model rewords the text first; the rest runs on that
 """
 
 from __future__ import annotations
@@ -12,9 +16,13 @@ import re
 import sys
 from collections.abc import AsyncIterator
 
+from privacy_layer.adapters import llm_presets
+from privacy_layer.adapters.ollama_detector import OllamaDetector
+from privacy_layer.adapters.ollama_rewriter import OllamaRewriter
 from privacy_layer.adapters.presidio_detector import PresidioDetector
 from privacy_layer.adapters.presidio_presets import PRESETS
-from privacy_layer.core.types import MaskedText
+from privacy_layer.core.ports import Detector
+from privacy_layer.core.types import MaskedText, Span
 from privacy_layer.core.vault import PLACEHOLDER_PATTERN, Vault
 from privacy_layer.steps.masking import mask
 from privacy_layer.steps.unmasking import unmask
@@ -44,16 +52,33 @@ def _aliases_only(text: str, masked: MaskedText, vault: Vault) -> bool:
     )
 
 
-def main(text: str, preset: str) -> int:
-    detector = PresidioDetector(PRESETS[preset])
+class _Fixed:
+    def __init__(self, spans: list[Span]) -> None:
+        self._spans = spans
 
-    print(f"preset: {preset}")
+    def detect(self, text: str) -> list[Span]:
+        return self._spans
+
+
+def main(text: str, preset: str, llm: str | None = None, rewrite: str | None = None) -> int:
+    if rewrite is not None:
+        text = asyncio.run(OllamaRewriter(llm_presets.PRESETS[rewrite]).rewrite(text))
+        print(f"rewrite preset: {rewrite}")
+        print(f"rewrite:  {text}")
+    detector: Detector
+    if llm is not None:
+        detector = OllamaDetector(llm_presets.PRESETS[llm])
+        print(f"llm preset: {llm}")
+    else:
+        detector = PresidioDetector(PRESETS[preset])
+        print(f"preset: {preset}")
+    spans = detector.detect(text)
     print("spans (before overlap resolution):")
-    for span in sorted(detector.detect(text), key=lambda s: s.start):
+    for span in sorted(spans, key=lambda s: s.start):
         print(f"  {span.entity_type:<18} {span.score:.2f}  {text[span.start : span.end]!r}")
 
     vault = Vault()
-    masked = mask(text, detector, vault)
+    masked = mask(text, _Fixed(spans), vault)  # the spans above, without a second model call
     restored = asyncio.run(_restore(masked, vault))
     print(f"masked:   {masked}")
     print(f"restored: {restored}")
@@ -69,5 +94,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("text")
     parser.add_argument("--preset", choices=sorted(PRESETS), default="default")
+    parser.add_argument("--llm", action="store_true", help="detect with a local model instead of Presidio")
+    parser.add_argument("--llm-preset", choices=sorted(llm_presets.PRESETS), default="standard")
+    parser.add_argument("--rewrite", action="store_true", help="reword with a local model before masking")
+    parser.add_argument("--rewrite-preset", choices=sorted(llm_presets.PRESETS), default="standard")
     args = parser.parse_args()
-    sys.exit(main(args.text, args.preset))
+    sys.exit(
+        main(
+            args.text,
+            args.preset,
+            args.llm_preset if args.llm else None,
+            args.rewrite_preset if args.rewrite else None,
+        )
+    )

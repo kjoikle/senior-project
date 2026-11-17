@@ -1,26 +1,22 @@
 """RiskAnalyzer on a local model served by Ollama (https://ollama.com).
 
-Talks to Ollama's REST API over httpx, so there is no vendor SDK. Each call asks
-for JSON matching a schema (Ollama structured outputs), at temperature 0. The
-model reads masked text only: what the provider saw, which is what could still
-be inferred after masking.
-
-Errors carry no prompt or response text, since either may quote the user.
+Talks to Ollama's REST API through adapters/ollama_client.py: JSON matching a
+schema (Ollama structured outputs), at temperature 0. The model reads masked
+text only: what the provider saw, which is what could still be inferred after
+masking.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, TypeVar
 
 import httpx
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 
+from privacy_layer.adapters.ollama_client import OLLAMA_BASE_URL, Out, chat_url, ollama_chat
 from privacy_layer.core.types import Finding, Inference, MaskedMessage, MaskedText
 
-OLLAMA_BASE_URL = "http://localhost:11434"
-
-_Out = TypeVar("_Out", bound=BaseModel)
+__all__ = ["OLLAMA_BASE_URL", "OllamaRiskAnalyzer", "RiskConfig"]
 
 
 @dataclass(frozen=True)
@@ -120,7 +116,7 @@ class OllamaRiskAnalyzer:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.config = config
-        self._url = base_url.rstrip("/") + "/api/chat"
+        self._url = chat_url(base_url)
         self._transport = transport
 
     async def analyze(self, message: MaskedText) -> list[Finding]:
@@ -131,33 +127,17 @@ class OllamaRiskAnalyzer:
         out = await self._chat(INFERENCES_PROMPT, _transcript(messages), _InferencesOut)
         return out.inferences
 
-    async def _chat(self, system: str, user: str, schema: type[_Out]) -> _Out:
-        body: dict[str, Any] = {
-            "model": self.config.model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            "stream": False,
-            "format": schema.model_json_schema(),
-            "options": {"temperature": 0, "num_ctx": self.config.num_ctx},
-        }
-        try:
-            async with httpx.AsyncClient(
-                timeout=self.config.timeout, transport=self._transport
-            ) as client:
-                response = await client.post(self._url, json=body)
-        except httpx.TimeoutException:
-            raise RuntimeError("Ollama timed out") from None
-        except httpx.HTTPError:
-            raise RuntimeError("Ollama is unreachable") from None
-        if response.status_code != 200:
-            raise RuntimeError(f"Ollama returned HTTP {response.status_code}")
-        try:
-            content = response.json()["message"]["content"]
-            return schema.model_validate_json(content)
-        except (ValueError, KeyError, TypeError, ValidationError):
-            raise RuntimeError("Ollama returned an unexpected response") from None
+    async def _chat(self, system: str, user: str, schema: type[Out]) -> Out:
+        return await ollama_chat(
+            self._url,
+            self.config.model,
+            system,
+            user,
+            schema,
+            timeout=self.config.timeout,
+            num_ctx=self.config.num_ctx,
+            transport=self._transport,
+        )
 
 
 def _transcript(messages: list[MaskedMessage]) -> str:

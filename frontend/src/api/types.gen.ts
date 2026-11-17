@@ -156,6 +156,7 @@ export interface PreviewRequest {
 export interface MaskPreview {
   spans: PreviewSpan[];
   masked: string;
+  rewritten: string | null;
 }
 export interface PreviewSpan {
   start: number;

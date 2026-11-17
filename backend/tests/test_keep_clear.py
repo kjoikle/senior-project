@@ -81,8 +81,8 @@ def test_preview_matches_the_send_and_commits_nothing() -> None:
     conversation_id = pipeline.create_conversation().id
     text = "Alice asked who runs Apple, in Spanish."
 
-    preview = pipeline.preview(
-        conversation_id, PreviewRequest(text=text, keep_clear=["spanish"])
+    preview = asyncio.run(
+        pipeline.preview(conversation_id, PreviewRequest(text=text, keep_clear=["spanish"]))
     )
 
     assert [(s.spelling, s.placeholder, s.kept_clear) for s in preview.spans] == [
@@ -102,8 +102,10 @@ def test_preview_flags_spellings_masked_in_earlier_turns() -> None:
     conversation_id = pipeline.create_conversation().id
     turn(pipeline, conversation_id, "I work at Apple.", [])
 
-    preview = pipeline.preview(
-        conversation_id, PreviewRequest(text="Who runs Apple?", keep_clear=["apple"])
+    preview = asyncio.run(
+        pipeline.preview(
+            conversation_id, PreviewRequest(text="Who runs Apple?", keep_clear=["apple"])
+        )
     )
 
     [span] = preview.spans
@@ -156,4 +158,4 @@ def test_failed_turn_does_not_commit_keep_clear() -> None:
 
 def test_preview_of_unknown_conversation_raises() -> None:
     with pytest.raises(KeyError):
-        make_pipeline().preview("nope", PreviewRequest(text="hi"))
+        asyncio.run(make_pipeline().preview("nope", PreviewRequest(text="hi")))

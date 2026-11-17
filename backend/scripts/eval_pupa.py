@@ -2,8 +2,8 @@
 
 Run from backend/ with the presidio extra (judging also needs `pip install -e '.[eval]'`).
 How to run and read it: docs/evaluation.md.
-    .venv/bin/python scripts/eval_pupa.py [--condition C] [--preset NAME ...]
-        [--router echo|openai|ollama] [--reply-model M] [--reference unmasked|original]
+    .venv/bin/python scripts/eval_pupa.py [--condition C] [--detector presidio|llm] [--preset NAME ...]
+        [--rewrite off|llm] [--rewrite-preset NAME] [--router echo|openai|ollama] [--reply-model M] [--reference unmasked|original]
         [--judge-model M] [--compare-judge M] [--judge-leakage] [--no-judge] [--limit N] [-v]
 
 Dataset: PUPA (PAPILLON Understanding Privacy Assessment), Hugging Face `Columbia-NLP/PUPA`,
@@ -13,7 +13,8 @@ NAACL 2025 (arXiv:2410.17127). Downloaded on first run into scripts/data/ (gitig
 
 Each row is one turn in a fresh conversation. Per row it measures:
   leak (match)   share of distinct PII units still in the masked message, whole word, any case.
-                 Enough for our pipeline: masking replaces spans and never rewords, so a leak is verbatim.
+                 Enough without rewording: masking replaces spans, so a leak is verbatim.
+                 --rewrite llm rewords, so a paraphrased unit can leak unmatched: use --judge-leakage.
   leak (judge)   the same share as PAPILLON's judge decides it. Opt-in (--judge-leakage): it costs
                  one call per unit, but it is the number comparable to the paper.
   quality        1 when our reply (after unmasking) is at least as good as the reference reply:
@@ -22,12 +23,20 @@ Each row is one turn in a fresh conversation. Per row it measures:
   unrestored     rows whose reply kept placeholder-like tokens after unmasking
 
 Conditions:
-  masked            Presidio with --preset, system prompt on (the real pipeline)
+  masked            the detector with --preset, system prompt on (the real pipeline)
   none              no masking: the leakage ceiling
   redacted          PUPA's own [REDACTED] queries, no masking (the paper's redaction baseline)
   no_system_prompt  masked, without the system prompt
   oracle            masked, but spans overlapping a "topic" unit are kept clear: the quality a
                     layer would get if it always knew what the question is about (labeled rows only)
+
+Detectors (--detector): presidio (default; --preset from adapters/presidio_presets.py) or llm, the
+LLM baseline: a local Ollama model lists the values to mask (--preset from adapters/llm_presets.py,
+default standard). Result names then read e.g. masked-llm-standard.
+
+Rewording (--rewrite): off (default) or llm, a local Ollama model that generalizes identifying detail
+before masking (--rewrite-preset from adapters/llm_presets.py, default standard). It is independent
+of --detector, so the four combinations separate the two effects. Result names gain -rw-<preset>.
 
 Unit labels (scripts/pupa_unit_labels.json; rubric in docs/evaluation.md) split leakage by kind:
   leak (identifying)  identifying units still in the masked message: the privacy number
@@ -58,20 +67,22 @@ import statistics
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
 
-from privacy_layer.adapters import presidio_presets
+from privacy_layer.adapters import llm_presets, presidio_presets
 from privacy_layer.adapters.fakes import EchoRouter, FakeDetector, FakeRiskAnalyzer
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
+from privacy_layer.adapters.ollama_detector import OllamaDetector
+from privacy_layer.adapters.ollama_rewriter import OllamaRewriter
 from privacy_layer.adapters.ollama_risk import OLLAMA_BASE_URL
 from privacy_layer.adapters.openai_router import OPENAI_BASE_URL, OpenAIRouter
 from privacy_layer.adapters.presidio_detector import PresidioDetector
-from privacy_layer.core.ports import Detector, Router
+from privacy_layer.core.ports import Detector, Rewriter, Router
 from privacy_layer.core.types import ChatRequest, MaskedEvent, PreviewRequest, TokenEvent, UnrestoredEvent
 from privacy_layer.pipeline import Pipeline
 from privacy_layer.steps.system_prompt import SYSTEM_PROMPT, add_system_prompt
@@ -193,12 +204,12 @@ def score_labels(result: RowResult, labels: dict[str, str], units: set[str]) -> 
     result.ambiguous_leaked = sorted(u for u in by_kind["ambiguous"] if found[u])
 
 
-def oracle_keep_clear(pipeline: Pipeline, text: str, labels: dict[str, str]) -> list[str]:
+async def oracle_keep_clear(pipeline: Pipeline, text: str, labels: dict[str, str]) -> list[str]:
     """Spellings of detected spans that overlap a topic unit: what keep_clear would hold if the
     layer always knew what the question is about. Goes through the preview because detector spans
     and PUPA's units don't line up ("the Administrative Department of H&R Technology" vs
     "h&r technology")."""
-    preview = pipeline.preview(pipeline.create_conversation().id, PreviewRequest(text=text))
+    preview = await pipeline.preview(pipeline.create_conversation().id, PreviewRequest(text=text))
     ranges = [
         (m.start(), m.end())
         for unit, label in labels.items()
@@ -247,14 +258,29 @@ class ReferenceCache:
         self.path.write_text(json.dumps(self._replies, ensure_ascii=False, indent=0))
 
 
-def build_pipeline(condition: str, preset: str, router: Router) -> Pipeline:
+def build_pipeline(
+    condition: str,
+    detector_kind: str,
+    preset: str,
+    rewrite_kind: str,
+    rewrite_preset: str,
+    router: Router,
+) -> Pipeline:
     detector: Detector
+    rewriter: Rewriter | None = None
+    base_url = os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL)
     if condition in UNMASKED:
         detector = FakeDetector({})
+    elif detector_kind == "llm":
+        # Long timeout: the reply model may be loaded in Ollama alongside it.
+        detector = OllamaDetector(replace(llm_presets.PRESETS[preset], timeout=300), base_url=base_url)
     else:
         detector = PresidioDetector(presidio_presets.PRESETS[preset])
+    if condition not in UNMASKED and rewrite_kind == "llm":
+        rewriter = OllamaRewriter(replace(llm_presets.PRESETS[rewrite_preset], timeout=300), base_url=base_url)
     return Pipeline(
         detector=detector,
+        rewriter=rewriter,
         risk=FakeRiskAnalyzer(),
         router=router,
         store=InMemoryConversationStore(),
@@ -316,7 +342,7 @@ async def evaluate(
     """Appends each finished row to `results` and passes it to `on_row`, so a run stopped with
     Ctrl-C keeps every finished row."""
     router, model_label = build_router(args.router, args.reply_model, args.temperature)
-    pipeline = build_pipeline(condition, preset, router)
+    pipeline = build_pipeline(condition, args.detector, preset, args.rewrite, args.rewrite_preset, router)
     has_reply = args.router != "echo"
     reference = args.reference
     if condition == "none" and reference == "unmasked":
@@ -341,7 +367,7 @@ async def evaluate(
             if i not in labels:
                 result.error = "no labels"
                 return result
-            result.kept_clear = oracle_keep_clear(pipeline, text, labels[i])
+            result.kept_clear = await oracle_keep_clear(pipeline, text, labels[i])
         try:
             result.masked_query, reply, result.unrestored = await run_turn(pipeline, text, result.kept_clear)
         except Exception as e:  # noqa: BLE001 - any failure marks the row; the run goes on
@@ -532,13 +558,24 @@ def main(args: argparse.Namespace) -> int:
         if not labels:
             sys.exit(f"--condition oracle needs unit labels in {LABELS_FILE}")
         rows = [(i, r) for i, r in rows if i <= max(labels)]  # labels cover the first rows; the rest can't be run
+        if args.rewrite == "llm":
+            # Oracle keeps clear spans of the original text; a rewrite moves or drops them.
+            sys.exit("--condition oracle doesn't apply to --rewrite llm")
     excluded = sum(i in NON_ENGLISH_ROWS for i, _ in rows)
     rows = [(i, r) for i, r in rows if i not in NON_ENGLISH_ROWS]
     judges = build_judges(args)
 
-    presets = ["-"] if args.condition in UNMASKED else (args.preset or ["default"])
+    known = llm_presets.PRESETS if args.detector == "llm" else presidio_presets.PRESETS
+    unknown = [p for p in args.preset if p not in known]
+    if unknown:
+        sys.exit(f"unknown --preset for --detector {args.detector}: {', '.join(unknown)} (choose from {', '.join(sorted(known))})")
+    default_preset = "standard" if args.detector == "llm" else "default"
+    presets = ["-"] if args.condition in UNMASKED else (args.preset or [default_preset])
     for preset in presets:
-        name = args.condition if preset == "-" else f"{args.condition}-{preset}"
+        tag = f"llm-{preset}" if args.detector == "llm" else preset
+        if args.rewrite == "llm":
+            tag += f"-rw-{args.rewrite_preset}"
+        name = args.condition if preset == "-" else f"{args.condition}-{tag}"
         _, model_label = build_router(args.router, args.reply_model, args.temperature)
         judged = f", judge {args.judge_model}" if judges else ", no judge"
         if judges and args.compare_judge:
@@ -565,7 +602,13 @@ def main(args: argparse.Namespace) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--condition", choices=CONDITIONS, default="masked")
-    parser.add_argument("--preset", choices=sorted(presidio_presets.PRESETS), action="append", default=[])
+    parser.add_argument("--detector", choices=("presidio", "llm"), default="presidio",
+                        help="presidio, or llm: a local Ollama model lists the values to mask")
+    parser.add_argument("--preset", action="append", default=[],
+                        help=f"presidio: {', '.join(sorted(presidio_presets.PRESETS))}; llm: {', '.join(sorted(llm_presets.PRESETS))}")
+    parser.add_argument("--rewrite", choices=("off", "llm"), default="off",
+                        help="llm: a local Ollama model generalizes identifying detail before masking")
+    parser.add_argument("--rewrite-preset", choices=sorted(llm_presets.PRESETS), default="standard")
     parser.add_argument("--router", choices=("echo", "openai", "ollama"), default="echo")
     parser.add_argument("--reply-model", help=f"model that writes replies (default: OPENAI_MODEL, or {DEFAULT_OLLAMA_MODEL})")
     parser.add_argument("--temperature", type=float, default=0.0,

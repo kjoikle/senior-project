@@ -42,11 +42,11 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
 .venv/bin/mypy privacy_layer tests                       # strict mode
 .venv/bin/lint-imports                                   # import-direction contracts
 
-.venv/bin/python -m privacy_layer.try_mask [--preset NAME] "text"   # detector/mask/unmask smoke test
+.venv/bin/python -m privacy_layer.try_mask [--preset NAME | --llm [--llm-preset NAME]] [--rewrite [--rewrite-preset NAME]] "text"   # detector/mask/unmask smoke test (--llm, --rewrite need Ollama)
 .venv/bin/python -m privacy_layer.try_risk [--preset NAME ...] [--model M ...] [--infer] "text"   # needs Ollama
 .venv/bin/python scripts/eval_risk.py [--preset NAME ...]             # score risk presets on scripts/risk_cases.json
 .venv/bin/pip install -e '.[eval]'                                   # DSPy, for the PUPA judge
-.venv/bin/python scripts/eval_pupa.py [--condition C] [--preset NAME ...] [--router echo|openai|ollama] [--judge-model M] [--limit N]   # leakage + quality on PUPA (docs/evaluation.md)
+.venv/bin/python scripts/eval_pupa.py [--condition C] [--detector presidio|llm] [--preset NAME ...] [--rewrite off|llm] [--router echo|openai|ollama] [--judge-model M] [--limit N]   # leakage + quality on PUPA (docs/evaluation.md)
 .venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload        # serve the HTTP API
 .venv/bin/pytest ../router-lambda/tests                              # router proxy (Lambda) handler
 ```
@@ -157,3 +157,15 @@ Build-order steps are in `docs/handoff.md`:
   (`adapters/ollama_risk.py`, a local model over Ollama's REST API; `PRIVACY_LAYER_RISK_PRESET`
   = `standard` | `small` from `adapters/risk_presets.py`, optional `OLLAMA_BASE_URL`). Open work
   is in `docs/todos/risk.md`.
+- **The LLM baseline** is two independent switches, both local models over Ollama with presets in
+  `adapters/llm_presets.py`:
+  - `PRIVACY_LAYER_DETECTOR`: `presidio` (default) or `llm` (`adapters/ollama_detector.py`, behind
+    `Detector`, preset `PRIVACY_LAYER_DETECTOR_PRESET`). It lists values, which become spans by
+    whole-word match (`core/text.py::find_whole_word`).
+  - `PRIVACY_LAYER_REWRITE`: `off` (default) or `llm` (`adapters/ollama_rewriter.py`, the optional
+    `Rewriter` port, preset `PRIVACY_LAYER_REWRITE_PRESET`). It only rewords, keeping values for
+    masking; `Pipeline._prepare` then runs `mask()` on the rewording. Rewrites are cached by text,
+    so a send reuses its preview, and `MaskPreview.rewritten` tells the UI.
+
+  The pipeline runs detection in a thread (`asyncio.to_thread`). Both see clear text, so they must
+  stay local.

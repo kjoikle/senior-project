@@ -10,6 +10,7 @@ related todos.
 | #   | Problem point                                          |
 | --- | ------------------------------------------------------ |
 | P-1 | [Masking the subject of the question](#p-1-masking-the-subject-of-the-question) |
+| P-2 | [An LLM rewrite changes what was asked](#p-2-an-llm-rewrite-changes-what-was-asked) |
 
 ---
 
@@ -48,3 +49,24 @@ points out that a masked item looks like the subject of the question.
 [User-controlled masking](todos/README.md#user-controlled-masking) initiative. Test cases 1.4
 (language masked as NRP) and 4.2 (company masked in "Who is the CEO of Apple?") in
 [test-conversations.md](test-conversations.md).
+
+---
+
+## P-2. An LLM rewrite changes what was asked
+
+**Scenario:** with `PRIVACY_LAYER_REWRITE=llm`, "I'm 34 and my ICU shifts at St. Mary's start at
+7am, how do I fix my sleep?" may go out as "I'm in my 30s and work early hospital shifts, how do I
+fix my sleep?". That is fine. But a rewrite can also drop a constraint ("start at 7am"), soften the
+question, or rephrase text the user wanted edited.
+
+**Why:** the rewriter decides what detail the answer needs, and a small local model gets that
+wrong sometimes. Unlike span masking, the change isn't a visible placeholder, and the reply is
+answered against the rewrite.
+
+**Today:** the preview shows "Rephrased before sending" with the masked rewrite, and history keeps
+what the user typed. The user can't edit or reject the rewrite, short of turning rewording off.
+
+**Directions:** let the user reject the rewrite (mask-only for that message); diff the rewrite
+against the draft in the preview; skip rewriting code blocks and quoted text.
+
+**Related:** DET-14, DET-15, DET-16, DET-17 in [todos/detector.md](todos/detector.md); P-1.

@@ -24,6 +24,14 @@ class Detector(Protocol):
     def detect(self, text: str) -> list[Span]: ...
 
 
+class Rewriter(Protocol):
+    async def rewrite(self, text: str) -> str:
+        """Rephrase clear text to drop identifying detail the answer doesn't need,
+        keeping the values masking will replace. Runs before masking, so it sees
+        clear text: implementations must stay on the user's machine."""
+        ...
+
+
 class RiskAnalyzer(Protocol):
     async def analyze(self, message: MaskedText) -> list[Finding]:
         """Findings about one user message, as the provider saw it."""

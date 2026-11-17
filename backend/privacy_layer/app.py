@@ -24,6 +24,19 @@ PRIVACY_LAYER_RISK picks the risk analyzer:
     ollama  a local model via Ollama: PRIVACY_LAYER_RISK_PRESET (standard |
             small, see adapters/risk_presets.py), optional OLLAMA_BASE_URL
 Ollama being down doesn't stop startup: risk analysis only degrades.
+
+PRIVACY_LAYER_DETECTOR picks how PII is found:
+    presidio  (default) Presidio over spaCy, see adapters/presidio_presets.py
+    llm       a local model via Ollama lists the values to mask (the LLM
+              baseline): PRIVACY_LAYER_DETECTOR_PRESET (standard | small, see
+              adapters/llm_presets.py). It only detects; it doesn't reword.
+
+PRIVACY_LAYER_REWRITE picks whether messages are reworded before masking:
+    off       (default) the message is masked as typed
+    llm       a local model via Ollama generalizes identifying detail first:
+              PRIVACY_LAYER_REWRITE_PRESET (standard | small, adapters/llm_presets.py)
+Both LLM parts use OLLAMA_BASE_URL. Ollama being down then fails every turn
+(fail closed).
 """
 
 from __future__ import annotations
@@ -33,15 +46,18 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from privacy_layer.adapters import presidio_presets, risk_presets
+from privacy_layer.adapters import llm_presets, presidio_presets, risk_presets
 from privacy_layer.adapters.fakes import EchoRouter, FakeRiskAnalyzer
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
+from privacy_layer.adapters.ollama_client import OllamaConfig
+from privacy_layer.adapters.ollama_detector import OllamaDetector
+from privacy_layer.adapters.ollama_rewriter import OllamaRewriter
 from privacy_layer.adapters.ollama_risk import OLLAMA_BASE_URL, OllamaRiskAnalyzer
 from privacy_layer.adapters.openai_router import OPENAI_BASE_URL, OpenAIRouter
 from privacy_layer.adapters.presidio_detector import PresidioDetector
 from privacy_layer.adapters.proxy_router import ProxyRouter
 from privacy_layer.api import create_app
-from privacy_layer.core.ports import RiskAnalyzer, Router
+from privacy_layer.core.ports import Detector, Rewriter, RiskAnalyzer, Router
 from privacy_layer.pipeline import Pipeline
 from privacy_layer.steps.system_prompt import add_system_prompt
 
@@ -52,12 +68,44 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 def build_pipeline() -> Pipeline:
     return Pipeline(
-        detector=PresidioDetector(presidio_presets.DEFAULT),
+        detector=build_detector(),
+        rewriter=build_rewriter(),
         risk=build_risk(),
         router=build_router(),
         store=InMemoryConversationStore(),
         transforms=[add_system_prompt],
     )
+
+
+def build_detector() -> Detector:
+    kind = os.environ.get("PRIVACY_LAYER_DETECTOR", "presidio")
+    if kind == "presidio":
+        return PresidioDetector(presidio_presets.DEFAULT)
+    if kind == "llm":
+        return OllamaDetector(
+            _llm_preset("PRIVACY_LAYER_DETECTOR_PRESET"),
+            base_url=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL),
+        )
+    raise RuntimeError(f"Unknown PRIVACY_LAYER_DETECTOR: {kind!r}")
+
+
+def build_rewriter() -> Rewriter | None:
+    kind = os.environ.get("PRIVACY_LAYER_REWRITE", "off")
+    if kind == "off":
+        return None
+    if kind == "llm":
+        return OllamaRewriter(
+            _llm_preset("PRIVACY_LAYER_REWRITE_PRESET"),
+            base_url=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL),
+        )
+    raise RuntimeError(f"Unknown PRIVACY_LAYER_REWRITE: {kind!r}")
+
+
+def _llm_preset(variable: str) -> OllamaConfig:
+    preset = os.environ.get(variable, "standard")
+    if preset not in llm_presets.PRESETS:
+        raise RuntimeError(f"Unknown {variable}: {preset!r}")
+    return llm_presets.PRESETS[preset]
 
 
 def build_router() -> Router:

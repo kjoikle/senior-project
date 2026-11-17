@@ -30,6 +30,22 @@ class FakeDetector:
         return spans
 
 
+class FakeRewriter:
+    """Returns a fixed rewrite (or the text unchanged), or raises when `fail` is
+    set. Keeps every text it was asked to rewrite for assertions."""
+
+    def __init__(self, rewrite: str | None = None, *, fail: bool = False) -> None:
+        self._rewrite = rewrite
+        self.fail = fail
+        self.calls: list[str] = []
+
+    async def rewrite(self, text: str) -> str:
+        self.calls.append(text)
+        if self.fail:
+            raise RuntimeError("rewrite model down")
+        return self._rewrite if self._rewrite is not None else text
+
+
 class FakeRiskAnalyzer:
     """Returns fixed findings and inferences, or raises when `fail` is set.
     Keeps what it was asked to analyze for assertions."""
