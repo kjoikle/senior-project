@@ -27,7 +27,7 @@ Ollama being down doesn't stop startup: risk analysis only degrades.
 
 PRIVACY_LAYER_DETECTOR picks how PII is found:
     presidio  (default) Presidio: PRIVACY_LAYER_PRESIDIO_PRESET (default |
-              high_recall | spacy_small | trf | gliner, see
+              high_recall | spacy_small | trf | gliner | gliner_low, see
               adapters/presidio_presets.py; trf and gliner need extra installs)
     llm       a local model via Ollama lists the values to mask (the LLM
               baseline): PRIVACY_LAYER_DETECTOR_PRESET (standard | small, see

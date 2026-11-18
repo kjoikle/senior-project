@@ -124,8 +124,8 @@ and never leaves the backend (never sent to the UI or the router).
 **Detection** is `adapters/presidio_detector.py::PresidioDetector(PresidioConfig)`. Named configs
 (entity set, global and per-entity score thresholds, spaCy model) live in
 `adapters/presidio_presets.py`, and `app.py` picks one by `PRIVACY_LAYER_PRESIDIO_PRESET`: `default`,
-`high_recall`, `spacy_small`, `trf` (spaCy transformer) or `gliner` (`GlinerConfig`: GLiNER replaces
-spaCy's NER recognizer; needs the `[gliner]` extra). Overlapping spans are resolved in `mask()`,
+`high_recall`, `spacy_small`, `trf` (spaCy transformer), `gliner` (`GlinerConfig`: GLiNER replaces
+spaCy's NER recognizer; needs the `[gliner]` extra) or `gliner_low` (the same at the model card's 0.3 threshold). Overlapping spans are resolved in `mask()`,
 not the adapter, so the rule applies to every `Detector`. Presidio behavior notes are in
 `docs/presidio-reference.md`.
 

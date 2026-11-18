@@ -84,10 +84,20 @@ GLINER = replace(
     ),
 )
 
+# GLINER at the model card's recommended threshold, 0.3. Both cut-offs move: GLiNER's own,
+# and Presidio's for the GLiNER-found types (otherwise the inherited 0.5 still applies).
+# Pattern recognizers keep DEFAULT's thresholds.
+GLINER_LOW = replace(
+    GLINER,
+    thresholds={**DEFAULT.thresholds, "PERSON": 0.3, "LOCATION": 0.3, "ORGANIZATION": 0.3, "NRP": 0.3},
+    gliner=replace(GLINER.gliner, threshold=0.3) if GLINER.gliner else None,
+)
+
 PRESETS = {
     "default": DEFAULT,
     "high_recall": HIGH_RECALL,
     "spacy_small": SPACY_SMALL,
     "trf": TRF,
     "gliner": GLINER,
+    "gliner_low": GLINER_LOW,
 }

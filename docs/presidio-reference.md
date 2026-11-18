@@ -152,7 +152,7 @@ on partial overlaps we mask the union instead of splitting it, so no fragment is
 | File | Role |
 |---|---|
 | `adapters/presidio_detector.py` | `PresidioConfig` and `GlinerConfig` (frozen dataclasses) and `PresidioDetector(config)` |
-| `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, `TRF`, `GLINER`, plus a `PRESETS` dict |
+| `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, `TRF`, `GLINER`, `GLINER_LOW`, plus a `PRESETS` dict |
 | `app.py` | Picks the live preset by name from `PRIVACY_LAYER_PRESIDIO_PRESET` (default `default`); an unknown name fails startup |
 | `steps/masking.py` | Re-masking of known vault spellings, overlap merging, placeholder substitution via `Vault` |
 | `try_mask.py` | Dev CLI: `python -m privacy_layer.try_mask [--preset NAME] "text"` |
@@ -205,7 +205,10 @@ Email [EMAIL_ADDRESS_1], call [PHONE_NUMBER_1]. I'm [NRP_1].
   model card's wording ("name", "location city", "location street", ...), plus zero-shot
   "organization", "company", "nationality", "religion", "political group". GLiNER threshold 0.4.
   "first name"/"last name" are left out: they split "Maya Chen" into two placeholders. Needs the
-  `[gliner]` extra; the model downloads from Hugging Face on first start.
+  `[gliner]` extra; the model downloads from Hugging Face on first start. Its effective cut-off for
+  the GLiNER types is Presidio's inherited 0.5, since it's above GLiNER's 0.4.
+- `gliner_low`: `gliner` at the model card's recommended 0.3, for both GLiNER's threshold and
+  Presidio's PERSON/LOCATION/ORGANIZATION/NRP thresholds. Pattern recognizers keep `DEFAULT`'s.
 
 **Decisions:** English only. Model choice stays configurable per preset, for a later comparison.
 Evaluation metrics are deferred (DET-4).

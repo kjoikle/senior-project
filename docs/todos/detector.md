@@ -11,11 +11,14 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 | DET-9  | Names that are also common words are not detected         | High     |
 | DET-12 | Names in unusual case are not detected                    | High     |
 | DET-13 | Company names in resumes and emails are missed            | High     |
+| DET-20 | GLiNER is also prompted with the regex entity names       | High     |
 | DET-10 | Spans swallow neighboring capitalized words               | Medium   |
 | DET-11 | Names that are also places are tagged LOCATION            | Medium   |
 | DET-3  | Street addresses detected inconsistently                  | Medium   |
 | DET-4  | Detection evaluation metrics                              | Medium   |
 | DET-5  | Compare the NER presets (lg vs trf vs GLiNER) with evidence | Medium   |
+| DET-21 | Phone recognizer matches date ranges in resumes            | Medium   |
+| DET-22 | GLiNER masks generic nouns and word fragments              | Medium   |
 | DET-6  | No allow list configured                                  | Low      |
 | DET-7  | Hardcoded copy of Presidio's NLP config                   | Low      |
 | DET-8  | `SPACY_SMALL` preset needs an extra model download        | Low      |
@@ -110,7 +113,35 @@ recall problem. Then consider an ORGANIZATION recognizer for capitalized runs fo
 suffixes (Inc, Ltd, LLC, Co., Group, Solutions) or after context words ("work at", "intern at",
 "employed by"). Track it with `leak identifying` on the PUPA labels.
 
+### DET-20. GLiNER is also prompted with the regex entity names
+
+Presidio's `GLiNERRecognizer.analyze()` adds every requested entity type not in `entity_mapping`
+to GLiNER's label list as raw text (`__create_input_labels`). So the `gliner` presets also prompt
+GLiNER with "EMAIL_ADDRESS", "PHONE_NUMBER", "US_DRIVER_LICENSE", "URL" and the rest of `DEFAULT`'s
+regex types. In the 50-row PUPA run, `gliner_low` masked "apply by email" as EMAIL_ADDRESS, "via the
+phone" as PHONE_NUMBER, "URL link" as URL and "PCI, PII, HIPAA, GDPR" as US_DRIVER_LICENSE. The
+extra labels also compete with the real ones under `flat_ner`. This skews every `gliner` and
+`gliner_low` result so far. Fix: in `PresidioDetector`, subclass the recognizer so `analyze()`
+passes on only the entity types in `GlinerConfig.labels`, then rerun the comparison.
+
 ## Medium
+
+### DET-21. Phone recognizer matches date ranges in resumes
+
+Presidio's phone recognizer masks resume date ranges as PHONE_NUMBER: "08/2023 – 03/2024",
+"04.30.2023" (PUPA rows 20, 43, seen under `trf` and `gliner_low`; it's a regex, so every preset).
+This costs the reply its timeline and protects nothing. A context check or a date-shaped
+exclusion before the phone threshold would fix it.
+
+### DET-22. GLiNER masks generic nouns and word fragments
+
+At 0.3 (`gliner_low`), GLiNER tags common nouns as ORGANIZATION ("company", "team", "client",
+"office", "hospital", "government"; about 40 distinct in 50 PUPA rows), the EEO boilerplate words
+"race, color, religion, national origin" and languages ("English", "Hindi") as NRP, and "us" and
+"i" as LOCATION/PERSON. It also masks word pieces ("ness", "rams", "olence Against Children"),
+likely where its 250-character chunks cut a word. Raise the ORGANIZATION and NRP thresholds or
+reword those labels once DET-20 is fixed, and check whether a chunker that splits on whitespace
+removes the fragments.
 
 ### DET-10. Spans swallow neighboring capitalized words
 
@@ -153,8 +184,8 @@ Presidio's `return_decision_process=True` and `Span.score` help with error analy
 
 The model choice is undecided. spaCy `lg` (`default`), spaCy `trf` (`trf`) and GLiNER (`gliner`) are
 now Presidio presets, selectable with `PRIVACY_LAYER_PRESIDIO_PRESET` or `--preset`. A first
-no-judge PUPA run is in `docs/results.md`; the comparison itself is still open. Left to do: tune the
-`gliner` thresholds (GLiNER 0.4, Presidio 0.5 are starting points), decide whether a plain
+no-judge PUPA run is in `docs/results.md`; the comparison itself is still open. Left to do: compare
+`gliner_low` (the model card's 0.3) with `gliner` (effectively 0.5) and tune from there, decide whether a plain
 transformers model (`presidio-analyzer[transformers]`) is worth a preset, and pick a default.
 Depends on DET-4 for a fair comparison. Include
 names that are also common words in the comparison: they're `lg`'s clearest weak spot (DET-9).
