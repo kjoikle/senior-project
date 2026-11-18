@@ -44,6 +44,10 @@ Unit labels (scripts/pupa_unit_labels.json; rubric in docs/evaluation.md) split 
   ambiguous           units with no clear label, listed per row for manual review
 Units labeled not_pii (dataset artifacts like "<presidio_anonymized_person>") are left out of these.
 
+Noise floor (--judge-self-check): no masking; each prompt is sent twice (the first reply comes from
+the reference cache when present) and the two replies are judged as usual. Both are replies to the
+same prompt, so quality should be ~100%: the gap is what randomness alone costs.
+
 Routers: echo (no network, so no quality), openai (OPENAI_API_KEY / OPENAI_MODEL / OPENAI_BASE_URL)
 or ollama (a local model through Ollama's OpenAI-compatible API, default qwen2.5:7b).
 
@@ -345,7 +349,7 @@ async def evaluate(
     pipeline = build_pipeline(condition, args.detector, preset, args.rewrite, args.rewrite_preset, router)
     has_reply = args.router != "echo"
     reference = args.reference
-    if condition == "none" and reference == "unmasked":
+    if condition == "none" and reference == "unmasked" and not args.judge_self_check:
         reference = "original"  # its reply is the unmasked reply; comparing it to itself says nothing
     # The unmasked reference: same router and transforms (system prompt or not), no masking.
     ref_pipeline = Pipeline(
@@ -399,7 +403,8 @@ async def evaluate(
                 result.error = f"judge: {type(e).__name__}"
                 print(f"{tag} leakage judge failed: {type(e).__name__}")
 
-        if judges and has_reply and result.reply and result.unchanged and reference == "unmasked":
+        # --judge-self-check skips this shortcut on purpose: it judges exactly those two samples.
+        if judges and has_reply and result.reply and result.unchanged and reference == "unmasked" and not args.judge_self_check:
             # The query went out as typed, so its reply is the unmasked reply: masking cost nothing.
             # Scored 1 without a judge; judging two samples of the same reply would only measure noise.
             result.reference = reference
@@ -482,13 +487,24 @@ def summarize(
         print(f"  leak (judge)      {mean([r.leak_judge for r in ok])}")
     reference = next((r.reference for r in ok if r.reference), "")
     print(f"  quality           {mean([r.quality for r in ok])}" + (f"  vs {reference} reply" if reference else ""))
+    if args.judge_self_check:
+        # Two samples of the same unmasked prompt: anything under 100% is randomness, not the prompt.
+        same = sum(r.reply == r.reference_reply for r in ok if r.quality is not None)
+        print(f"  same text         {same}/{len(ok)} rows (the two samples matched exactly)")
+        below = [str(r.row) for r in ok if r.quality == 0]
+        if below:
+            print(f"  scored 0 on rows  {', '.join(below)}")
     unchanged = [r for r in ok if r.unchanged]
-    if reference == "unmasked" and unchanged:
+    if reference == "unmasked" and unchanged and not args.judge_self_check:
         changed = [r for r in ok if not r.unchanged]
         print(f"  quality (masked)  {mean([r.quality for r in changed])}  rows where masking changed the query")
         print(f"  unchanged         {len(unchanged)} rows (nothing masked; scored 1 without judging)")
     # Agreement only over rows a judge actually scored.
-    pairs = [r for r in ok if r.quality is not None and r.quality_compare is not None and not (r.unchanged and r.reference == "unmasked")]
+    pairs = [
+        r for r in ok
+        if r.quality is not None and r.quality_compare is not None
+        and (args.judge_self_check or not (r.unchanged and r.reference == "unmasked"))
+    ]
     if args.compare_judge:
         print(f"  quality (compare) {mean([r.quality_compare for r in ok])}  judge {args.compare_judge}")
         if pairs:
@@ -561,6 +577,12 @@ def main(args: argparse.Namespace) -> int:
         if args.rewrite == "llm":
             # Oracle keeps clear spans of the original text; a rewrite moves or drops them.
             sys.exit("--condition oracle doesn't apply to --rewrite llm")
+    if args.judge_self_check:
+        if args.router == "echo" or args.no_judge:
+            sys.exit("--judge-self-check needs replies and a judge: pass --router openai|ollama, not --no-judge")
+        if args.condition not in ("masked", "none") or args.reference != "unmasked":
+            sys.exit("--judge-self-check runs unmasked against the unmasked reply; drop --condition/--reference")
+        args.condition = "none"
     excluded = sum(i in NON_ENGLISH_ROWS for i, _ in rows)
     rows = [(i, r) for i, r in rows if i not in NON_ENGLISH_ROWS]
     judges = build_judges(args)
@@ -576,6 +598,8 @@ def main(args: argparse.Namespace) -> int:
         if args.rewrite == "llm":
             tag += f"-rw-{args.rewrite_preset}"
         name = args.condition if preset == "-" else f"{args.condition}-{tag}"
+        if args.judge_self_check:
+            name = "judge-self-check"
         _, model_label = build_router(args.router, args.reply_model, args.temperature)
         judged = f", judge {args.judge_model}" if judges else ", no judge"
         if judges and args.compare_judge:
@@ -619,6 +643,9 @@ if __name__ == "__main__":
     parser.add_argument("--compare-judge", help="second judge model; reports agreement with --judge-model")
     parser.add_argument("--judge-leakage", action="store_true", help="also judge leakage (one call per PII unit)")
     parser.add_argument("--no-judge", action="store_true", help="no judge calls at all")
+    parser.add_argument("--judge-self-check", action="store_true",
+                        help="send each unmasked prompt twice and judge the two replies against each other "
+                             "(should be ~100%%; the gap is randomness in the reply model and judge)")
     parser.add_argument("--limit", type=int, default=0, help="only rows 1..N (minus non-English ones)")
     parser.add_argument("-v", "--verbose", action="store_true", help="print every row")
     sys.exit(main(parser.parse_args()))

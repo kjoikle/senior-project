@@ -288,6 +288,14 @@ M-series laptop. Unmasked replies are then cached, so reruns only generate the m
 .venv/bin/python scripts/eval_pupa.py --router ollama --judge-model openai/gpt-4o-mini --limit 50
 ```
 
+To measure the noise floor first, `--judge-self-check` sends each unmasked prompt twice and judges
+the two replies against each other. Nothing differs but randomness, so it should read ~100%; a masked
+quality gap smaller than the shortfall here is noise.
+
+```sh
+.venv/bin/python scripts/eval_pupa.py --router ollama --judge-model openai/gpt-4o-mini --judge-self-check --limit 50 -v
+```
+
 Use this to compare changes ("did this preset or system prompt make quality better or worse?"). A
 7B model handles placeholders differently from a cloud model, so treat its numbers as relative, not
 as the quality the user would get. A local judge (`ollama_chat/qwen2.5:7b`) failed validation: it

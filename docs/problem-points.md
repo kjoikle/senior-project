@@ -41,7 +41,8 @@ points out that a masked item looks like the subject of the question.
   countries through, since they're far less identifying on their own. Combined with other details
   they may still narrow someone down, which is the risk analyzer's job to flag.
 - **Generalize instead of mask:** replace "Austin" with "a large city in Texas". Keeps some
-  usefulness but loses the specific answer, and needs a gazetteer or local model.
+  usefulness but loses the specific answer, and needs a gazetteer or local model. The LLM
+  rewriter is the natural place for it, as a system prompt variant (DET-19).
 - **Warn on likely degradation:** if a placeholder is the main subject of the question, show a
   notice before or after sending so the user can choose to unmask it.
 

@@ -4,9 +4,14 @@ The overview of open work on the privacy layer. This file holds the big items: i
 enhancements and ideas, each a few lines long. The granular, concrete gaps live in one file per
 layer and are linked from here.
 
-NEXT PRIORITY: fine tuning each segment to improve --> stretch goals (?)
+BIG PICTURE: fine tuning each segment to improve --> improve frontend + risk analysis --> stretch goals (?)
 
-CURRENT: working on LLM PII detector and rephrase modules
+CURRENT: testing new configs
+
+1. test other presidio backends (trf and gliner) on original config --> plan /Users/kaitlynoikle/.claude/plans/can-you-write-a-sequential-clarke.md
+2. test other module configs (detector + rephraser)
+
+- test variants of system prompts --> might be helpful to direct the LLM variants to consider topic/identifying
 
 - need to test them officially
 

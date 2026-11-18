@@ -22,6 +22,7 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 | DET-14 | LLM rewriter and detector see only the current message    | Medium   |
 | DET-15 | LLM mode makes the masking preview slow                   | Medium   |
 | DET-17 | The rewriter still drops values sometimes, reformats code | Medium   |
+| DET-19 | Rewriter prompt could generalize values, not only detail  | Medium   |
 | DET-16 | No check that the LLM rewrite kept the question           | Low      |
 | DET-18 | LLM detector entities not in the text are skipped silently | Low      |
 
@@ -178,6 +179,21 @@ workplace ("an ICU nurse at Yale New Haven" → "a nurse"), and it re-lays out i
 (`def f(x): return x+1` across lines, `x + 1`). A dropped value can't leak, but it changes the
 question (P-2). **Direction:** measure on PUPA with `--rewrite llm`; try a larger model, or skip
 rewording inside code blocks.
+
+### DET-19. Rewriter prompt could generalize values, not only descriptive detail
+
+`REWRITE_PROMPT` in `adapters/ollama_rewriter.py` copies places, organizations and dates through
+unchanged so `mask()` can turn them into placeholders. It only makes descriptive detail vaguer
+(job titles, ages). P-1's "generalize instead of mask" direction suggests a prompt variant that
+also coarsens identifying values the answer only needs roughly. For example, "I live in Austin"
+becomes "I live in a large city in Texas", and "I work at St. Mary's" becomes "I work at a hospital".
+A value the question is *about* would stay as it is. The provider then gets useful context instead
+of `[LOCATION_1]`, and the identifying value never leaves the machine. **Risks:** the model has to
+tell "identifies the user" from "subject of the question" (the same judgment P-1 is about), a coarse
+form can still narrow someone down ("a small town in Vermont"), and a generalized value isn't in the
+vault, so the reply can't restore it. **Direction:** try it as a rewrite preset and compare with
+the current prompt on PUPA (`--rewrite llm --judge-leakage`, `leak identifying` and
+`quality (masked)`).
 
 ### DET-6. No allow list configured
 
