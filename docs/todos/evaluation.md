@@ -32,7 +32,7 @@ Only smoke runs so far (up to 20 rows). Two baselines are missing:
 
 ### EVAL-3. Unit labels cover only 50 rows and are unreviewed
 
-`backend/scripts/pupa_unit_labels.json` labels the units of the first 50 rows (identifying, topic,
+`backend/scripts/pupa_unit_labels.json` labels the units of the first 50 English rows, 1–54 (identifying, topic,
 ambiguous, not_pii; rubric in [../evaluation.md](../evaluation.md)), which gives `leak identifying`,
 `topic masked` and the `oracle` condition. Left: a person reviews the labels (the 5 ambiguous ones
 first) and sets `checked`, and then the labels are extended to all 206 English rows.

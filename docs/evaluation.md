@@ -111,7 +111,7 @@ detector spans and PUPA's units don't line up ("the Administrative Department of
 
 PUPA counts every unit as private, including what the question is about: in "write a letter about
 the war in Sudan", "Sudan" counts as a leak. Masking such units hurts the answer and protects no one
-([P-1](problem-points.md)). So each unit in the first 50 rows has a label in
+([P-1](problem-points.md)). So each unit in the first 50 English rows (rows 1–54) has a label in
 `backend/scripts/pupa_unit_labels.json`, with a one-line reason. Claude labeled them by reading each
 row, and they haven't been reviewed by a person yet. To review one, edit its label and set
 `"checked": true`.
