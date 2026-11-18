@@ -1,0 +1,11 @@
+=== masked-trf-rw-standard ===
+  leak (match)      1.4%  (n=50)
+  leak identifying  3.2%  (n=22)
+  topic masked      100.0%  (n=26)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  leak (judge)      4.9%  (n=50)
+  quality           34.0%  (n=50)  vs unmasked reply
+  unrestored        7/50 rows
+  failed           0
+  time              1025s
+  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/masked-trf-rw-standard-20261117-220307.csv

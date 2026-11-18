@@ -1,0 +1,18 @@
+FORGOT TO LIMIT THIS ONE:
+
+`.venv/bin/python scripts/eval_pupa.py --detector presidio --preset trf --router openai`
+
+"  stopped after 60 of 206 rows"
+
+=== masked-trf ===
+"  leak (match)      8.3%  (n=60)"
+"  leak identifying  6.4%  (n=22)"
+"  topic masked      100.0%  (n=26)"
+"  ambiguous         0 units"," 0 leaked (review: ambiguous_* columns)"
+"  quality           43.3%  (n=60)  vs unmasked reply"
+"  quality (masked)  41.4%  (n=58)  rows where masking changed the query"
+"  unchanged         2 rows (nothing masked; scored 1 without judging)"
+"  unrestored        7/60 rows"
+"  failed           0"
+"  time              569s"
+"  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/masked-trf-20261117-215053.csv"

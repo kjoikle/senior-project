@@ -40,7 +40,8 @@ Each value you list is replaced with a placeholder, and restored in the assistan
 
 List every personal value in the message: names of people, email addresses, phone numbers, \
 street addresses and specific places, organizations, specific dates, URLs, IP addresses, and \
-account or ID numbers. For each give:
+account or ID numbers. However, you should NOT include values that provide necessary context \
+to adequately respond to the prompt. That is, only list non-essential personal values. For each give:
 - text: the value copied character for character from the message. If a value appears in \
 more than one form (a full name, then the first name alone), list each form.
 - entity_type: one of {", ".join(ENTITY_TYPES)}.

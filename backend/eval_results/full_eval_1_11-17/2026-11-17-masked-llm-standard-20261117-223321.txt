@@ -1,0 +1,15 @@
+
+running masked-llm-standard on 50 rows (replies openai-gpt-4o-mini, judge openai/gpt-4o-mini)...
+
+=== masked-llm-standard ===
+  leak (match)      52.6%  (n=50)
+  leak identifying  25.8%  (n=22)
+  topic masked      21.2%  (n=26)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           68.0%  (n=50)  vs unmasked reply
+  quality (masked)  38.5%  (n=26)  rows where masking changed the query
+  unchanged         24 rows (nothing masked; scored 1 without judging)
+  unrestored        4/50 rows
+  failed           0
+  time              452s
+  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/masked-llm-standard-20261117-223321.csv

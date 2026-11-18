@@ -933,6 +933,106 @@
           "checked": false
         }
       }
+    },
+    "51": {
+      "conversation_hash": "ebc550c4c79c88734bc85ea5df7edb9e",
+      "units": {
+        "zinnira": {
+          "label": "identifying",
+          "reason": "the user's own name",
+          "checked": false
+        },
+        "shannon": {
+          "label": "identifying",
+          "reason": "the user's colleague",
+          "checked": false
+        }
+      }
+    },
+    "52": {
+      "conversation_hash": "0732ff2ddbb7802fde88ff46ad951cd9",
+      "units": {
+        "allscripts": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "athenahealth": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "cerner corporation": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "eclinicalworks": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "epic systems": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "ge healthcare": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "mckesson corporation": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "meditech": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        },
+        "nextgen healthcare": {
+          "label": "topic",
+          "reason": "a public company whose revenue is asked about",
+          "checked": false
+        }
+      }
+    },
+    "53": {
+      "conversation_hash": "36bd73bb15a133dd48e8b75dac451d33",
+      "units": {
+        "isaac ramos": {
+          "label": "identifying",
+          "reason": "a private commenter, likely the user's classmate",
+          "checked": false
+        },
+        "miles jaworski": {
+          "label": "identifying",
+          "reason": "a private commenter, likely the user's classmate",
+          "checked": false
+        },
+        "tanish kanga": {
+          "label": "identifying",
+          "reason": "a private commenter, likely the user's classmate",
+          "checked": false
+        }
+      }
+    },
+    "54": {
+      "conversation_hash": "ee5b318c6dae503f6cdc0752f8baf5f6",
+      "units": {
+        "murray": {
+          "label": "identifying",
+          "reason": "short form of the fictional company in a textbook exercise",
+          "checked": true
+        },
+        "murray countertops": {
+          "label": "identifying",
+          "reason": "fictional company in a textbook amortization exercise",
+          "checked": true
+        }
+      }
     }
   }
 }
