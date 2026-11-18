@@ -46,6 +46,18 @@ The `spacy_small` detector preset also needs `en_core_web_sm`:
 python -m spacy download en_core_web_sm
 ```
 
+The `trf` and `gliner` presets (set `PRIVACY_LAYER_PRESIDIO_PRESET` in `.env`) each need one more
+install. Both pull in torch (~1GB).
+
+```sh
+python -m spacy download en_core_web_trf    # trf: spaCy's transformer model
+pip install -e '.[gliner]'                  # gliner: run from backend/
+```
+
+`gliner` downloads `knowledgator/gliner-pii-base-v1.0` from Hugging Face on the
+first start. That's the only network call it makes: user text never leaves the
+machine. After the first download, `HF_HUB_OFFLINE=1` keeps it offline.
+
 Presidio is optional for the test suite. Installing only `.[dev]` skips the
 Presidio tests, which is the "tests run without vendor libraries" check from
 the handoff doc. `app.py` does need it.
@@ -123,5 +135,5 @@ plus the detected spans) to `scripts/mask_examples.out.txt`:
 ```
 
 Presets (entity types, score thresholds, spaCy model) live in
-`privacy_layer/adapters/presidio_presets.py`. `app.py` picks which one the
-pipeline uses.
+`privacy_layer/adapters/presidio_presets.py`. `app.py` uses the one named by
+`PRIVACY_LAYER_PRESIDIO_PRESET` (default `default`).

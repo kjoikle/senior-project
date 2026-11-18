@@ -26,7 +26,9 @@ PRIVACY_LAYER_RISK picks the risk analyzer:
 Ollama being down doesn't stop startup: risk analysis only degrades.
 
 PRIVACY_LAYER_DETECTOR picks how PII is found:
-    presidio  (default) Presidio over spaCy, see adapters/presidio_presets.py
+    presidio  (default) Presidio: PRIVACY_LAYER_PRESIDIO_PRESET (default |
+              high_recall | spacy_small | trf | gliner, see
+              adapters/presidio_presets.py; trf and gliner need extra installs)
     llm       a local model via Ollama lists the values to mask (the LLM
               baseline): PRIVACY_LAYER_DETECTOR_PRESET (standard | small, see
               adapters/llm_presets.py). It only detects; it doesn't reword.
@@ -42,14 +44,15 @@ Both LLM parts use OLLAMA_BASE_URL. Ollama being down then fails every turn
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
+from typing import TypeVar
 
 from dotenv import load_dotenv
 
 from privacy_layer.adapters import llm_presets, presidio_presets, risk_presets
 from privacy_layer.adapters.fakes import EchoRouter, FakeRiskAnalyzer
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
-from privacy_layer.adapters.ollama_client import OllamaConfig
 from privacy_layer.adapters.ollama_detector import OllamaDetector
 from privacy_layer.adapters.ollama_rewriter import OllamaRewriter
 from privacy_layer.adapters.ollama_risk import OLLAMA_BASE_URL, OllamaRiskAnalyzer
@@ -60,6 +63,8 @@ from privacy_layer.api import create_app
 from privacy_layer.core.ports import Detector, Rewriter, RiskAnalyzer, Router
 from privacy_layer.pipeline import Pipeline
 from privacy_layer.steps.system_prompt import add_system_prompt
+
+T = TypeVar("T")
 
 DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 
@@ -80,10 +85,12 @@ def build_pipeline() -> Pipeline:
 def build_detector() -> Detector:
     kind = os.environ.get("PRIVACY_LAYER_DETECTOR", "presidio")
     if kind == "presidio":
-        return PresidioDetector(presidio_presets.DEFAULT)
+        return PresidioDetector(
+            _preset(presidio_presets.PRESETS, "PRIVACY_LAYER_PRESIDIO_PRESET", "default")
+        )
     if kind == "llm":
         return OllamaDetector(
-            _llm_preset("PRIVACY_LAYER_DETECTOR_PRESET"),
+            _preset(llm_presets.PRESETS, "PRIVACY_LAYER_DETECTOR_PRESET", "standard"),
             base_url=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL),
         )
     raise RuntimeError(f"Unknown PRIVACY_LAYER_DETECTOR: {kind!r}")
@@ -95,17 +102,18 @@ def build_rewriter() -> Rewriter | None:
         return None
     if kind == "llm":
         return OllamaRewriter(
-            _llm_preset("PRIVACY_LAYER_REWRITE_PRESET"),
+            _preset(llm_presets.PRESETS, "PRIVACY_LAYER_REWRITE_PRESET", "standard"),
             base_url=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL),
         )
     raise RuntimeError(f"Unknown PRIVACY_LAYER_REWRITE: {kind!r}")
 
 
-def _llm_preset(variable: str) -> OllamaConfig:
-    preset = os.environ.get(variable, "standard")
-    if preset not in llm_presets.PRESETS:
-        raise RuntimeError(f"Unknown {variable}: {preset!r}")
-    return llm_presets.PRESETS[preset]
+def _preset(presets: Mapping[str, T], variable: str, default: str) -> T:
+    """The preset named by `variable`, checked before anything loads a model."""
+    name = os.environ.get(variable, default)
+    if name not in presets:
+        raise RuntimeError(f"Unknown {variable}: {name!r}")
+    return presets[name]
 
 
 def build_router() -> Router:
@@ -130,11 +138,8 @@ def build_risk() -> RiskAnalyzer:
     if kind == "fake":
         return FakeRiskAnalyzer()
     if kind == "ollama":
-        preset = os.environ.get("PRIVACY_LAYER_RISK_PRESET", "standard")
-        if preset not in risk_presets.PRESETS:
-            raise RuntimeError(f"Unknown PRIVACY_LAYER_RISK_PRESET: {preset!r}")
         return OllamaRiskAnalyzer(
-            risk_presets.PRESETS[preset],
+            _preset(risk_presets.PRESETS, "PRIVACY_LAYER_RISK_PRESET", "standard"),
             base_url=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL),
         )
     raise RuntimeError(f"Unknown PRIVACY_LAYER_RISK: {kind!r}")

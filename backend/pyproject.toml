@@ -8,6 +8,9 @@ dependencies = ["pydantic>=2.6", "fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27
 dev = ["pytest>=8", "mypy>=1.10", "import-linter>=2.0", "httpx2"]
 # Also needs a spaCy model, downloaded separately (see README.md).
 presidio = ["presidio-analyzer>=2.2"]
+# The `gliner` Presidio preset (GLiNER zero-shot NER in place of spaCy's). Pulls in torch and
+# transformers; downloads the model from Hugging Face on first use (see README.md).
+gliner = ["presidio-analyzer[gliner]>=2.2.358"]
 # scripts/eval_pupa.py's judge. Pinned exactly: the judge's prompt text comes from DSPy's
 # formatting, so the version is part of the metric.
 eval = ["dspy==3.3.1"]
@@ -23,10 +26,11 @@ include = ["privacy_layer*"]
 strict = true
 plugins = ["pydantic.mypy"]
 
-# Presidio is an optional extra; without it, mypy still has to pass (handoff
-# definition of done). When installed, its shipped types are checked as usual.
+# Presidio (and huggingface_hub, from the gliner extra) are optional; without them,
+# mypy still has to pass (handoff definition of done). When installed, their
+# shipped types are checked as usual.
 [[tool.mypy.overrides]]
-module = ["presidio_analyzer", "presidio_analyzer.*"]
+module = ["presidio_analyzer", "presidio_analyzer.*", "huggingface_hub", "huggingface_hub.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

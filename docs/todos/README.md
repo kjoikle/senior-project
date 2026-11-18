@@ -119,7 +119,8 @@ Granular items: DET-3, DET-6, DET-9, DET-10, DET-11, DET-12, DET-13 in [detector
 
 Build a labeled evaluation set and measure precision and recall per entity type and preset, then
 use it to compare spaCy `lg`/`trf`, a transformers model, GLiNER and possibly a local LLM
-recognizer. The evaluation comes first; without it the comparison is guesswork.
+recognizer. The evaluation comes first; without it the comparison is guesswork. `trf` and `gliner`
+are already Presidio presets.
 
 Granular items: DET-4, DET-5 in [detector.md](detector.md).
 

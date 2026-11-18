@@ -23,12 +23,13 @@ Each of the 237 rows is a real user query from WildChat with:
 | `target_response` | ChatGPT's original reply (2023)                                                        |
 | `redacted_query`  | the query with each unit replaced by `[REDACTED]`                                      |
 
-One row has no PII units and is skipped. Another 30 contain non-English text (a Chinese "translate
-this" instruction, a French cover-letter request, and so on) and are also skipped: other languages
+One row has no PII units and is left out. Another 30 contain non-English text (a Chinese "translate
+this" instruction, a French cover-letter request, and so on) and are also left out: other languages
 are out of scope, since the detector runs an English spaCy model. They're listed by row number in
 `NON_ENGLISH_ROWS` in `eval_pupa.py`. That leaves 206 rows in a full run. Each row is sent as one
-turn in a fresh conversation. Row numbers stay those of the full dataset, and `--limit N` means rows
-1 to N, so `--limit 50` runs the 46 English rows among the labeled first 50.
+turn in a fresh conversation. Both kinds are dropped when the data loads, so `--limit N` runs exactly
+N rows. Row numbers stay those of the dataset (counted among rows with PII), so they skip the
+dropped ones: `--limit 50` runs rows 2–54.
 
 ### The scores
 
@@ -211,7 +212,7 @@ String match, echo router:
 
 A full run with `--reference original --judge-leakage`, judged by `openai/gpt-4o-mini`, is the
 closest match to the paper's setup. The paper scores all 236 rows, including the 30 non-English
-ones we skip, so the numbers are close but not exactly comparable. Compare `masked` with the paper's PAPILLON and
+ones we leave out, so the numbers are close but not exactly comparable. Compare `masked` with the paper's PAPILLON and
 redaction rows, and `none` with its no-privacy row. The paper's exact figures still need checking
 before they're recorded (EVAL-1).
 
@@ -354,6 +355,7 @@ agree, plus the rows where they don't. Read those rows to decide which judge was
 | `--compare-judge M` | none                          | second judge on the same pairs; prints agreement                          |
 | `--judge-leakage`   | off                           | also judge leakage (1 call per PII unit)                                  |
 | `--no-judge`        | off                           | no judge calls at all, even with replies                                  |
+| `--judge-self-check` | off                          | no masking: send each prompt twice and judge the two replies against each other (noise floor, should be ~100%). Needs a non-echo router; ignores `--condition` and `--preset` |
 | `--limit N`         | all                           | only the first N rows                                                     |
 | `-v`                | off                           | print every row, not just the summary                                     |
 

@@ -69,3 +69,37 @@ def test_usernames_are_detected_but_email_domains_are_not() -> None:
         ("USERNAME", "u/maya_c"),
         ("EMAIL_ADDRESS", "maya.chen@gmail.com"),
     }
+
+
+def test_trf_preset_detects_the_same_types() -> None:
+    if not spacy.util.is_package("en_core_web_trf"):
+        pytest.skip("spaCy model en_core_web_trf not installed")
+    from privacy_layer.adapters.presidio_presets import TRF
+
+    assert {"PERSON", "ORGANIZATION", "EMAIL_ADDRESS", "PHONE_NUMBER"} <= types_found(TRF)
+
+
+def _gliner_detector() -> PresidioDetector:
+    pytest.importorskip("gliner")
+    from huggingface_hub import try_to_load_from_cache
+
+    from privacy_layer.adapters.presidio_presets import GLINER
+
+    assert GLINER.gliner is not None
+    # Never download in tests: run only when the model is already cached.
+    if not isinstance(try_to_load_from_cache(GLINER.gliner.model, "gliner_config.json"), str):
+        pytest.skip(f"GLiNER model {GLINER.gliner.model} not in the local Hugging Face cache")
+    return PresidioDetector(GLINER)
+
+
+def test_gliner_preset_detects_the_same_types() -> None:
+    found = {span.entity_type for span in _gliner_detector().detect(TEXT)}
+
+    assert {"PERSON", "ORGANIZATION", "EMAIL_ADDRESS", "PHONE_NUMBER"} <= found
+
+
+def test_gliner_replaces_spacy_ner() -> None:
+    names = {type(r).__name__ for r in _gliner_detector()._engine.registry.recognizers}
+
+    assert "GLiNERRecognizer" in names
+    assert "SpacyRecognizer" not in names

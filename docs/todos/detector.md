@@ -15,7 +15,7 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 | DET-11 | Names that are also places are tagged LOCATION            | Medium   |
 | DET-3  | Street addresses detected inconsistently                  | Medium   |
 | DET-4  | Detection evaluation metrics                              | Medium   |
-| DET-5  | NER model comparison (spaCy lg vs transformers vs GLiNER) | Medium   |
+| DET-5  | Compare the NER presets (lg vs trf vs GLiNER) with evidence | Medium   |
 | DET-6  | No allow list configured                                  | Low      |
 | DET-7  | Hardcoded copy of Presidio's NLP config                   | Low      |
 | DET-8  | `SPACY_SMALL` preset needs an extra model download        | Low      |
@@ -149,13 +149,14 @@ Measure precision and recall of masking on a labeled dataset, per entity type an
 Presidio's `return_decision_process=True` and `Span.score` help with error analysis.
 **Status:** planned, out of scope for now.
 
-### DET-5. NER model comparison
+### DET-5. Compare the NER presets with evidence
 
-The model choice is undecided. Presets make swapping models a config change
-(`adapters/presidio_presets.py`), but only spaCy is implemented. Candidates: spaCy `lg` (current),
-`trf`, a transformers model (`presidio-analyzer[transformers]`), GLiNER (`[gliner]`), and possibly
-an LLM recognizer on local Ollama. `PresidioConfig` currently only takes a `spacy_model`, so other
-backends need a config field for the NLP engine. Depends on DET-4 for a fair comparison. Include
+The model choice is undecided. spaCy `lg` (`default`), spaCy `trf` (`trf`) and GLiNER (`gliner`) are
+now Presidio presets, selectable with `PRIVACY_LAYER_PRESIDIO_PRESET` or `--preset`. A first
+no-judge PUPA run is in `docs/results.md`; the comparison itself is still open. Left to do: tune the
+`gliner` thresholds (GLiNER 0.4, Presidio 0.5 are starting points), decide whether a plain
+transformers model (`presidio-analyzer[transformers]`) is worth a preset, and pick a default.
+Depends on DET-4 for a fair comparison. Include
 names that are also common words in the comparison: they're `lg`'s clearest weak spot (DET-9).
 
 ### DET-14. LLM rewriter and LLM detector see only the current message
@@ -214,7 +215,8 @@ won't follow. There's a TODO in the code.
 ### DET-8. `SPACY_SMALL` preset needs an extra model download
 
 The preset fails at startup unless `en_core_web_sm` is installed. This is documented in
-`backend/README.md`. The same will apply to any future model presets.
+`backend/README.md`. The same applies to `trf` (`en_core_web_trf`) and `gliner` (the
+`[gliner]` extra plus a model download on first start).
 
 ### DET-16. No check that the LLM rewrite kept the question
 

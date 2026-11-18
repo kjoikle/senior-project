@@ -465,7 +465,7 @@ def _show(tag: str, r: RowResult) -> None:
 
 
 def summarize(
-    name: str, results: list[RowResult], skipped: int, excluded: int, seconds: float, args: argparse.Namespace
+    name: str, results: list[RowResult], seconds: float, args: argparse.Namespace
 ) -> None:
     ok = [r for r in results if not r.error]
 
@@ -517,8 +517,6 @@ def summarize(
         print(f"  unparsed answers  {sum(r.unparsed for r in ok)} (scored as no)")
     if args.router != "echo":
         print(f"  unrestored        {sum(bool(r.unrestored) for r in ok)}/{len(ok)} rows")
-    print(f"  skipped (no PII)  {skipped}")
-    print(f"  skipped (lang)    {excluded} (non-English rows, out of scope)")
     print(f"  failed           {len(results) - len(ok)}")
     print(f"  time              {seconds:.0f}s")
 
@@ -563,12 +561,17 @@ def build_judges(args: argparse.Namespace) -> Judges | None:
 
 def main(args: argparse.Namespace) -> int:
     all_rows = load_rows()
-    # PAPILLON drops rows without PII units (synthesize_tvt); we count them instead.
-    # Numbered before any filtering, so a row keeps its number (labels and NON_ENGLISH_ROWS use it).
-    rows = list(enumerate((r for r in all_rows if r["pii_units"].strip()), 1))
-    skipped = len(all_rows) - len(rows)
+    # PAPILLON drops rows without PII units (synthesize_tvt), and other languages are out of scope.
+    # Numbered among rows with PII before dropping non-English ones, so a row keeps its number
+    # (labels and NON_ENGLISH_ROWS use it). Both are dropped before --limit, so it counts rows run.
+    with_pii = list(enumerate((r for r in all_rows if r["pii_units"].strip()), 1))
+    rows = [(i, r) for i, r in with_pii if i not in NON_ENGLISH_ROWS]
+    print(
+        f"PUPA: {len(rows)} rows ({len(all_rows) - len(with_pii)} without PII and "
+        f"{len(with_pii) - len(rows)} non-English left out)"
+    )
     if args.limit:
-        rows = rows[: args.limit]  # the first N row numbers, before non-English rows are dropped
+        rows = rows[: args.limit]
     labels = load_labels()
     if args.condition == "oracle":
         if not labels:
@@ -583,8 +586,6 @@ def main(args: argparse.Namespace) -> int:
         if args.condition not in ("masked", "none") or args.reference != "unmasked":
             sys.exit("--judge-self-check runs unmasked against the unmasked reply; drop --condition/--reference")
         args.condition = "none"
-    excluded = sum(i in NON_ENGLISH_ROWS for i, _ in rows)
-    rows = [(i, r) for i, r in rows if i not in NON_ENGLISH_ROWS]
     judges = build_judges(args)
 
     known = llm_presets.PRESETS if args.detector == "llm" else presidio_presets.PRESETS
@@ -616,7 +617,7 @@ def main(args: argparse.Namespace) -> int:
             print(f"\n  stopped after {len(results)} of {len(rows)} rows")
         finally:
             log.close()
-        summarize(name, results, skipped, excluded, time.perf_counter() - start, args)
+        summarize(name, results, time.perf_counter() - start, args)
         print(f"  results           {log.path}")
         if stopped:
             break
@@ -646,6 +647,6 @@ if __name__ == "__main__":
     parser.add_argument("--judge-self-check", action="store_true",
                         help="send each unmasked prompt twice and judge the two replies against each other "
                              "(should be ~100%%; the gap is randomness in the reply model and judge)")
-    parser.add_argument("--limit", type=int, default=0, help="only rows 1..N (minus non-English ones)")
+    parser.add_argument("--limit", type=int, default=0, help="only the first N rows (non-English and no-PII rows are already left out)")
     parser.add_argument("-v", "--verbose", action="store_true", help="print every row")
     sys.exit(main(parser.parse_args()))

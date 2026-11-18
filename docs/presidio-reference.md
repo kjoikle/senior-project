@@ -151,9 +151,9 @@ on partial overlaps we mask the union instead of splitting it, so no fragment is
 
 | File | Role |
 |---|---|
-| `adapters/presidio_detector.py` | `PresidioConfig` (frozen dataclass) and `PresidioDetector(config)` |
-| `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, plus a `PRESETS` dict |
-| `app.py` | Picks the live preset: `PresidioDetector(presidio_presets.DEFAULT)` |
+| `adapters/presidio_detector.py` | `PresidioConfig` and `GlinerConfig` (frozen dataclasses) and `PresidioDetector(config)` |
+| `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, `TRF`, `GLINER`, plus a `PRESETS` dict |
+| `app.py` | Picks the live preset by name from `PRIVACY_LAYER_PRESIDIO_PRESET` (default `default`); an unknown name fails startup |
 | `steps/masking.py` | Re-masking of known vault spellings, overlap merging, placeholder substitution via `Vault` |
 | `try_mask.py` | Dev CLI: `python -m privacy_layer.try_mask [--preset NAME] "text"` |
 | `scripts/fix_examples.py` | Multi-turn cases with PASS/FAIL checks, one shared vault per case |
@@ -164,6 +164,8 @@ on partial overlaps we mask the union instead of splitting it, so no fragment is
 - `thresholds`: per-entity overrides
 - `allow_list`: strings never masked
 - `spacy_model`
+- `gliner`: optional `GlinerConfig(model, labels, threshold)`. When set, GLiNER replaces spaCy's NER
+  recognizer (see below)
 
 **Behavior:**
 - `detect()` calls `analyze()` with the lowest configured threshold, then filters each result
@@ -174,6 +176,11 @@ on partial overlaps we mask the union instead of splitting it, so no fragment is
   hardcoded in `_nlp_configuration()`. The TODO there notes loading Presidio's YAML instead.
   `model_to_presidio_entity_mapping` in that config translates spaCy labels (GPE, NORP, ORG…) into
   Presidio entity types.
+- With `gliner` set, `__init__` removes `SpacyRecognizer` from the registry and adds Presidio's
+  `GLiNERRecognizer` (`entity_mapping` = `labels`, GLiNER label text → Presidio type). The spaCy
+  model still loads, because the pattern recognizers' context words need its tokens and lemmas.
+  GLiNER's own `threshold` applies first, then `PresidioConfig`'s thresholds. GLiNER splits text
+  into 250-character chunks internally.
 
 **`DEFAULT` preset:**
 - Entities: PERSON, LOCATION, ORGANIZATION, NRP, EMAIL_ADDRESS, PHONE_NUMBER, URL, IP_ADDRESS,
@@ -190,6 +197,15 @@ on partial overlaps we mask the union instead of splitting it, so no fragment is
 Hi, I'm [PERSON_1]. I work night shifts at [ORGANIZATION_1] in [LOCATION_1].
 Email [EMAIL_ADDRESS_1], call [PHONE_NUMBER_1]. I'm [NRP_1].
 ```
+
+**Model presets** (DET-5):
+- `trf`: `DEFAULT` on `en_core_web_trf` (RoBERTa). Same labels, so same mapping. Needs
+  `python -m spacy download en_core_web_trf`.
+- `gliner`: `DEFAULT` with `knowledgator/gliner-pii-base-v1.0` as the NER source. Labels follow the
+  model card's wording ("name", "location city", "location street", ...), plus zero-shot
+  "organization", "company", "nationality", "religion", "political group". GLiNER threshold 0.4.
+  "first name"/"last name" are left out: they split "Maya Chen" into two placeholders. Needs the
+  `[gliner]` extra; the model downloads from Hugging Face on first start.
 
 **Decisions:** English only. Model choice stays configurable per preset, for a later comparison.
 Evaluation metrics are deferred (DET-4).

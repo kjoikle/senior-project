@@ -16,6 +16,12 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-17: spaCy trf and GLiNER as Presidio presets; `PRIVACY_LAYER_PRESIDIO_PRESET`
+**Issue/test:** DET-5 needs NER backends to compare, and `app.py` hard-coded the `default` preset.
+**Decision/result:** `trf` (spaCy transformer) and `gliner` (GLiNER replaces `SpacyRecognizer`, regex
+recognizers unchanged) presets, picked by a new `PRIVACY_LAYER_PRESIDIO_PRESET`. It's separate from
+`PRIVACY_LAYER_DETECTOR_PRESET` because that one names LLM presets and is often already set.
+
 ## 2026-11-17: Split the LLM baseline into a rewriter and an LLM detector
 **Issue/test:** One Ollama call both reworded and listed PII, so an eval couldn't tell the two effects
 apart, and the combined prompt made qwen2.5:7b delete names ("hello my name is kaitlyn oikle" → "hello").

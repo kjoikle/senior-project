@@ -1,4 +1,5 @@
-"""Detector backed by presidio-analyzer (spaCy NER plus pattern recognizers)."""
+"""Detector backed by presidio-analyzer: an NER model (spaCy, or GLiNER when
+configured) plus pattern recognizers."""
 
 from __future__ import annotations
 
@@ -7,6 +8,7 @@ from dataclasses import dataclass, field
 
 from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
 from presidio_analyzer.nlp_engine import NlpEngineProvider
+from presidio_analyzer.predefined_recognizers import GLiNERRecognizer
 
 from privacy_layer.core.types import Span
 
@@ -76,11 +78,27 @@ def _nlp_configuration(spacy_model: str) -> dict[str, object]:
 
 
 @dataclass(frozen=True)
+class GlinerConfig:
+    """GLiNER zero-shot NER in place of spaCy's NER recognizer.
+
+    `labels` maps the label text GLiNER is prompted with to a Presidio entity
+    type. `threshold` is GLiNER's own cut-off; PresidioConfig's thresholds
+    apply after it.
+    """
+
+    model: str  # Hugging Face repo id
+    labels: Mapping[str, str]
+    threshold: float = 0.3
+
+
+@dataclass(frozen=True)
 class PresidioConfig:
     """One detector setup. Named setups live in presidio_presets.py.
 
     `thresholds` overrides `threshold` per entity type. `allow_list` holds
-    strings never to mask.
+    strings never to mask. `gliner`, when set, replaces spaCy's NER recognizer;
+    the spaCy model still loads, since the pattern recognizers' context words
+    need its tokens and lemmas.
     """
 
     entities: Sequence[str]
@@ -88,19 +106,31 @@ class PresidioConfig:
     thresholds: Mapping[str, float] = field(default_factory=dict)
     allow_list: Sequence[str] = ()
     spacy_model: str = "en_core_web_lg"
+    gliner: GlinerConfig | None = None
 
 
 class PresidioDetector:
     """Finds the configured entity types, keeping results at or above their threshold.
 
-    Building the engine loads the spaCy model, so construct once at startup; a
-    missing model or an unknown entity name fails there rather than per request.
+    Building the engine loads the spaCy model (and the GLiNER model if
+    configured), so construct once at startup; a missing model or an unknown
+    entity name fails there rather than per request.
     """
 
     def __init__(self, config: PresidioConfig) -> None:
         nlp_engine = NlpEngineProvider(nlp_configuration=_nlp_configuration(config.spacy_model)).create_engine()
         self._engine = AnalyzerEngine(nlp_engine=nlp_engine, supported_languages=[LANGUAGE])
         self._engine.registry.add_recognizer(_username_recognizer())
+        if config.gliner is not None:
+            self._engine.registry.remove_recognizer("SpacyRecognizer")
+            self._engine.registry.add_recognizer(
+                GLiNERRecognizer(
+                    entity_mapping=dict(config.gliner.labels),
+                    model_name=config.gliner.model,
+                    threshold=config.gliner.threshold,
+                    supported_language=LANGUAGE,
+                )
+            )
 
         unknown = set(config.entities) - set(self._engine.get_supported_entities(LANGUAGE))
         if unknown:

@@ -1,0 +1,11 @@
+=== masked-gliner ===
+  leak (match)      30.0%  (n=46)
+  leak identifying  22.5%  (n=22)
+  topic masked      69.9%  (n=26)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           -
+  skipped (no PII)  1
+  skipped (lang)    4 (non-English rows, out of scope)
+  failed           0
+  time              10s
+  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/masked-gliner-20261117-204512.csv

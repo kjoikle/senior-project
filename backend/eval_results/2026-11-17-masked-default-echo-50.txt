@@ -1,0 +1,11 @@
+=== masked-default ===
+  leak (match)      19.9%  (n=46)
+  leak identifying  18.6%  (n=22)
+  topic masked      85.3%  (n=26)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           -
+  skipped (no PII)  1
+  skipped (lang)    4 (non-English rows, out of scope)
+  failed           0
+  time              1s
+  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/masked-default-20261117-204507.csv
