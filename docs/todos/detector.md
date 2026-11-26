@@ -201,7 +201,7 @@ and 10.9% (resume employers, an employer's customers). Try a rule instead, like 
 rule: a message that is only a lookup of a name ("who is X", "describe the person X") keeps X clear.
 
 **Direction:** try the lookup rule above. Then sweep the threshold from the `decisions` column (it records
-p(mask) per spelling) and try the `wald` preset. Batching spellings leaked badly (15 identifying
+p(mask) per spelling). The `wald` preset was tried and rejected (27% identifying leaks, see the devlog). Batching spellings leaked badly (15 identifying
 units on 7 rows, against 2 one at a time), so keep `batch_size=1` unless a model handles lists.
 
 ### DET-14. LLM rewriter and LLM detector see only the current message

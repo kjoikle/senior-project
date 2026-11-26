@@ -94,6 +94,7 @@ class DecisionConfig:
     num_ctx: int = 8192
     top_logprobs: int = 8
     batch_size: int = 1  # most spellings per request; 0 asks them all at once. Above 1 leaks more
+    think: bool | None = None  # Ollama's think flag; False for thinking models. None: not sent
 
 
 @dataclass(frozen=True)
@@ -169,6 +170,7 @@ class DecisionDetector:
             timeout=self.config.timeout,
             num_ctx=self.config.num_ctx,
             top_logprobs=self.config.top_logprobs,
+            think=self.config.think,
             transport=self._transport,
         )
         answers = [content.get(key) for key in keys]

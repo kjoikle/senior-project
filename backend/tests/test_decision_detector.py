@@ -240,3 +240,24 @@ def test_only_bare_domain_urls_are_asked(url: str, asked: bool) -> None:
 
     assert len(requests) == int(asked)
     assert masked_values(text, spans) == ([] if asked else [url])
+
+
+def test_think_is_sent_only_when_set() -> None:
+    bodies = []
+    for think in (None, False):
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return reply({"w1": "topic_only", "w2": "topic_only"})
+
+        DecisionDetector(
+            FINDER,
+            DecisionConfig(model="m", batch_size=0, think=think),
+            base_url="http://ollama.test/",
+            transport=httpx.MockTransport(handler),
+        ).detect(TEXT)
+        bodies.append(json.loads(requests[0].content))
+
+    assert "think" not in bodies[0]
+    assert bodies[1]["think"] is False

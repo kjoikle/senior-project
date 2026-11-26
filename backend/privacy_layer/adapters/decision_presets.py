@@ -16,9 +16,13 @@ STANDARD = DecisionConfig(model="qwen2.5:7b")
 # almost everything). Kept for comparison.
 SMALL = DecisionConfig(model="qwen2.5:3b")
 
-# The challenger from the plan: a Qwen3.5-4B decision tune, ~3GB at Q4. Unverified;
-# pull with: ollama pull hf.co/org2ai/Wald-4B-GGUF
-WALD = DecisionConfig(model="hf.co/org2ai/Wald-4B-GGUF")
+# The challenger from the plan: a Qwen3.5-4B decision tune, 3.4GB at Q4. Rejected: on the first
+# 50 PUPA rows it kept most of the user's details clear (27% identifying leaks vs. 6.5% for
+# STANDARD), at the same speed. Kept for comparison.
+# Pull with: ollama pull hf.co/org2ai/Wald-4B-GGUF
+# A thinking model: with thinking on, it writes ~100 tokens of reasoning before the JSON,
+# which come first in the logprobs and slow every request. So thinking is off.
+WALD = DecisionConfig(model="hf.co/org2ai/Wald-4B-GGUF", think=False)
 
 PRESETS = {
     "standard": STANDARD,

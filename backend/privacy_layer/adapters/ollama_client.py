@@ -113,16 +113,21 @@ def ollama_chat_logprobs_sync(
     timeout: float,
     num_ctx: int,
     top_logprobs: int,
+    think: bool | None = None,
     transport: httpx.BaseTransport | None = None,
 ) -> tuple[dict[str, Any], list[TokenLogprob]]:
     """A blocking call with a raw JSON schema that also returns per-token logprobs.
 
     Returns the parsed JSON object and the tokens. The token list is empty when
     the server sends no logprobs (older Ollama), so callers must work without it.
+    `think` is sent only when set: False stops a thinking model from reasoning
+    before the answer (its tokens would come first in the logprobs).
     """
     body = _body(model, system, user, schema, num_ctx)
     body["logprobs"] = True
     body["top_logprobs"] = top_logprobs
+    if think is not None:
+        body["think"] = think
     response = _post_sync(url, body, timeout, transport)
     if response.status_code != 200:
         raise RuntimeError(f"Ollama returned HTTP {response.status_code}")

@@ -16,6 +16,13 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-26: Wald-4B rejected as the decision model
+**Issue/test:** can a 4B decision tune (`wald`, Qwen3.5) replace qwen2.5:7b? With thinking on, it reasoned
+before the JSON, so logprobs didn't line up; we added `think=False` to its preset. 50 PUPA rows, echo.
+**Decision/result:** rejected. Identifying leaks were 27% (7b: 6.5%), with topics masked at 21% (7b: 54%); it kept
+resume employers, schools and towns clear. The speed was the same (0.47 s per word, 1.3 s per message).
+qwen2.5:7b stays the default.
+
 ## 2026-11-26: rubric: an applied-to company and a looked-up name are topic
 **Issue/test:** EVAL-3 review of rows 6, 12, 15 and 38, the topic losses left in the decision run.
 **Decision/result:** the benchmark is whether masking makes the prompt useless. A company the user
