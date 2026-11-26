@@ -30,7 +30,7 @@ Conditions:
   oracle            masked, but spans overlapping a "topic" unit are kept clear: the quality a
                     layer would get if it always knew what the question is about (labeled rows only)
 
-Detectors (--detector): presidio (default; --preset from adapters/presidio_presets.py) or llm, the
+Detectors (--detector): presidio (default; --preset from adapters/presidio_presets.py, default trf) or llm, the
 LLM baseline: a local Ollama model lists the values to mask (--preset from adapters/llm_presets.py,
 default standard). Result names then read e.g. masked-llm-standard.
 
@@ -592,7 +592,7 @@ def main(args: argparse.Namespace) -> int:
     unknown = [p for p in args.preset if p not in known]
     if unknown:
         sys.exit(f"unknown --preset for --detector {args.detector}: {', '.join(unknown)} (choose from {', '.join(sorted(known))})")
-    default_preset = "standard" if args.detector == "llm" else "default"
+    default_preset = "standard" if args.detector == "llm" else "trf"
     presets = ["-"] if args.condition in UNMASKED else (args.preset or [default_preset])
     for preset in presets:
         tag = f"llm-{preset}" if args.detector == "llm" else preset

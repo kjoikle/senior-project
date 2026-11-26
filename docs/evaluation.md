@@ -247,7 +247,7 @@ All commands run from `backend/`.
 
 ```sh
 .venv/bin/pip install -e '.[dev,presidio,eval]'    # eval = DSPy 3.3.1, for the judge
-.venv/bin/python -m spacy download en_core_web_lg   # if not already installed
+.venv/bin/python -m spacy download en_core_web_trf  # the default preset, if not already installed
 ```
 
 - The dataset downloads itself on the first run into `backend/scripts/data/` (gitignored), pinned

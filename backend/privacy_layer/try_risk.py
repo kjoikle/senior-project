@@ -55,7 +55,7 @@ def main(texts: list[str], presets: list[str], models: list[str], infer: bool) -
     if not infer and len(texts) != 1:
         print("give exactly one text, or use --infer for a conversation", file=sys.stderr)
         return 2
-    detector = PresidioDetector(presidio_presets.DEFAULT)
+    detector = PresidioDetector(presidio_presets.TRF)
     vault = Vault()
     masked = [mask(text, detector, vault) for text in texts]
     for m in masked:

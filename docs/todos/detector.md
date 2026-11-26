@@ -3,7 +3,7 @@
 Granular items for `adapters/presidio_detector.py` and `adapters/presidio_presets.py`, and the LLM
 detector and rewriter (`adapters/ollama_detector.py`, `adapters/ollama_rewriter.py`). Severity
 levels and conventions are in [README.md](README.md). Initiatives: Tune the Presidio detector
-(DET-3, 6, 9, 10, 11, 12, 13) and Choose the NER model with evidence (DET-4, 5). Presidio behavior notes are in
+(DET-3, 6, 9, 10, 11, 12, 13) and Choose the NER model with evidence (DET-4). Presidio behavior notes are in
 [presidio-reference.md](../presidio-reference.md).
 
 | ID     | Item                                                      | Severity |
@@ -11,15 +11,14 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 | DET-9  | Names that are also common words are not detected         | High     |
 | DET-12 | Names in unusual case are not detected                    | High     |
 | DET-13 | Company names in resumes and emails are missed            | High     |
-| DET-20 | GLiNER is also prompted with the regex entity names       | High     |
 | DET-10 | Spans swallow neighboring capitalized words               | Medium   |
 | DET-11 | Names that are also places are tagged LOCATION            | Medium   |
 | DET-3  | Street addresses detected inconsistently                  | Medium   |
 | DET-4  | Detection evaluation metrics                              | Medium   |
-| DET-5  | Compare the NER presets (lg vs trf vs GLiNER) with evidence | Medium   |
 | DET-21 | Phone recognizer matches date ranges in resumes            | Medium   |
 | DET-22 | GLiNER masks generic nouns and word fragments              | Medium   |
 | DET-6  | No allow list configured                                  | Low      |
+| DET-20 | GLiNER is also prompted with the regex entity names       | Low      |
 | DET-7  | Hardcoded copy of Presidio's NLP config                   | Low      |
 | DET-8  | `SPACY_SMALL` preset needs an extra model download        | Low      |
 | DET-14 | LLM rewriter and detector see only the current message    | Medium   |
@@ -62,10 +61,8 @@ or "Hope" as PERSON. Vault re-masking only helps once a name has been caught in 
    false positives. That's a tiny sample, and the names list has to keep out other proper nouns
    ("Saturday"). Measure it with DET-4 before relying on it. Lives in `adapters/`, like the
    USERNAME recognizer.
-2. **A stronger NER model** (DET-5): spaCy `trf`, a transformers model or GLiNER. These use more
-   context and are the likeliest fix for the ambiguous cases ("Will and Hope said…"). They need
-   torch and a 0.5–1.5 GB model, so try them in a separate venv first. Compare on the same
-   sentences plus the DET-4 set.
+2. **A stronger NER model:** spaCy `trf` is now the chosen model (devlog 2026-11-26). Check how
+   many of the sentences above it catches before building the recognizer.
 3. **Last resort:** an LLM recognizer on local Ollama. It's the best at real ambiguity ("Will you…"
    vs "Will said…") but adds latency to every turn.
 
@@ -108,21 +105,10 @@ the PUPA eval the user's past employers in resumes leaked in rows 20 ("ICS Learn
 
 Employers, schools and clients are among the most identifying details in a resume or cover letter,
 the most common PUPA category.
-**Direction:** first measure a stronger NER model (DET-5) on the PUPA labeled rows, since this is a
+**Direction:** first check which of these rows `trf` (the chosen NER model) still misses, since this is a
 recall problem. Then consider an ORGANIZATION recognizer for capitalized runs followed by corporate
 suffixes (Inc, Ltd, LLC, Co., Group, Solutions) or after context words ("work at", "intern at",
 "employed by"). Track it with `leak identifying` on the PUPA labels.
-
-### DET-20. GLiNER is also prompted with the regex entity names
-
-Presidio's `GLiNERRecognizer.analyze()` adds every requested entity type not in `entity_mapping`
-to GLiNER's label list as raw text (`__create_input_labels`). So the `gliner` presets also prompt
-GLiNER with "EMAIL_ADDRESS", "PHONE_NUMBER", "US_DRIVER_LICENSE", "URL" and the rest of `DEFAULT`'s
-regex types. In the 50-row PUPA run, `gliner_low` masked "apply by email" as EMAIL_ADDRESS, "via the
-phone" as PHONE_NUMBER, "URL link" as URL and "PCI, PII, HIPAA, GDPR" as US_DRIVER_LICENSE. The
-extra labels also compete with the real ones under `flat_ner`. This skews every `gliner` and
-`gliner_low` result so far. Fix: in `PresidioDetector`, subclass the recognizer so `analyze()`
-passes on only the entity types in `GlinerConfig.labels`, then rerun the comparison.
 
 ## Medium
 
@@ -172,23 +158,13 @@ cases (Georgia, Paris, Austin, Florence). The user-side fix is PIPE-14.
 spaCy's LOCATION catches cities and countries, but often not "412 Alder St, Apt 3B". The
 frontend mock data assumes addresses are masked.
 **Direction:** a custom regex `PatternRecognizer` for US street addresses, or a model that labels
-addresses (see DET-5).
+addresses.
 
 ### DET-4. Detection evaluation metrics
 
 Measure precision and recall of masking on a labeled dataset, per entity type and per preset.
 Presidio's `return_decision_process=True` and `Span.score` help with error analysis.
 **Status:** planned, out of scope for now.
-
-### DET-5. Compare the NER presets with evidence
-
-The model choice is undecided. spaCy `lg` (`default`), spaCy `trf` (`trf`) and GLiNER (`gliner`) are
-now Presidio presets, selectable with `PRIVACY_LAYER_PRESIDIO_PRESET` or `--preset`. A first
-no-judge PUPA run is in `docs/results.md`; the comparison itself is still open. Left to do: compare
-`gliner_low` (the model card's 0.3) with `gliner` (effectively 0.5) and tune from there, decide whether a plain
-transformers model (`presidio-analyzer[transformers]`) is worth a preset, and pick a default.
-Depends on DET-4 for a fair comparison. Include
-names that are also common words in the comparison: they're `lg`'s clearest weak spot (DET-9).
 
 ### DET-14. LLM rewriter and LLM detector see only the current message
 
@@ -226,6 +202,17 @@ form can still narrow someone down ("a small town in Vermont"), and a generalize
 vault, so the reply can't restore it. **Direction:** try it as a rewrite preset and compare with
 the current prompt on PUPA (`--rewrite llm --judge-leakage`, `leak identifying` and
 `quality (masked)`).
+
+### DET-20. GLiNER is also prompted with the regex entity names
+
+Presidio's `GLiNERRecognizer.analyze()` adds every requested entity type not in `entity_mapping`
+to GLiNER's label list as raw text (`__create_input_labels`). So the `gliner` presets also prompt
+GLiNER with "EMAIL_ADDRESS", "PHONE_NUMBER", "US_DRIVER_LICENSE", "URL" and the rest of `DEFAULT`'s
+regex types. In the 50-row PUPA run, `gliner_low` masked "apply by email" as EMAIL_ADDRESS, "via the
+phone" as PHONE_NUMBER, "URL link" as URL and "PCI, PII, HIPAA, GDPR" as US_DRIVER_LICENSE. The
+extra labels also compete with the real ones under `flat_ner`. This skewed every `gliner` and
+`gliner_low` result. Low now that `trf` is the chosen NER model; fix it before any GLiNER rerun. Fix: in `PresidioDetector`, subclass the recognizer so `analyze()`
+passes on only the entity types in `GlinerConfig.labels`, then rerun the comparison.
 
 ### DET-6. No allow list configured
 

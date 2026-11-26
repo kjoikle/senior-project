@@ -35,7 +35,8 @@ Backend (run from `backend/`, Python 3.11+, venv at `backend/.venv`):
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
-.venv/bin/python -m spacy download en_core_web_lg      # model is NOT a pip dependency
+.venv/bin/python -m spacy download en_core_web_trf     # models are NOT pip dependencies; trf is the default preset
+.venv/bin/python -m spacy download en_core_web_lg      # backs the `default` preset and the Presidio tests
 
 .venv/bin/pytest                                         # all tests
 .venv/bin/pytest tests/test_masking.py::test_longest_overlapping_span_wins   # single test
@@ -123,8 +124,8 @@ and never leaves the backend (never sent to the UI or the router).
 
 **Detection** is `adapters/presidio_detector.py::PresidioDetector(PresidioConfig)`. Named configs
 (entity set, global and per-entity score thresholds, spaCy model) live in
-`adapters/presidio_presets.py`, and `app.py` picks one by `PRIVACY_LAYER_PRESIDIO_PRESET`: `default`,
-`high_recall`, `spacy_small`, `trf` (spaCy transformer), `gliner` (`GlinerConfig`: GLiNER replaces
+`adapters/presidio_presets.py`, and `app.py` picks one by `PRIVACY_LAYER_PRESIDIO_PRESET`: `trf`
+(spaCy transformer, the default and the chosen model), `default` (spaCy `lg`), `high_recall`, `spacy_small`, `gliner` (`GlinerConfig`: GLiNER replaces
 spaCy's NER recognizer; needs the `[gliner]` extra) or `gliner_low` (the same at the model card's 0.3 threshold). Overlapping spans are resolved in `mask()`,
 not the adapter, so the rule applies to every `Detector`. Presidio behavior notes are in
 `docs/presidio-reference.md`.
@@ -161,7 +162,7 @@ Build-order steps are in `docs/handoff.md`:
   is in `docs/todos/risk.md`.
 - **The LLM baseline** is two independent switches, both local models over Ollama with presets in
   `adapters/llm_presets.py`:
-  - `PRIVACY_LAYER_DETECTOR`: `presidio` (default, preset `PRIVACY_LAYER_PRESIDIO_PRESET`) or `llm` (`adapters/ollama_detector.py`, behind
+  - `PRIVACY_LAYER_DETECTOR`: `presidio` (default, preset `PRIVACY_LAYER_PRESIDIO_PRESET`, default `trf`) or `llm` (`adapters/ollama_detector.py`, behind
     `Detector`, preset `PRIVACY_LAYER_DETECTOR_PRESET`). It lists values, which become spans by
     whole-word match (`core/text.py::find_whole_word`).
   - `PRIVACY_LAYER_REWRITE`: `off` (default) or `llm` (`adapters/ollama_rewriter.py`, the optional

@@ -8,8 +8,7 @@ BIG PICTURE: fine tuning each segment to improve --> improve frontend + risk ana
 
 CURRENT: testing new configs
 
-1. test other presidio backends (trf and gliner) on original config --> plan /Users/kaitlynoikle/.claude/plans/can-you-write-a-sequential-clarke.md
-2. test other module configs (detector + rephraser)
+1. test other module configs (detector + rephraser)
 
 - test variants of system prompts --> might be helpful to direct the LLM variants to consider topic/identifying
 
@@ -68,7 +67,7 @@ Severity applies to granular items.
 | [User-controlled masking](#user-controlled-masking)                               | Active  | PIPE-12, 13, 14, UI-6, 7, 9 |
 | [Harden masking and the vault](#harden-masking-and-the-vault)                     | Active  | MASK-4, 6–12                |
 | [Tune the Presidio detector](#tune-the-presidio-detector)                         | Active  | DET-3, 6, 9, 10, 11, 12, 13 |
-| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4, DET-5                |
+| [Choose the NER model with evidence](#choose-the-ner-model-with-evidence)         | Planned | DET-4                       |
 | [Routing](#routing)                                                               | Active  | PIPE-7, 8, 10               |
 | [Risk analysis and inferences](#risk-analysis-and-inferences)                     | Active  | RISK-1 to RISK-7            |
 | [Multiple conversations and persistence](#multiple-conversations-and-persistence) | Active  | PIPE-5, UI-4, UI-8          |
@@ -107,7 +106,7 @@ Granular items: [masking.md](masking.md), all of it.
 
 ### Tune the Presidio detector
 
-Get the current spaCy `lg` setup catching what it should and not masking what it shouldn't:
+Get the Presidio setup (spaCy `trf`, the chosen NER model) catching what it should and not masking what it shouldn't:
 a custom recognizer for street addresses, an allow list for recurring false positives, and names
 that are also common words (first try a recognizer that uses POS tags and a first-names list; DET-9
 lists the further options). `scripts/mask_examples.py`, `scripts/fix_examples.py` and `try_mask`
@@ -117,12 +116,13 @@ Granular items: DET-3, DET-6, DET-9, DET-10, DET-11, DET-12, DET-13 in [detector
 
 ### Choose the NER model with evidence
 
-Build a labeled evaluation set and measure precision and recall per entity type and preset, then
-use it to compare spaCy `lg`/`trf`, a transformers model, GLiNER and possibly a local LLM
-recognizer. The evaluation comes first; without it the comparison is guesswork. `trf` and `gliner`
-are already Presidio presets.
+**Decided: spaCy `trf`** (devlog 2026-11-26). It leaked least in the PUPA runs (identifying leakage
+6.4% vs 18.6% for `lg` and 22.5% for `gliner`), at a quality cost from masking more topics
+([P-1](../problem-points.md)). What's left is a labeled per-entity precision/recall set (DET-4), to
+tune `trf` and to recheck the choice if a new model (GLiNER after DET-20, a transformers model, a
+local LLM recognizer) is worth trying.
 
-Granular items: DET-4, DET-5 in [detector.md](detector.md).
+Granular items: DET-4 in [detector.md](detector.md).
 
 ### Routing
 
@@ -188,5 +188,5 @@ Things to settle while testing:
 - Whether detection and rewriting tolerate a smaller model better than risk analysis does.
 - Picking a tier: a setting, or a guess from installed RAM at startup.
 
-Related: DET-5 (NER model comparison), DET-15 (preview latency), DET-17, RISK presets in
+Related: DET-15 (preview latency), DET-17, RISK presets in
 [risk.md](risk.md).

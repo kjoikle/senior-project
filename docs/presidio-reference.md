@@ -153,7 +153,7 @@ on partial overlaps we mask the union instead of splitting it, so no fragment is
 |---|---|
 | `adapters/presidio_detector.py` | `PresidioConfig` and `GlinerConfig` (frozen dataclasses) and `PresidioDetector(config)` |
 | `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, `TRF`, `GLINER`, `GLINER_LOW`, plus a `PRESETS` dict |
-| `app.py` | Picks the live preset by name from `PRIVACY_LAYER_PRESIDIO_PRESET` (default `default`); an unknown name fails startup |
+| `app.py` | Picks the live preset by name from `PRIVACY_LAYER_PRESIDIO_PRESET` (default `trf`); an unknown name fails startup |
 | `steps/masking.py` | Re-masking of known vault spellings, overlap merging, placeholder substitution via `Vault` |
 | `try_mask.py` | Dev CLI: `python -m privacy_layer.try_mask [--preset NAME] "text"` |
 | `scripts/fix_examples.py` | Multi-turn cases with PASS/FAIL checks, one shared vault per case |
@@ -198,8 +198,8 @@ Hi, I'm [PERSON_1]. I work night shifts at [ORGANIZATION_1] in [LOCATION_1].
 Email [EMAIL_ADDRESS_1], call [PHONE_NUMBER_1]. I'm [NRP_1].
 ```
 
-**Model presets** (DET-5):
-- `trf`: `DEFAULT` on `en_core_web_trf` (RoBERTa). Same labels, so same mapping. Needs
+**Model presets:**
+- `trf` (**the chosen NER model**, devlog 2026-11-26): `DEFAULT` on `en_core_web_trf` (RoBERTa). Same labels, so same mapping. Needs
   `python -m spacy download en_core_web_trf`.
 - `gliner`: `DEFAULT` with `knowledgator/gliner-pii-base-v1.0` as the NER source. Labels follow the
   model card's wording ("name", "location city", "location street", ...), plus zero-shot
@@ -210,6 +210,7 @@ Email [EMAIL_ADDRESS_1], call [PHONE_NUMBER_1]. I'm [NRP_1].
 - `gliner_low`: `gliner` at the model card's recommended 0.3, for both GLiNER's threshold and
   Presidio's PERSON/LOCATION/ORGANIZATION/NRP thresholds. Pattern recognizers keep `DEFAULT`'s.
 
-**Decisions:** English only. Model choice stays configurable per preset, for a later comparison.
+**Decisions:** English only. spaCy `trf` won the preset comparison (lowest leakage on PUPA); the
+other presets stay selectable for later comparisons.
 Evaluation metrics are deferred (DET-4).
 

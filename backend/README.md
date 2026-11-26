@@ -16,7 +16,9 @@ source .venv/bin/activate        # optional; otherwise prefix commands with .ven
 # 2. Python dependencies (declared in pyproject.toml; -e installs this package in editable mode)
 pip install -e '.[dev,presidio]'
 
-# 3. The spaCy NER model, which is not a pip dependency (~560MB)
+# 3. The spaCy NER models, which are not pip dependencies. trf (~460MB, pulls in torch) is the
+#    default preset; lg (~560MB) backs the `default` preset and the Presidio tests.
+python -m spacy download en_core_web_trf
 python -m spacy download en_core_web_lg
 
 # 4. Local settings (gitignored): router, keys, risk analyzer
@@ -46,11 +48,10 @@ The `spacy_small` detector preset also needs `en_core_web_sm`:
 python -m spacy download en_core_web_sm
 ```
 
-The `trf` and `gliner` presets (set `PRIVACY_LAYER_PRESIDIO_PRESET` in `.env`) each need one more
-install. Both pull in torch (~1GB).
+The `gliner` presets (set `PRIVACY_LAYER_PRESIDIO_PRESET` in `.env`) need one more install,
+which pulls in torch (~1GB).
 
 ```sh
-python -m spacy download en_core_web_trf    # trf: spaCy's transformer model
 pip install -e '.[gliner]'                  # gliner: run from backend/
 ```
 
@@ -136,4 +137,4 @@ plus the detected spans) to `scripts/mask_examples.out.txt`:
 
 Presets (entity types, score thresholds, spaCy model) live in
 `privacy_layer/adapters/presidio_presets.py`. `app.py` uses the one named by
-`PRIVACY_LAYER_PRESIDIO_PRESET` (default `default`).
+`PRIVACY_LAYER_PRESIDIO_PRESET` (default `trf`; the preset named `default` is spaCy `lg`).

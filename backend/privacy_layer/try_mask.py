@@ -93,7 +93,7 @@ def main(text: str, preset: str, llm: str | None = None, rewrite: str | None = N
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("text")
-    parser.add_argument("--preset", choices=sorted(PRESETS), default="default")
+    parser.add_argument("--preset", choices=sorted(PRESETS), default="trf")
     parser.add_argument("--llm", action="store_true", help="detect with a local model instead of Presidio")
     parser.add_argument("--llm-preset", choices=sorted(llm_presets.PRESETS), default="standard")
     parser.add_argument("--rewrite", action="store_true", help="reword with a local model before masking")

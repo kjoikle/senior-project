@@ -16,6 +16,12 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-26: spaCy `trf` is the Presidio NER model
+**Issue/test:** DET-5, pick between `lg` (`default`), `trf` and `gliner`. PUPA, 50 rows: identifying
+leakage was 6.4% for `trf`, 18.6% for `lg` and 22.5% for `gliner`. In the judged runs `trf` leaked 8.3% (1.4% with the LLM rewriter).
+**Decision/result:** `trf` wins, at a quality cost (100% of topics masked, P-1). GLiNER is shelved
+(its runs were skewed by DET-20); the other presets stay for comparison.
+
 ## 2026-11-17: spaCy trf and GLiNER as Presidio presets; `PRIVACY_LAYER_PRESIDIO_PRESET`
 **Issue/test:** DET-5 needs NER backends to compare, and `app.py` hard-coded the `default` preset.
 **Decision/result:** `trf` (spaCy transformer) and `gliner` (GLiNER replaces `SpacyRecognizer`, regex
