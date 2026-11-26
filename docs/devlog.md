@@ -16,6 +16,13 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-26: rubric: an applied-to company and a looked-up name are topic
+**Issue/test:** EVAL-3 review of rows 6, 12, 15 and 38, the topic losses left in the decision run.
+**Decision/result:** the benchmark is whether masking makes the prompt useless. A company the user
+applies to and a person looked up by name ("who is X", famous or not) are topic; row 38's labels hold.
+Rewording the decision prompt to match didn't move those rows and raised identifying leaks to 11–14%, so it
+was reverted (DET-24).
+
 ## 2026-11-26: decision detector judged run (gpt-4o-mini, 50 rows)
 **Issue/test:** does the decision stage recover quality? Judged with `--router openai`.
 **Decision/result:** quality was 52% overall and 57.7% on topic rows (trf: 40% / 34.6%, oracle: 64% / 76.9%), with identifying

@@ -186,13 +186,21 @@ On the first 50 PUPA rows (echo), the decision stage cut `topic masked` from 100
 prompt were set on probe prompts, not tuned. The two new leaks are `baseballcloud` (p=0.25, a
 resume's employer) and `shifa taiba hosp` (p=0.02). Judged (`--router openai`): quality was 57.7% on
 topic rows, against 34.6% for trf and 76.9% for the oracle. The topic rows it still loses are:
-- label disputes, worth settling in EVAL-3: row 6, a company the user applied to (the prompt says
-  mask it, the label says topic); rows 12 and 15, "who is <non-famous name>" (masked as private
-  person);
-- row 34, a URL that is always masked (`gelato.com`), since URL skips the model;
-- real errors: row 40, "the company is Wolfram Research", p=1.0; row 22, India and Singapore.
+- the prompt contradicts the rubric (labels reviewed 2026-11-26): row 6, a company the user is
+  applying to (the prompt says mask it, the rubric says topic); rows 12 and 15, a lookup of a
+  non-famous name, which is topic because masking it leaves the question unanswerable;
+- row 34, `gelato.com` ("make a resume about company X"). Bare-domain URLs now go to the model, which
+  still masks it (p=0.87, likely read as a company on the user's resume). No leak cost on the 50 rows;
+  `news.lumen.com` (row 35, a job posting) now stays clear;
+- real errors: row 40, "the company is Wolfram Research", p=1.0; row 22, India and Singapore; row
+  38, "russian territory" (the visa jurisdiction), p=0.91.
 
-**Direction:** settle those labels, consider sending URL spans to the model. Then sweep the threshold from the `decisions` column (it records
+Rewording the prompt for these doesn't work on qwen2.5:7b. Two versions (applying-to → topic, "who is
+X" → topic) left rows 6, 12 and 15 masked (p ≥ 0.9) and raised `leak identifying` from 6.5% to 14.2%
+and 10.9% (resume employers, an employer's customers). Try a rule instead, like the self-intro
+rule: a message that is only a lookup of a name ("who is X", "describe the person X") keeps X clear.
+
+**Direction:** try the lookup rule above. Then sweep the threshold from the `decisions` column (it records
 p(mask) per spelling) and try the `wald` preset. Batching spellings leaked badly (15 identifying
 units on 7 rows, against 2 one at a time), so keep `batch_size=1` unless a model handles lists.
 

@@ -6,8 +6,9 @@ subject of the question along with the user's details (P-1). For each distinct
 NER spelling it found, a local model says how the user relates to it. The span
 is masked when that relation is the user's own (their name, employer, school,
 home) or a private person. It stays clear when it is only the topic or a common
-word. Pattern spans (emails, phones, IDs…) and a name the user introduces
-themselves with skip the question: they are always masked.
+word. A URL that is only a domain is asked about too, since it often names a
+company. Other pattern spans (emails, phones, IDs, full URLs…) and a name the
+user introduces themselves with skip the question: they are always masked.
 
 Each spelling is its own request by default (`batch_size`), answered as one
 category in a JSON object. The system prompt and message come first, so
@@ -43,8 +44,12 @@ from privacy_layer.core.ports import Detector
 from privacy_layer.core.types import Span
 from privacy_layer.core.vault import normalize_spelling
 
-# Only NER types are asked about. Anything else (the regex floor) is always masked.
+# Only NER types and bare-domain URLs are asked about. Anything else (the regex floor) is always masked.
 DECIDED_TYPES = frozenset({"PERSON", "LOCATION", "ORGANIZATION", "NRP", "DATE_TIME"})
+
+# A URL that is only a domain ("gelato.com", "www.gelato.com") often names a company, so the model
+# decides it. A scheme, path, query, port or "@" can carry an ID or token: always masked.
+_BARE_DOMAIN = re.compile(r"(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}", re.IGNORECASE)
 
 # Answer categories, each starting with a distinct word so the first answer token tells them
 # apart. True: mask it.
@@ -177,6 +182,8 @@ class DecisionDetector:
 
 def _asks(text: str, span: Span) -> bool:
     """Whether the model decides this span (otherwise it is always masked)."""
+    if span.entity_type == "URL":
+        return _BARE_DOMAIN.fullmatch(text[span.start : span.end]) is not None
     if span.entity_type not in DECIDED_TYPES:
         return False
     if span.entity_type == "PERSON":

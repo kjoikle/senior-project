@@ -90,7 +90,7 @@
         "wipro, noida": {
           "label": "topic",
           "reason": "the employer the user is applying to; the email needs it",
-          "checked": false
+          "checked": true
         }
       }
     },
@@ -715,22 +715,22 @@
         "hse": {
           "label": "identifying",
           "reason": "the user's school",
-          "checked": false
+          "checked": true
         },
         "moscow": {
           "label": "identifying",
           "reason": "where the user lives",
-          "checked": false
+          "checked": true
         },
         "pakistan": {
           "label": "identifying",
           "reason": "the user's home country",
-          "checked": false
+          "checked": true
         },
         "russian": {
           "label": "topic",
           "reason": "the visa rules the question is about",
-          "checked": false
+          "checked": true
         }
       }
     },

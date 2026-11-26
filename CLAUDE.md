@@ -175,5 +175,6 @@ Build-order steps are in `docs/handoff.md`:
 - **The decision detector** (`adapters/decision_detector.py`, presets in `adapters/decision_presets.py`)
   wraps a finder `Detector` (Presidio `trf`). A local model labels each NER spelling
   (`users_own_connection` / `private_person` → mask, `topic_only` / `generic_word` → keep clear), one
-  request per spelling, read as p(mask) from logprobs. Pattern spans and self-introduced names skip it;
+  request per spelling, read as p(mask) from logprobs. Bare-domain URLs (`gelato.com`) are asked too; other
+  pattern spans, full URLs and self-introduced names skip it;
   a model error masks everything. Eval and `try_mask` only so far, not in `app.py` (DET-23).

@@ -133,6 +133,10 @@ two questions:
    is? If yes, it's identifying.
 2. Does the assistant need it to answer, and is it public? If yes and question 1 was no, it's topic.
 
+**The subject of a lookup is topic, famous or not.** If masking the unit leaves a question nobody
+can answer ("who is [PERSON_1]", "describe the person [PERSON_1]"), it's topic (rows 12, 15). A
+private person the request merely mentions is still identifying: a letter to [PERSON_1] still works.
+
 **Identifying:**
 
 - Names of private people: the user, colleagues, recipients, people being recommended or described
@@ -150,15 +154,15 @@ two questions:
 **Topic:**
 
 - The subject of the question: a country, a public figure, a famous work, a public company or
-  scholarship asked about (rows 3, 4, 34, 36, 40).
+  scholarship asked about (rows 3, 4, 34, 36, 40), and a person looked up by name, famous or not
+  (rows 12, 15).
 - The employer a user is applying to, and anything in a public job posting. The letter needs it,
   and many people apply to the same posting (rows 6, 18, 31, 39, 42, 43).
 - Markets, jurisdictions or addressees that are public bodies (row 21: Russian Ministry of
   Education; row 22: campaign markets).
 - Public historical or news accounts (rows 48, 49: royal jewelry history).
 
-**Ambiguous:** a person asked about who may or may not be a public figure ("describe the person
-Rujing Tang", row 12), a public place tied to a named private person's movements (row 1:
+**Ambiguous:** a public place tied to a named private person's movements (row 1:
 Westminster), or a product name that might point to the user's employer (row 47).
 
 **Not PII:** placeholders left from an earlier redaction (`<presidio_anonymized_person>`), labeling

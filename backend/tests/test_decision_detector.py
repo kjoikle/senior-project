@@ -219,3 +219,24 @@ def test_default_asks_one_spelling_per_request() -> None:
     assert all(TEXT in json.loads(r.content)["messages"][1]["content"] for r in requests)
     assert decision.kept == ["Japan"]
     assert masked_values(TEXT, decision.spans) == ["Acme", "Maya Chen", "maya@x.com"]
+
+
+@pytest.mark.parametrize(
+    ("url", "asked"),
+    [
+        ("gelato.com", True),
+        ("www.Gelato.co.uk", True),
+        ("https://gelato.com", False),
+        ("gelato.com/u/maya", False),
+        ("gelato.com?id=123", False),
+        ("linkedin.com:8080", False),
+    ],
+)
+def test_only_bare_domain_urls_are_asked(url: str, asked: bool) -> None:
+    text = f"Write a resume for {url} please."
+    model, requests = detector(lambda _: reply({"w1": "topic_only"}), finder=Finder((url, "URL")))
+
+    spans = model.detect(text)
+
+    assert len(requests) == int(asked)
+    assert masked_values(text, spans) == ([] if asked else [url])
