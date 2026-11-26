@@ -2,7 +2,8 @@
 
 Run from backend/ with the presidio extra (judging also needs `pip install -e '.[eval]'`).
 How to run and read it: docs/evaluation.md.
-    .venv/bin/python scripts/eval_pupa.py [--condition C] [--detector presidio|llm] [--preset NAME ...]
+    .venv/bin/python scripts/eval_pupa.py [--condition C] [--detector presidio|llm|decision] [--preset NAME ...]
+        [--decision-preset NAME]
         [--rewrite off|llm] [--rewrite-preset NAME] [--router echo|openai|ollama] [--reply-model M] [--reference unmasked|original]
         [--judge-model M] [--compare-judge M] [--judge-leakage] [--no-judge] [--limit N] [-v]
 
@@ -33,6 +34,10 @@ Conditions:
 Detectors (--detector): presidio (default; --preset from adapters/presidio_presets.py, default trf) or llm, the
 LLM baseline: a local Ollama model lists the values to mask (--preset from adapters/llm_presets.py,
 default standard). Result names then read e.g. masked-llm-standard.
+decision is two stages: Presidio (--preset, default trf) finds spans, then a local Ollama model
+decides which NER spans to mask (--decision-preset from adapters/decision_presets.py, default
+standard). Result names read e.g. masked-trf-dec-standard. Rows then also record detect_seconds,
+decisions (spelling=p(mask) for each spelling asked), decision_kept and fell_back.
 
 Rewording (--rewrite): off (default) or llm, a local Ollama model that generalizes identifying detail
 before masking (--rewrite-preset from adapters/llm_presets.py, default standard). It is independent
@@ -78,7 +83,8 @@ from typing import Any
 import httpx
 from dotenv import load_dotenv
 
-from privacy_layer.adapters import llm_presets, presidio_presets
+from privacy_layer.adapters import decision_presets, llm_presets, presidio_presets
+from privacy_layer.adapters.decision_detector import DecisionDetector
 from privacy_layer.adapters.fakes import EchoRouter, FakeDetector, FakeRiskAnalyzer
 from privacy_layer.adapters.memory_store import InMemoryConversationStore
 from privacy_layer.adapters.ollama_detector import OllamaDetector
@@ -87,7 +93,7 @@ from privacy_layer.adapters.ollama_risk import OLLAMA_BASE_URL
 from privacy_layer.adapters.openai_router import OPENAI_BASE_URL, OpenAIRouter
 from privacy_layer.adapters.presidio_detector import PresidioDetector
 from privacy_layer.core.ports import Detector, Rewriter, Router
-from privacy_layer.core.types import ChatRequest, MaskedEvent, PreviewRequest, TokenEvent, UnrestoredEvent
+from privacy_layer.core.types import ChatRequest, Span, MaskedEvent, PreviewRequest, TokenEvent, UnrestoredEvent
 from privacy_layer.pipeline import Pipeline
 from privacy_layer.steps.system_prompt import SYSTEM_PROMPT, add_system_prompt
 
@@ -143,6 +149,11 @@ class RowResult:
     ambiguous_leaked: list[str] = field(default_factory=list)
     kept_clear: list[str] = field(default_factory=list)  # oracle: spellings sent as typed
     unrestored: list[str] = field(default_factory=list)
+    detect_seconds: float | None = None  # the turn's detector call
+    # --detector decision only:
+    decisions: list[str] = field(default_factory=list)  # "spelling=p(mask)" for each spelling asked
+    decision_kept: list[str] = field(default_factory=list)  # spellings the model left clear
+    fell_back: bool = False  # the decision model failed, so every candidate was masked
     error: str = ""  # step and exception type of a failure, never its message
 
 
@@ -262,6 +273,31 @@ class ReferenceCache:
         self.path.write_text(json.dumps(self._replies, ensure_ascii=False, indent=0))
 
 
+class RecordingDetector:
+    """Wraps the detector to record its last call: how long it took and, for DecisionDetector,
+    what the model decided."""
+
+    def __init__(self, inner: Detector) -> None:
+        self.inner = inner
+        self.seconds: float | None = None
+        self.decision_row: tuple[list[str], list[str], bool] | None = None  # decisions, kept, fell_back
+
+    def detect(self, text: str) -> list[Span]:
+        start = time.perf_counter()
+        if isinstance(self.inner, DecisionDetector):
+            decision = self.inner.decide(text)
+            spans = decision.spans
+            self.decision_row = (
+                [f"{spelling}={p:.3f}" for spelling, p in decision.p_mask.items()],
+                decision.kept,
+                decision.fell_back,
+            )
+        else:
+            spans = self.inner.detect(text)
+        self.seconds = time.perf_counter() - start
+        return spans
+
+
 def build_pipeline(
     condition: str,
     detector_kind: str,
@@ -269,7 +305,8 @@ def build_pipeline(
     rewrite_kind: str,
     rewrite_preset: str,
     router: Router,
-) -> Pipeline:
+    decision_preset: str = "standard",
+) -> tuple[Pipeline, RecordingDetector]:
     detector: Detector
     rewriter: Rewriter | None = None
     base_url = os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE_URL)
@@ -278,18 +315,27 @@ def build_pipeline(
     elif detector_kind == "llm":
         # Long timeout: the reply model may be loaded in Ollama alongside it.
         detector = OllamaDetector(replace(llm_presets.PRESETS[preset], timeout=300), base_url=base_url)
+    elif detector_kind == "decision":
+        detector = DecisionDetector(
+            PresidioDetector(presidio_presets.PRESETS[preset]),
+            # Long timeout: the reply model may be loaded in Ollama alongside it.
+            replace(decision_presets.PRESETS[decision_preset], timeout=300),
+            base_url=base_url,
+        )
     else:
         detector = PresidioDetector(presidio_presets.PRESETS[preset])
     if condition not in UNMASKED and rewrite_kind == "llm":
         rewriter = OllamaRewriter(replace(llm_presets.PRESETS[rewrite_preset], timeout=300), base_url=base_url)
-    return Pipeline(
-        detector=detector,
+    recorder = RecordingDetector(detector)
+    pipeline = Pipeline(
+        detector=recorder,
         rewriter=rewriter,
         risk=FakeRiskAnalyzer(),
         router=router,
         store=InMemoryConversationStore(),
         transforms=[] if condition == "no_system_prompt" else [add_system_prompt],
     )
+    return pipeline, recorder
 
 
 def build_router(kind: str, reply_model: str | None, temperature: float | None) -> tuple[Router, str]:
@@ -346,7 +392,9 @@ async def evaluate(
     """Appends each finished row to `results` and passes it to `on_row`, so a run stopped with
     Ctrl-C keeps every finished row."""
     router, model_label = build_router(args.router, args.reply_model, args.temperature)
-    pipeline = build_pipeline(condition, args.detector, preset, args.rewrite, args.rewrite_preset, router)
+    pipeline, recorder = build_pipeline(
+        condition, args.detector, preset, args.rewrite, args.rewrite_preset, router, args.decision_preset
+    )
     has_reply = args.router != "echo"
     reference = args.reference
     if condition == "none" and reference == "unmasked" and not args.judge_self_check:
@@ -372,12 +420,16 @@ async def evaluate(
                 result.error = "no labels"
                 return result
             result.kept_clear = await oracle_keep_clear(pipeline, text, labels[i])
+        recorder.seconds, recorder.decision_row = None, None
         try:
             result.masked_query, reply, result.unrestored = await run_turn(pipeline, text, result.kept_clear)
         except Exception as e:  # noqa: BLE001 - any failure marks the row; the run goes on
             result.error = f"turn: {type(e).__name__}"
             print(f"{tag} turn failed: {type(e).__name__}")
             return result
+        result.detect_seconds = recorder.seconds
+        if recorder.decision_row is not None:
+            result.decisions, result.decision_kept, result.fell_back = recorder.decision_row
         # The echo reply is just our masked prompt again, so it isn't scored or kept.
         result.reply = reply if has_reply else ""
         result.leak_match = match_leakage(units, result.masked_query)
@@ -517,6 +569,14 @@ def summarize(
         print(f"  unparsed answers  {sum(r.unparsed for r in ok)} (scored as no)")
     if args.router != "echo":
         print(f"  unrestored        {sum(bool(r.unrestored) for r in ok)}/{len(ok)} rows")
+    seconds_per_row = [r.detect_seconds for r in ok if r.detect_seconds is not None]
+    if seconds_per_row:
+        print(f"  detect            median {statistics.median(seconds_per_row):.2f}s, max {max(seconds_per_row):.2f}s")
+    if args.detector == "decision":
+        asked = sum(len(r.decisions) for r in ok)
+        kept = sum(len(r.decision_kept) for r in ok)
+        print(f"  decisions         {kept} of {asked} spellings kept clear (review: decision_* columns)")
+        print(f"  fell back         {sum(r.fell_back for r in ok)} rows (model failed; everything masked)")
     print(f"  failed           {len(results) - len(ok)}")
     print(f"  time              {seconds:.0f}s")
 
@@ -533,7 +593,7 @@ class CsvLog:
 
     def write(self, r: RowResult) -> None:
         row = asdict(r)
-        for name in ("unrestored", "ambiguous_units", "ambiguous_leaked", "kept_clear"):
+        for name in ("unrestored", "ambiguous_units", "ambiguous_leaked", "kept_clear", "decisions", "decision_kept"):
             row[name] = "||".join(getattr(r, name))
         self._writer.writerow(row)
         self._file.flush()
@@ -596,6 +656,8 @@ def main(args: argparse.Namespace) -> int:
     presets = ["-"] if args.condition in UNMASKED else (args.preset or [default_preset])
     for preset in presets:
         tag = f"llm-{preset}" if args.detector == "llm" else preset
+        if args.detector == "decision":
+            tag += f"-dec-{args.decision_preset}"
         if args.rewrite == "llm":
             tag += f"-rw-{args.rewrite_preset}"
         name = args.condition if preset == "-" else f"{args.condition}-{tag}"
@@ -627,10 +689,13 @@ def main(args: argparse.Namespace) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--condition", choices=CONDITIONS, default="masked")
-    parser.add_argument("--detector", choices=("presidio", "llm"), default="presidio",
-                        help="presidio, or llm: a local Ollama model lists the values to mask")
+    parser.add_argument("--detector", choices=("presidio", "llm", "decision"), default="presidio",
+                        help="presidio; llm: a local Ollama model lists the values to mask; "
+                             "decision: Presidio finds spans and a local Ollama model decides which to mask")
     parser.add_argument("--preset", action="append", default=[],
                         help=f"presidio: {', '.join(sorted(presidio_presets.PRESETS))}; llm: {', '.join(sorted(llm_presets.PRESETS))}")
+    parser.add_argument("--decision-preset", choices=sorted(decision_presets.PRESETS), default="standard",
+                        help="decision model for --detector decision (adapters/decision_presets.py)")
     parser.add_argument("--rewrite", choices=("off", "llm"), default="off",
                         help="llm: a local Ollama model generalizes identifying detail before masking")
     parser.add_argument("--rewrite-preset", choices=sorted(llm_presets.PRESETS), default="standard")

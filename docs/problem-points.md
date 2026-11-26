@@ -30,7 +30,9 @@ Both look like LOCATION. The same applies to other entity types: a question abou
 and country is masked. Verified with `try_mask` on the sentence above. A live preview under the
 composer now shows each detected item while the user types, and clicking it sends that spelling as
 is for the rest of the conversation. So the user can fix it, but only if they notice. Nothing
-points out that a masked item looks like the subject of the question.
+points out that a masked item looks like the subject of the question. `trf` masks 100% of PUPA's
+topic units. The decision detector (`adapters/decision_detector.py`, eval only for now) lets a local
+model keep topics clear: 56% still masked on the first 50 rows, against 0% for the oracle (DET-23, DET-24).
 
 **Possible directions.**
 - **Let the user decide** (the

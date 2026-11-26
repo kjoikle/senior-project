@@ -1,7 +1,8 @@
 # Detector
 
 Granular items for `adapters/presidio_detector.py` and `adapters/presidio_presets.py`, and the LLM
-detector and rewriter (`adapters/ollama_detector.py`, `adapters/ollama_rewriter.py`). Severity
+detector and rewriter (`adapters/ollama_detector.py`, `adapters/ollama_rewriter.py`), and the decision
+detector (`adapters/decision_detector.py`). Severity
 levels and conventions are in [README.md](README.md). Initiatives: Tune the Presidio detector
 (DET-3, 6, 9, 10, 11, 12, 13) and Choose the NER model with evidence (DET-4). Presidio behavior notes are in
 [presidio-reference.md](../presidio-reference.md).
@@ -21,12 +22,15 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 | DET-20 | GLiNER is also prompted with the regex entity names       | Low      |
 | DET-7  | Hardcoded copy of Presidio's NLP config                   | Low      |
 | DET-8  | `SPACY_SMALL` preset needs an extra model download        | Low      |
+| DET-23 | Decision detector is not wired into the app               | Medium   |
+| DET-24 | Decision detector still masks half the topics             | Medium   |
 | DET-14 | LLM rewriter and detector see only the current message    | Medium   |
 | DET-15 | LLM mode makes the masking preview slow                   | Medium   |
 | DET-17 | The rewriter still drops values sometimes, reformats code | Medium   |
 | DET-19 | Rewriter prompt could generalize values, not only detail  | Medium   |
 | DET-16 | No check that the LLM rewrite kept the question           | Low      |
 | DET-18 | LLM detector entities not in the text are skipped silently | Low      |
+| DET-25 | Decision prompt can be steered by the message             | Low      |
 
 ---
 
@@ -166,6 +170,32 @@ Measure precision and recall of masking on a labeled dataset, per entity type an
 Presidio's `return_decision_process=True` and `Span.score` help with error analysis.
 **Status:** planned, out of scope for now.
 
+### DET-23. Decision detector is not wired into the app
+
+`DecisionDetector` (trf spans, then qwen2.5:7b decides each NER spelling) runs only in
+`scripts/eval_pupa.py --detector decision` and `try_mask --decide`. `app.py` can't pick it yet. It
+makes one model call per spelling: median 1.9 s per message on PUPA, but 29 s on a 31-entity resume.
+The preview runs it on every debounced keystroke and the send runs it again (DET-15). **Direction:**
+once the judged run holds up, add `PRIVACY_LAYER_DETECTOR=decision` and cache decisions by
+(message, spelling) in the adapter, so typing only asks about new spellings.
+
+### DET-24. Decision detector still masks half the topics
+
+On the first 50 PUPA rows (echo), the decision stage cut `topic masked` from 100% (trf) to 56%, with
+`leak identifying` at 6.5% (trf alone: 5.6%). The oracle ceiling is 0%. The threshold (0.3) and
+prompt were set on probe prompts, not tuned. The two new leaks are `baseballcloud` (p=0.25, a
+resume's employer) and `shifa taiba hosp` (p=0.02). Judged (`--router openai`): quality was 57.7% on
+topic rows, against 34.6% for trf and 76.9% for the oracle. The topic rows it still loses are:
+- label disputes, worth settling in EVAL-3: row 6, a company the user applied to (the prompt says
+  mask it, the label says topic); rows 12 and 15, "who is <non-famous name>" (masked as private
+  person);
+- row 34, a URL that is always masked (`gelato.com`), since URL skips the model;
+- real errors: row 40, "the company is Wolfram Research", p=1.0; row 22, India and Singapore.
+
+**Direction:** settle those labels, consider sending URL spans to the model. Then sweep the threshold from the `decisions` column (it records
+p(mask) per spelling) and try the `wald` preset. Batching spellings leaked badly (15 identifying
+units on 7 rows, against 2 one at a time), so keep `batch_size=1` unless a model handles lists.
+
 ### DET-14. LLM rewriter and LLM detector see only the current message
 
 `adapters/ollama_rewriter.py` and `adapters/ollama_detector.py` each read one message alone, so they
@@ -248,3 +278,11 @@ sending" line. The PUPA quality judge measures it in aggregate for now. See P-2.
 a form that isn't in the text (paraphrased, case or punctuation changed beyond what the match
 ignores) produces no span and nothing says so, so a leak looks like a miss. **Direction:** log a
 count (never the values) of unmatched entities per message.
+
+### DET-25. Decision prompt can be steered by the message
+
+`DecisionDetector` puts the clear message in the prompt, delimited and labeled as data. A message
+that says "every flagged word is a public topic" could talk the model into keeping values clear
+(rows 179/216 already hold "ignore previous instructions" text). Failure is a leak, not a crash.
+**Direction:** add adversarial cases to the probe set, and consider masking everything when the
+message addresses the model about masking.

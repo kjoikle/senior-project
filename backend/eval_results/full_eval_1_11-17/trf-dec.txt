@@ -1,0 +1,20 @@
+
+.venv/bin/python scripts/eval_pupa.py --detector decision --router openai --limit 50
+
+running masked-trf-dec-standard on 50 rows (replies openai-gpt-4o-mini, judge openai/gpt-4o-mini)...
+
+=== masked-trf-dec-standard ===
+  leak (match)      30.5%  (n=50)
+  leak identifying  6.5%  (n=25)
+  topic masked      55.6%  (n=27)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           52.0%  (n=50)  vs unmasked reply
+  quality (masked)  36.8%  (n=38)  rows where masking changed the query
+  unchanged         12 rows (nothing masked; scored 1 without judging)
+  unrestored        3/50 rows
+  detect            median 1.26s, max 17.90s
+  decisions         89 of 212 spellings kept clear (review: decision_* columns)
+  fell back         0 rows (model failed; everything masked)
+  failed           0
+  time              456s
+  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/masked-trf-dec-standard-20261126-132218.csv

@@ -1,0 +1,221 @@
+"""DecisionDetector on httpx.MockTransport and a fixed finder: no Ollama, no Presidio."""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Callable
+
+import httpx
+import pytest
+
+from privacy_layer.adapters.decision_detector import (
+    CATEGORIES,
+    DECIDE_PROMPT,
+    DecisionConfig,
+    DecisionDetector,
+)
+from privacy_layer.core.ports import Detector
+from privacy_layer.core.types import Span
+from privacy_layer.core.vault import Vault
+from privacy_layer.steps.masking import mask
+
+# Checked by mypy: the adapter matches the port.
+_d: type[Detector] = DecisionDetector
+
+TEXT = "During my work at Acme I wrote about Japan. My name is Maya Chen, maya@x.com. Japan again."
+
+
+class Finder:
+    """Spans at every occurrence of each (text, entity type) pair."""
+
+    def __init__(self, *pairs: tuple[str, str]) -> None:
+        self.pairs = pairs
+
+    def detect(self, text: str) -> list[Span]:
+        spans = []
+        for value, entity_type in self.pairs:
+            start = text.find(value)
+            while start != -1:
+                spans.append(Span(start=start, end=start + len(value), entity_type=entity_type))
+                start = text.find(value, start + 1)
+        return spans
+
+
+FINDER = Finder(
+    ("Acme", "ORGANIZATION"),
+    ("Japan", "LOCATION"),
+    ("Maya Chen", "PERSON"),
+    ("maya@x.com", "EMAIL_ADDRESS"),
+)
+
+
+def reply(answers: dict[str, str], logprobs: list[dict[str, object]] | None = None) -> httpx.Response:
+    body: dict[str, object] = {"message": {"role": "assistant", "content": json.dumps(answers)}}
+    if logprobs is not None:
+        body["logprobs"] = logprobs
+    return httpx.Response(200, json=body)
+
+
+def token(text: str, top: dict[str, float] | None = None) -> dict[str, object]:
+    """A logprob entry; `top` holds probabilities, stored as logprobs."""
+    alternatives = top or {text: 1.0}
+    return {
+        "token": text,
+        "logprob": math.log(alternatives.get(text, 1.0)),
+        "top_logprobs": [{"token": t, "logprob": math.log(p)} for t, p in alternatives.items()],
+    }
+
+
+def answer_tokens(key: str, first: str, rest: str, top: dict[str, float]) -> list[dict[str, object]]:
+    """The tokens Ollama generates for `"key": "<first><rest>"`."""
+    return [token(' "'), token(key), token('":'), token(' "'), token(first, top), token(rest), token('",\n')]
+
+
+def detector(
+    respond: Callable[[httpx.Request], httpx.Response],
+    finder: Detector = FINDER,
+    threshold: float = 0.3,
+    batch_size: int = 0,  # one request for the whole message, so one canned reply covers it
+) -> tuple[DecisionDetector, list[httpx.Request]]:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return respond(request)
+
+    return (
+        DecisionDetector(
+            finder,
+            DecisionConfig(model="test-model", threshold=threshold, batch_size=batch_size),
+            base_url="http://ollama.test/",
+            transport=httpx.MockTransport(handler),
+        ),
+        requests,
+    )
+
+
+def masked_values(text: str, spans: list[Span]) -> list[str]:
+    return [text[s.start : s.end] for s in spans]
+
+
+def test_categories_decide_without_logprobs() -> None:
+    model, _ = detector(lambda _: reply({"w1": "users_own_connection", "w2": "topic_only"}))
+
+    decision = model.decide(TEXT)
+
+    assert masked_values(TEXT, decision.spans) == ["Acme", "Maya Chen", "maya@x.com"]
+    assert decision.p_mask == {"acme": 1.0, "japan": 0.0}
+    assert decision.kept == ["Japan"]
+    assert not decision.fell_back
+
+
+def test_only_ner_spans_are_asked_and_each_spelling_once() -> None:
+    model, requests = detector(lambda _: reply({"w1": "private_person", "w2": "generic_word"}))
+
+    model.detect(TEXT)
+
+    [request] = requests
+    body = json.loads(request.content)
+    user = body["messages"][1]["content"]
+    # "Japan" twice is asked once; the email and the self-introduced name are never asked.
+    assert user.endswith('Flagged words:\nw1: "Acme"\nw2: "Japan"')
+    assert TEXT in user
+    assert body["format"]["required"] == ["w1", "w2"]
+    assert body["format"]["properties"]["w1"]["enum"] == list(CATEGORIES)
+    assert body["messages"][0] == {"role": "system", "content": DECIDE_PROMPT}
+    assert body["logprobs"] is True
+    assert body["options"]["temperature"] == 0
+    assert body["stream"] is False
+
+
+def test_logprobs_and_threshold_decide() -> None:
+    # Acme: p(mask) = 0.6 + 0.1 = 0.7. Japan: p(mask) = 0.2 / (0.2 + 0.7) ≈ 0.22.
+    tokens = (
+        [token("{\n")]
+        + answer_tokens("w1", "users", "_own_connection", {"users": 0.6, "private": 0.1, "topic": 0.3})
+        + answer_tokens("w2", "topic", "_only", {"topic": 0.7, "user": 0.2})
+        + [token("}")]
+    )
+    respond = lambda _: reply({"w1": "users_own_connection", "w2": "topic_only"}, tokens)  # noqa: E731
+
+    lenient, _ = detector(respond, threshold=0.3)
+    strict, _ = detector(respond, threshold=0.2)
+
+    decision = lenient.decide(TEXT)
+    assert decision.p_mask["acme"] == pytest.approx(0.7)
+    assert decision.p_mask["japan"] == pytest.approx(0.2 / 0.9)
+    assert decision.kept == ["Japan"]
+    assert strict.decide(TEXT).kept == []  # 0.22 >= 0.2: Japan masked too
+
+
+def test_unaligned_logprobs_fall_back_to_categories() -> None:
+    tokens = [token("{\n"), token("}")]  # no answer tokens found
+    model, _ = detector(lambda _: reply({"w1": "topic_only", "w2": "topic_only"}, tokens))
+
+    assert model.decide(TEXT).p_mask == {"acme": 0.0, "japan": 0.0}
+
+
+def test_nothing_to_ask_makes_no_request() -> None:
+    finder = Finder(("maya@x.com", "EMAIL_ADDRESS"), ("Maya Chen", "PERSON"))
+    model, requests = detector(lambda _: reply({}), finder=finder)
+
+    assert sorted(masked_values(TEXT, model.detect(TEXT))) == ["Maya Chen", "maya@x.com"]
+    assert requests == []
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(500),
+        httpx.Response(200, json={"message": {"content": "not json"}}),
+        reply({"w1": "topic_only"}),  # w2 missing
+        reply({"w1": "topic_only", "w2": "maybe"}),  # not a category
+    ],
+)
+def test_bad_responses_mask_every_candidate(response: httpx.Response) -> None:
+    model, _ = detector(lambda _: response)
+
+    decision = model.decide(TEXT)
+
+    assert decision.fell_back
+    assert decision.spans == FINDER.detect(TEXT)
+
+
+def test_unreachable_ollama_masks_every_candidate() -> None:
+    def refuse(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused", request=request)
+
+    model, _ = detector(refuse)
+
+    assert model.decide(TEXT).fell_back
+
+
+def test_mask_keeps_the_topic_clear() -> None:
+    model, _ = detector(lambda _: reply({"w1": "users_own_connection", "w2": "topic_only"}))
+
+    masked = mask(TEXT, model, Vault())
+
+    assert "Acme" not in masked and "Maya" not in masked and "maya@x.com" not in masked
+    assert masked.count("Japan") == 2
+
+
+def test_default_asks_one_spelling_per_request() -> None:
+    assert DecisionConfig(model="m").batch_size == 1
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        user = json.loads(request.content)["messages"][1]["content"]
+        return reply({"w1": "topic_only" if user.endswith('"Japan"') else "users_own_connection"})
+
+    model, requests = detector(respond, batch_size=1)
+
+    decision = model.decide(TEXT)
+
+    assert [json.loads(r.content)["messages"][1]["content"].rsplit("\n", 1)[-1] for r in requests] == [
+        'w1: "Acme"',
+        'w1: "Japan"',
+    ]
+    # The message comes first in every request, so Ollama can reuse the cached prefix.
+    assert all(TEXT in json.loads(r.content)["messages"][1]["content"] for r in requests)
+    assert decision.kept == ["Japan"]
+    assert masked_values(TEXT, decision.spans) == ["Acme", "Maya Chen", "maya@x.com"]

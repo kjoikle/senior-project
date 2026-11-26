@@ -343,7 +343,8 @@ agree, plus the rows where they don't. Read those rows to decide which judge was
 | Flag                | Default                       | Meaning                                                                   |
 | ------------------- | ----------------------------- | ------------------------------------------------------------------------- |
 | `--condition C`     | `masked`                      | `masked`, `none`, `redacted`, `no_system_prompt` or `oracle`              |
-| `--detector D`      | `presidio`                    | `presidio`, or `llm`: a local Ollama model lists the values to mask. Result names read `masked-llm-<preset>` |
+| `--detector D`      | `presidio`                    | `presidio`; `llm`: a local Ollama model lists the values to mask (names read `masked-llm-<preset>`); or `decision`: Presidio (`--preset`) finds spans, then a local model decides which NER spans to mask (names read `masked-<preset>-dec-<decision preset>`; rows add `detect_seconds`, `decisions`, `decision_kept`, `fell_back`) |
+| `--decision-preset NAME` | `standard`               | Decision model preset from `decision_presets.py` (`standard` qwen2.5:7b, `small`, `wald`) |
 | `--preset NAME`     | `default` (`standard` for llm) | Detector preset (`presidio_presets.py` or `llm_presets.py`); repeat to run several. Ignored for `none` and `redacted` |
 | `--rewrite R`       | `off`                         | `off`, or `llm`: a local Ollama model generalizes identifying detail before masking (not with `oracle`). Rewording means a paraphrased unit can leak without a string match, so add `--judge-leakage`. Result names gain `-rw-<preset>` |
 | `--rewrite-preset NAME` | `standard`                | Rewriter preset from `llm_presets.py`                                     |

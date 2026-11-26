@@ -1,0 +1,12 @@
+=== oracle-trf ===
+  leak (match)      54.5%  (n=50)
+  leak identifying  5.6%  (n=25)
+  topic masked      0.0%  (n=27)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           64.0%  (n=50)  vs unmasked reply
+  quality (masked)  48.6%  (n=35)  rows where masking changed the query
+  unchanged         15 rows (nothing masked; scored 1 without judging)
+  unrestored        4/50 rows
+  failed           0
+  time              318s
+  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/oracle-trf-20261126-115223.csv

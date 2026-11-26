@@ -16,6 +16,28 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-26: decision detector judged run (gpt-4o-mini, 50 rows)
+**Issue/test:** does the decision stage recover quality? Judged with `--router openai`.
+**Decision/result:** quality was 52% overall and 57.7% on topic rows (trf: 40% / 34.6%, oracle: 64% / 76.9%), with identifying
+leaks at 6.5%. That's just under the ~60% bar. Of the remaining topic losses, about half are label disputes (a company the user applied to,
+"who is <non-famous name>"), plus one URL that is always masked (DET-24).
+
+## 2026-11-26: decision detector (trf spans + qwen2.5:7b labels each spelling)
+**Issue/test:** build the planned decision stage. On probes, yes/no answers came back "no" for almost
+everything, and batching all of a message's words leaked a resume's employers. Labels per word, one
+request each, fixed both.
+**Decision/result:** `DecisionDetector` (eval and `try_mask` only). On the first 50 PUPA rows (echo):
+identifying leaks 6.5% (trf 5.6%), topics masked 56% (trf 100%), median 1.9 s per message. Next: the
+judged run.
+
+## 2026-11-26: next detector is trf spans + a local yes/no decision per span; rewrite dropped
+**Issue/test:** trf's quality loss is topic masking (P-1). The `oracle` condition on trf (50 rows, gpt-4o-mini)
+went from 40% to 64% quality overall and 35% to 77% on topic rows (13 rows fixed, 2 broken). Identifying
+leakage stayed about the same (6.4% → 5.6%, the same six rows). The LLM rewriter added no quality
+(12 rows worse, 9 better) and doubled the time.
+**Decision/result:** build a decision stage on trf: a local model answers "is this the user's own…" for each span.
+It must reach ≥ ~60% quality on topic rows with identifying leakage ≤ ~8%. The rewriter stays off.
+
 ## 2026-11-26: spaCy `trf` is the Presidio NER model
 **Issue/test:** DET-5, pick between `lg` (`default`), `trf` and `gliner`. PUPA, 50 rows: identifying
 leakage was 6.4% for `trf`, 18.6% for `lg` and 22.5% for `gliner`. In the judged runs `trf` leaked 8.3% (1.4% with the LLM rewriter).

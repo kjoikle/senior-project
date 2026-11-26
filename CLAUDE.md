@@ -43,11 +43,11 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev,presidio]'
 .venv/bin/mypy privacy_layer tests                       # strict mode
 .venv/bin/lint-imports                                   # import-direction contracts
 
-.venv/bin/python -m privacy_layer.try_mask [--preset NAME | --llm [--llm-preset NAME]] [--rewrite [--rewrite-preset NAME]] "text"   # detector/mask/unmask smoke test (--llm, --rewrite need Ollama)
+.venv/bin/python -m privacy_layer.try_mask [--preset NAME | --llm [--llm-preset NAME] | --decide [--decide-preset NAME]] [--rewrite [--rewrite-preset NAME]] "text"   # detector/mask/unmask smoke test (--llm, --decide, --rewrite need Ollama)
 .venv/bin/python -m privacy_layer.try_risk [--preset NAME ...] [--model M ...] [--infer] "text"   # needs Ollama
 .venv/bin/python scripts/eval_risk.py [--preset NAME ...]             # score risk presets on scripts/risk_cases.json
 .venv/bin/pip install -e '.[eval]'                                   # DSPy, for the PUPA judge
-.venv/bin/python scripts/eval_pupa.py [--condition C] [--detector presidio|llm] [--preset NAME ...] [--rewrite off|llm] [--router echo|openai|ollama] [--judge-model M] [--limit N]   # leakage + quality on PUPA (docs/evaluation.md)
+.venv/bin/python scripts/eval_pupa.py [--condition C] [--detector presidio|llm|decision] [--preset NAME ...] [--decision-preset NAME] [--rewrite off|llm] [--router echo|openai|ollama] [--judge-model M] [--limit N]   # leakage + quality on PUPA (docs/evaluation.md)
 .venv/bin/uvicorn privacy_layer.app:app --port 8000 --reload        # serve the HTTP API
 .venv/bin/pytest ../router-lambda/tests                              # router proxy (Lambda) handler
 ```
@@ -172,3 +172,8 @@ Build-order steps are in `docs/handoff.md`:
 
   The pipeline runs detection in a thread (`asyncio.to_thread`). Both see clear text, so they must
   stay local.
+- **The decision detector** (`adapters/decision_detector.py`, presets in `adapters/decision_presets.py`)
+  wraps a finder `Detector` (Presidio `trf`). A local model labels each NER spelling
+  (`users_own_connection` / `private_person` → mask, `topic_only` / `generic_word` → keep clear), one
+  request per spelling, read as p(mask) from logprobs. Pattern spans and self-introduced names skip it;
+  a model error masks everything. Eval and `try_mask` only so far, not in `app.py` (DET-23).
