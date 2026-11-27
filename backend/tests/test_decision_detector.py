@@ -261,3 +261,31 @@ def test_think_is_sent_only_when_set() -> None:
 
     assert "think" not in bodies[0]
     assert bodies[1]["think"] is False
+
+
+@pytest.mark.parametrize(
+    ("text", "name", "kept"),
+    [
+        ("describe the person Rujing Tang", "Rujing Tang", True),
+        ("who is lualhati lamorin se?", "lualhati lamorin", True),
+        ("Who's Maya Chen", "Maya Chen", True),
+        ("tell me about Acme.", "Acme", True),
+        ("who is Maya Chen and why did she email me at work", "Maya Chen", False),  # not only a lookup
+        ("Write to Maya Chen: who is the right contact?", "Maya Chen", False),
+    ],
+)
+def test_lookup_subject_is_kept_clear_without_asking(text: str, name: str, kept: bool) -> None:
+    model, requests = detector(lambda _: reply({"w1": "private_person"}), finder=Finder((name, "PERSON")))
+
+    decision = model.decide(text)
+
+    assert masked_values(text, decision.spans) == ([] if kept else [name])
+    assert (decision.kept == [name]) is kept
+    assert len(requests) == int(not kept)
+
+
+def test_lookup_does_not_keep_pattern_spans_clear() -> None:
+    model, requests = detector(lambda _: reply({}), finder=Finder(("maya@x.com", "EMAIL_ADDRESS")))
+
+    assert masked_values("who is maya@x.com", model.detect("who is maya@x.com")) == ["maya@x.com"]
+    assert requests == []

@@ -176,5 +176,6 @@ Build-order steps are in `docs/handoff.md`:
   wraps a finder `Detector` (Presidio `trf`). A local model labels each NER spelling
   (`users_own_connection` / `private_person` → mask, `topic_only` / `generic_word` → keep clear), one
   request per spelling, read as p(mask) from logprobs. Bare-domain URLs (`gelato.com`) are asked too; other
-  pattern spans, full URLs and self-introduced names skip it;
+  pattern spans, full URLs and self-introduced names skip it (always masked), and the subject of a
+  message that is only a lookup ("who is X") skips it the other way (kept clear);
   a model error masks everything. Eval and `try_mask` only so far, not in `app.py` (DET-23).

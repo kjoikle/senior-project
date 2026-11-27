@@ -8,7 +8,9 @@ is masked when that relation is the user's own (their name, employer, school,
 home) or a private person. It stays clear when it is only the topic or a common
 word. A URL that is only a domain is asked about too, since it often names a
 company. Other pattern spans (emails, phones, IDs, full URLs…) and a name the
-user introduces themselves with skip the question: they are always masked.
+user introduces themselves with skip the question: they are always masked. The
+subject of a message that is only a lookup ("who is X") skips it the other way:
+it is always kept clear.
 
 Each spelling is its own request by default (`batch_size`), answered as one
 category in a JSON object. The system prompt and message come first, so
@@ -29,7 +31,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import httpx
@@ -67,6 +69,15 @@ _SELF_INTRO = re.compile(
 )
 _SELF_INTRO_WINDOW = 25  # characters before the span searched for _SELF_INTRO
 
+# A message that is only a lookup of a short name ("who is X", "describe the person X"): X is the
+# topic, famous or not, since masking it leaves a question nobody can answer. Kept clear without
+# asking (the model masks these as private people).
+_LOOKUP = re.compile(
+    r"\s*(?:who\s+(?:is|was)|who['’]s|describe(?:\s+the\s+person)?|tell\s+me\s+about)\s+"
+    r"(?P<subject>[^\s?.!]+(?:[ \t]+[^\s?.!]+){0,5})[\s?.!]*",
+    re.IGNORECASE,
+)
+
 # Examples are kept off PUPA's rows, so the eval isn't scored on its own prompt.
 DECIDE_PROMPT = """\
 You protect a user's privacy before their message is sent to a cloud AI assistant. Some words \
@@ -103,7 +114,7 @@ class Decision:
 
     spans: list[Span]  # the spans to mask
     p_mask: dict[str, float] = field(default_factory=dict)  # asked spelling (normalized) -> p(mask)
-    kept: list[str] = field(default_factory=list)  # asked spellings left clear, as found
+    kept: list[str] = field(default_factory=list)  # spellings left clear (asked or a lookup), as found
     fell_back: bool = False  # the model call failed, so every candidate was masked
 
 
@@ -126,6 +137,15 @@ class DecisionDetector:
 
     def decide(self, text: str) -> Decision:
         candidates = self.finder.detect(text)
+        looked_up = [s for s in candidates if _is_lookup_subject(text, s)]
+        candidates = [s for s in candidates if s not in looked_up]
+        lookup_kept = list(dict.fromkeys(text[s.start : s.end] for s in looked_up))
+        decision = self._decide(text, candidates)
+        if not lookup_kept:
+            return decision
+        return replace(decision, kept=lookup_kept + decision.kept)
+
+    def _decide(self, text: str, candidates: list[Span]) -> Decision:
         asked: dict[str, str] = {}  # normalized spelling -> the text as first found
         for span in candidates:
             if _asks(text, span):
@@ -180,6 +200,14 @@ class DecisionDetector:
         if len(probs) != len(keys):  # no logprobs, or tokens we can't line up: trust the categories
             return [1.0 if CATEGORIES[str(a)] else 0.0 for a in answers]
         return probs
+
+
+def _is_lookup_subject(text: str, span: Span) -> bool:
+    """Whether the whole message is a lookup and this NER span is inside its subject."""
+    if span.entity_type not in DECIDED_TYPES:
+        return False
+    match = _LOOKUP.fullmatch(text)
+    return match is not None and match.start("subject") <= span.start and span.end <= match.end("subject")
 
 
 def _asks(text: str, span: Span) -> bool:

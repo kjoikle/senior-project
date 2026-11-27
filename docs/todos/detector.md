@@ -187,8 +187,8 @@ prompt were set on probe prompts, not tuned. The two new leaks are `baseballclou
 resume's employer) and `shifa taiba hosp` (p=0.02). Judged (`--router openai`): quality was 57.7% on
 topic rows, against 34.6% for trf and 76.9% for the oracle. The topic rows it still loses are:
 - the prompt contradicts the rubric (labels reviewed 2026-11-26): row 6, a company the user is
-  applying to (the prompt says mask it, the rubric says topic); rows 12 and 15, a lookup of a
-  non-famous name, which is topic because masking it leaves the question unanswerable;
+  applying to (the prompt says mask it, the rubric says topic). Rows 12 and 15 (a lookup of a
+  non-famous name) are fixed by the lookup rule;
 - row 34, `gelato.com` ("make a resume about company X"). Bare-domain URLs now go to the model, which
   still masks it (p=0.87, likely read as a company on the user's resume). No leak cost on the 50 rows;
   `news.lumen.com` (row 35, a job posting) now stays clear;
@@ -197,11 +197,10 @@ topic rows, against 34.6% for trf and 76.9% for the oracle. The topic rows it st
 
 Rewording the prompt for these doesn't work on qwen2.5:7b. Two versions (applying-to → topic, "who is
 X" → topic) left rows 6, 12 and 15 masked (p ≥ 0.9) and raised `leak identifying` from 6.5% to 14.2%
-and 10.9% (resume employers, an employer's customers). Try a rule instead, like the self-intro
-rule: a message that is only a lookup of a name ("who is X", "describe the person X") keeps X clear.
+and 10.9% (resume employers, an employer's customers). The lookup rule (a message that is only
+"who is X" keeps X clear, no model call) fixed rows 12 and 15 with no other change.
 
-**Direction:** try the lookup rule above. Then sweep the threshold from the `decisions` column (it records
-p(mask) per spelling). The `wald` preset was tried and rejected (27% identifying leaks, see the devlog). Batching spellings leaked badly (15 identifying
+**Direction:** the threshold stays at 0.3 (swept 2026-11-26: leaks flat at 6.2–6.9% from 0.05 to 0.4, above 8% from 0.5). The `wald` preset was tried and rejected (27% identifying leaks, see the devlog). Batching spellings leaked badly (15 identifying
 units on 7 rows, against 2 one at a time), so keep `batch_size=1` unless a model handles lists.
 
 ### DET-14. LLM rewriter and LLM detector see only the current message

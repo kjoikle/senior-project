@@ -16,6 +16,12 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-26: decision threshold stays 0.3; lookup rule
+**Issue/test:** threshold sweep replayed from saved p(mask) (50 rows): leaks stay at 6.2–6.9% from 0.05 to 0.4 (mostly words trf
+never flags), topic masking falls from 66% to 53%, and leaks pass 8% from 0.5.
+**Decision/result:** keep 0.3. Added a rule: when the whole message is a lookup ("who is X", "describe the
+person X"), X is kept clear without asking the model. It fixed rows 12 and 15 with no other change (topic masked 54% → 47%).
+
 ## 2026-11-26: Wald-4B rejected as the decision model
 **Issue/test:** can a 4B decision tune (`wald`, Qwen3.5) replace qwen2.5:7b? With thinking on, it reasoned
 before the JSON, so logprobs didn't line up; we added `think=False` to its preset. 50 PUPA rows, echo.
