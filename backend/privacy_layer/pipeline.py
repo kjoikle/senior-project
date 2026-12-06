@@ -15,6 +15,10 @@ are swapped in app.py; new same-type steps go in `transforms`.
 Risk analysis is not a privacy step: masking already decided what goes
 upstream. So unlike every other failure, a failed analyzer doesn't fail the
 turn; the turn is marked `risk_unavailable` and the UI says so.
+
+With `fast_detector` set, `detector` is a deciding detector (one that suggests
+keeping some spans clear) and `fast_detector` is its finder alone: the fast
+preview pass, and what runs when the user turns decisions off (`decide=False`).
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ from privacy_layer.core.types import (
     ConversationCreated,
     ConversationSummary,
     ConversationView,
+    DecisionUnavailableEvent,
     DoneEvent,
     Event,
     Finding,
@@ -84,6 +89,8 @@ class Pipeline:
     transforms: Sequence[Transform] = ()
     # Optional: rewords the clear message before masking.
     rewriter: Rewriter | None = None
+    # Optional: the finder alone, for the fast preview and requests with decide=False.
+    fast_detector: Detector | None = None
     _locks: dict[str, asyncio.Lock] = field(default_factory=dict, init=False)
     # Keyed by clear text, so a send reuses the exact rewrite its preview showed.
     _rewrites: OrderedDict[str, str] = field(default_factory=OrderedDict, init=False)
@@ -131,6 +138,7 @@ class Pipeline:
                     unrestored=list(t.unrestored),
                     kept_clear=list(t.kept_clear),
                     risk_unavailable=t.risk_unavailable,
+                    decision_unavailable=t.decision_unavailable,
                 )
                 for t in state.turns
             ],
@@ -145,8 +153,11 @@ class Pipeline:
         and whatever the rewriter or detector raises."""
         vault = self.store.get(conversation_id).vault.copy()
         text = await self._prepare(request.text)
+        detector, decided = self._detector_for(request.decide)
         # Off the event loop: a detector may be a slow local model (or spaCy).
-        spans = await asyncio.to_thread(analyze, text, self.detector, vault, request.keep_clear)
+        spans = await asyncio.to_thread(
+            analyze, text, detector, vault, request.keep_clear, request.mask_anyway
+        )
         masked, placeholders = apply_with_placeholders(text, spans, vault)
         return MaskPreview(
             spans=[
@@ -157,13 +168,27 @@ class Pipeline:
                     spelling=span.spelling,
                     placeholder=placeholder,
                     kept_clear=span.kept_clear,
+                    suggested_clear=span.suggested_clear,
                     previously_masked=span.known,
                 )
                 for span, placeholder in zip(spans, placeholders, strict=True)
             ],
             masked=masked,
             rewritten=text if self.rewriter is not None else None,
+            decided=decided,
+            decision_unavailable=any(s.undecided for s in spans),
         )
+
+    @property
+    def decision_available(self) -> bool:
+        """Whether a deciding detector is wired, so `decide` changes anything."""
+        return self.fast_detector is not None
+
+    def _detector_for(self, decide: bool) -> tuple[Detector, bool]:
+        """The detector for a request, and whether it decides."""
+        if self.fast_detector is None:
+            return self.detector, False
+        return (self.detector, True) if decide else (self.fast_detector, False)
 
     async def _prepare(self, text: str) -> str:
         """The text to mask: the rewriter's rewording, or the text itself without
@@ -218,10 +243,16 @@ class Pipeline:
 
             keep_clear = {normalize_spelling(k) for k in request.keep_clear}
             text = await self._prepare(request.text)
+            detector, _ = self._detector_for(request.decide)
             # Off the event loop; analyze() doesn't change the vault, and the lock is held.
-            spans = await asyncio.to_thread(analyze, text, self.detector, state.vault, keep_clear)
+            spans = await asyncio.to_thread(
+                analyze, text, detector, state.vault, keep_clear, request.mask_anyway
+            )
             masked_user = apply(text, spans, state.vault)
             yield MaskedEvent(turn_id=turn_id, text=masked_user)
+            decision_unavailable = any(s.undecided for s in spans)
+            if decision_unavailable:
+                yield DecisionUnavailableEvent()
 
             prompt = MaskedPrompt(
                 messages=[
@@ -283,8 +314,10 @@ class Pipeline:
                     unrestored=unrestored,
                     kept_clear=list(dict.fromkeys(s.spelling for s in spans if s.kept_clear)),
                     risk_unavailable=findings is None,
+                    decision_unavailable=decision_unavailable,
                 )
             )
+            # Only the user's own choices: a suggestion is made again for each message.
             state.kept_clear = keep_clear
             state.updated_at = datetime.now(UTC)
             self.store.save(state)

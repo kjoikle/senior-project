@@ -3,6 +3,7 @@
 // `done`. Conversations persist in sessionStorage so reloads rehydrate.
 
 import type {
+  AppSettings,
   ChatClient,
   ChatRequest,
   ConversationCreated,
@@ -60,6 +61,10 @@ export class MockChatClient implements ChatClient {
     return true;
   }
 
+  async getSettings(): Promise<AppSettings> {
+    return { decision_available: true };
+  }
+
   async listConversations(): Promise<ConversationSummary[]> {
     await sleep(this.delayMs);
     return [...this.conversations.values()]
@@ -106,8 +111,10 @@ export class MockChatClient implements ChatClient {
 
   async previewMessage(conversationId: string, request: PreviewRequest, signal?: AbortSignal): Promise<MaskPreview> {
     if (!this.conversations.has(conversationId)) throw new NotFoundError(`Unknown conversation ${conversationId}`);
-    await sleep(this.delayMs * 3, signal);
-    return previewForMock(request.text, request.keep_clear ?? []);
+    const decide = request.decide ?? true;
+    // Like the real decision model, the full pass is much slower than the fast one.
+    await sleep(this.delayMs * (decide ? 25 : 3), signal);
+    return previewForMock(request.text, request.keep_clear ?? [], request.mask_anyway ?? [], decide);
   }
 
   // The scripted reply ignores keep_clear; only the preview reflects it.
@@ -145,6 +152,7 @@ export class MockChatClient implements ChatClient {
       unrestored: [],
       kept_clear: [],
       risk_unavailable: false,
+      decision_unavailable: false,
     });
     for (const [type, n] of Object.entries(SCRIPTED_TURN.newEntities)) {
       view.entity_counts[type] = (view.entity_counts[type] ?? 0) + n;

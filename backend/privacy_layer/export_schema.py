@@ -13,6 +13,7 @@ from typing import Union
 from pydantic import TypeAdapter
 
 from privacy_layer.core.types import (
+    AppSettings,
     ChatRequest,
     ConversationCreated,
     ConversationSummary,
@@ -25,6 +26,7 @@ from privacy_layer.core.types import (
 
 # One union so every wire type lands in a single schema's $defs.
 WireTypes = Union[
+    AppSettings,
     ChatRequest,
     ConversationCreated,
     ConversationSummary,

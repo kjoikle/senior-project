@@ -61,6 +61,11 @@ export function FindingsPanel({
             <LoaderCircle className="size-3.5 animate-spin" /> Analyzing…
           </p>
         )}
+        {latest?.decision_unavailable && (
+          <p className="text-sm text-muted-foreground">
+            The local model was unavailable for this message, so everything detected was masked.
+          </p>
+        )}
         {latest?.risk_unavailable && (
           <p className="text-sm text-muted-foreground">
             Risk analysis unavailable for this message. It was masked and sent as usual.

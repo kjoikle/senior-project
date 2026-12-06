@@ -14,6 +14,7 @@ const view: ConversationView = {
       unrestored: [],
       kept_clear: [],
       risk_unavailable: false,
+      decision_unavailable: false,
     },
   ],
   entity_counts: { PERSON: 1 },

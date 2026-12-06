@@ -28,25 +28,34 @@ const MOCK_DETECTABLE: Record<string, string> = {
   "[LOCATION_2]": "Boston",
 };
 
+// What the mock decision model calls the topic, not about the user: kept clear unless masked anyway.
+const MOCK_TOPICS = new Set(["spanish", "boston"]);
+
 const normalize = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 
-/** A stand-in for POST /conversations/{id}/preview: literal, case-insensitive matching. */
-export function previewForMock(text: string, keepClear: string[]): MaskPreview {
+/** A stand-in for POST /conversations/{id}/preview: literal, case-insensitive
+ * matching. With `decide`, MOCK_TOPICS are suggested clear. */
+export function previewForMock(text: string, keepClear: string[], maskAnyway: string[] = [], decide = true): MaskPreview {
   const keep = new Set(keepClear.map(normalize));
+  const force = new Set(maskAnyway.map(normalize));
   const lower = text.toLowerCase();
   const spans: PreviewSpan[] = [];
   for (const [placeholder, original] of Object.entries(MOCK_DETECTABLE)) {
     const needle = original.toLowerCase();
     for (let start = lower.indexOf(needle); start !== -1; start = lower.indexOf(needle, start + needle.length)) {
       const spelling = normalize(original);
+      const known = placeholder in MOCK_VAULT;
+      const suggested = decide && MOCK_TOPICS.has(spelling) && !known;
+      const clear = keep.has(spelling) || (suggested && !force.has(spelling));
       spans.push({
         start,
         end: start + needle.length,
         entity_type: placeholder.slice(1, placeholder.lastIndexOf("_")),
         spelling,
-        placeholder: keep.has(spelling) ? null : placeholder,
-        kept_clear: keep.has(spelling),
-        previously_masked: placeholder in MOCK_VAULT,
+        placeholder: clear ? null : placeholder,
+        kept_clear: clear,
+        suggested_clear: suggested,
+        previously_masked: known,
       });
     }
   }
@@ -58,7 +67,7 @@ export function previewForMock(text: string, keepClear: string[]): MaskPreview {
     masked += text.slice(cursor, span.start) + span.placeholder;
     cursor = span.end;
   }
-  return { spans, masked: masked + text.slice(cursor), rewritten: null };
+  return { spans, masked: masked + text.slice(cursor), rewritten: null, decided: decide, decision_unavailable: false };
 }
 
 function turn(id: string, userMasked: string, assistantMasked: string, findings: Finding[]): TurnView {
@@ -70,6 +79,7 @@ function turn(id: string, userMasked: string, assistantMasked: string, findings:
     unrestored: [],
     kept_clear: [],
     risk_unavailable: false,
+      decision_unavailable: false,
   };
 }
 

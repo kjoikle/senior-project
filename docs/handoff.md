@@ -45,8 +45,10 @@ constant containing no user input.)
 `MaskedText` means **approved for upstream by the masking step**, not "contains
 nothing sensitive". Every detected entity becomes a placeholder, except
 spellings the user explicitly chose to send as is (`keep_clear`, see invariant
-7). That exception is applied inside `mask()`, so the masking step is still the
-only thing that decides what goes upstream.
+7) and spans a local deciding detector suggests keeping clear (the topic of the
+question, not about the user), unless the user chose to mask them anyway. Both
+exceptions are applied inside `mask()`, so the masking step is still the only
+thing that decides what goes upstream.
 
 New capabilities of the form "masked prompt in, masked prompt out" (compress,
 noise, stylometric rewrite) are `Transform`s appended to a list in the
@@ -154,6 +156,13 @@ placeholders the next send would use. That is the user's own text, not the
 vault. A stale or failed preview can only lead to *more* masking: anything
 detected at send time that isn't in `keep_clear` is masked.
 
+With the decision detector, the backend also suggests keeping topic spans
+clear. The preview shows them as chips already switched to "sent as is", and
+the user can mask any of them (`mask_anyway`). The suggestion is the backend's
+(a local model), not the UI's. To keep the stale-preview rule, the UI asks for
+decisions on a send (`decide=true`) only when the preview it showed was the
+decided one for exactly that text. Otherwise the send masks everything detected.
+
 This is what allows the UI to be replaced (browser tab -> desktop shell ->
 native app) without backend changes. Corollaries:
 
@@ -173,7 +182,7 @@ are what must survive.
 | Backend       | Python                              | Presidio is a Python library; import it in-process, no HTTP hop     |
 | Frontend      | React + TypeScript                  | Plain client; wrap in Tauri/Electron later if desktop is needed     |
 | Transport     | HTTP POST + SSE                     | One-directional streaming; simpler than WebSockets                  |
-| PII detection | Presidio, or a local LLM (`PRIVACY_LAYER_DETECTOR=llm`) | Behind `Detector`; presets in `presidio_presets.py` / `llm_presets.py` |
+| PII detection | Presidio `trf` + a local decision model (default), Presidio alone, or a local LLM | Behind `Detector`; presets in `presidio_presets.py` / `decision_presets.py` / `llm_presets.py`; the user can switch the decision model off |
 | Rewording     | Off, or a local LLM (`PRIVACY_LAYER_REWRITE=llm`)       | Behind `Rewriter`; runs before `mask()`, keeps values for masking   |
 | Risk analysis | Local model via Ollama              | Behind `RiskAnalyzer`; REST over httpx, presets in `risk_presets.py` |
 | Routing       | Lambda proxy, or direct to provider | Behind `Router`; OpenAI-compatible API, non-streaming for now       |
@@ -194,11 +203,11 @@ Implemented as straight-line code in `Pipeline.handle_turn()`
 (`backend/privacy_layer/pipeline.py`).
 
 ```
-PreviewRequest{text, keep_clear}                 UI -> backend, on each pause in typing
+PreviewRequest{text, keep_clear, mask_anyway, decide}   UI -> backend, on each pause in typing (fast pass, then decide)
   -> analyze + apply on a copy of the Vault -> MaskPreview   dry run, nothing committed
 
-ChatRequest{conversation_id, text, keep_clear}   UI -> backend
-  -> mask(text, Detector, Vault, keep_clear) -> MaskedText   only the new message; history is already masked
+ChatRequest{conversation_id, text, keep_clear, mask_anyway, decide}   UI -> backend
+  -> mask(text, Detector, Vault, keep_clear, mask_anyway) -> MaskedText   only the new message; history is already masked
   -> MaskedPrompt{masked history + new message}
   -> transforms*                  -> MaskedPrompt  future compress / noise
   |-> RiskAnalyzer(new message)   -> Finding*      concurrent side branch

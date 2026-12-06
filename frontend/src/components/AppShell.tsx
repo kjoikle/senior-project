@@ -4,14 +4,18 @@ import { Link, Outlet, useOutletContext } from "react-router-dom";
 
 import { ConversationSidebar } from "@/components/sidebar/ConversationSidebar";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { config } from "@/config";
 import { useConversations } from "@/state/useConversations";
+import { useSmartMasking } from "@/state/useSmartMasking";
 
 /** What the shell lends its pages: chat pages refresh the sidebar after a turn
- * commits, and report while a reply streams so switching chats is blocked. */
+ * commits, report while a reply streams so switching chats is blocked, and read
+ * whether smart masking (the local decision model) is on. */
 export type ShellContext = {
   refreshConversations: () => Promise<void>;
   setBusy: (busy: boolean) => void;
+  smartMasking: boolean;
 };
 
 export function useShell(): ShellContext {
@@ -21,7 +25,11 @@ export function useShell(): ShellContext {
 export function AppShell() {
   const { state, refresh, remove } = useConversations();
   const [busy, setBusy] = useState(false);
-  const context = useMemo<ShellContext>(() => ({ refreshConversations: refresh, setBusy }), [refresh]);
+  const smart = useSmartMasking();
+  const context = useMemo<ShellContext>(
+    () => ({ refreshConversations: refresh, setBusy, smartMasking: smart.active }),
+    [refresh, smart.active],
+  );
 
   return (
     <div className="flex h-dvh flex-col">
@@ -37,7 +45,18 @@ export function AppShell() {
             mock data
           </span>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-4">
+          {smart.available && (
+            <label
+              className="flex items-center gap-2 text-xs text-muted-foreground"
+              title="A local model keeps words that are only the topic of your question (like a country you ask about) unmasked. Turn it off on a slower computer: everything detected is then masked."
+            >
+              <Switch checked={smart.enabled} onCheckedChange={smart.setEnabled} size="sm" aria-label="Smart masking" />
+              <span>
+                Smart masking <span className="hidden sm:inline">(local model)</span>
+              </span>
+            </label>
+          )}
           {busy ? (
             <Button variant="outline" size="sm" disabled title="Wait for the reply to finish">
               <Plus /> New chat

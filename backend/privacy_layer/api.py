@@ -25,6 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 from privacy_layer.core.types import (
+    AppSettings,
     ChatRequest,
     ConversationCreated,
     ConversationSummary,
@@ -52,6 +53,10 @@ def create_app(pipeline: Pipeline, *, cors_origins: Sequence[str] = ()) -> FastA
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/settings")
+    def settings() -> AppSettings:
+        return AppSettings(decision_available=pipeline.decision_available)
 
     @app.get("/conversations")
     def list_conversations() -> list[ConversationSummary]:

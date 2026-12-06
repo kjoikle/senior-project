@@ -23,6 +23,14 @@ logprobs, p(mask) is the probability of the masking categories at the first
 token of each answer, and is compared with `threshold`, so the cut-off can be
 tuned without a rerun. Without logprobs, the chosen category decides.
 
+detect() returns every candidate tagged with `Span.decision` ("mask",
+"clear", or "unavailable" when the model failed; None for spans it never asks
+about), so masking can keep the suggested ones clear while the UI still shows
+them and lets the user mask them anyway. decide() returns only the spans to
+mask, for evaluation. Decisions are cached by exact text, so a send reuses the
+decision its preview made. Reusing one spelling's answer across drafts would be
+wrong: "Apple" decided as a topic before "I work at" was typed.
+
 Fails closed: any model error masks every candidate. The model reads the clear
 message, so it must run on the user's machine (never a hosted API).
 """
@@ -31,6 +39,8 @@ from __future__ import annotations
 
 import math
 import re
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -106,6 +116,7 @@ class DecisionConfig:
     top_logprobs: int = 8
     batch_size: int = 1  # most spellings per request; 0 asks them all at once. Above 1 leaks more
     think: bool | None = None  # Ollama's think flag; False for thinking models. None: not sent
+    cache_size: int = 32  # messages whose detect() result is kept; 0 turns the cache off
 
 
 @dataclass(frozen=True)
@@ -116,6 +127,7 @@ class Decision:
     p_mask: dict[str, float] = field(default_factory=dict)  # asked spelling (normalized) -> p(mask)
     kept: list[str] = field(default_factory=list)  # spellings left clear (asked or a lookup), as found
     fell_back: bool = False  # the model call failed, so every candidate was masked
+    tagged: list[Span] = field(default_factory=list)  # every candidate, with Span.decision set
 
 
 class DecisionDetector:
@@ -131,19 +143,38 @@ class DecisionDetector:
         self.config = config
         self._url = chat_url(base_url)
         self._transport = transport
+        # Called from worker threads (asyncio.to_thread), so the cache has a lock.
+        self._cache: OrderedDict[str, list[Span]] = OrderedDict()
+        self._lock = threading.Lock()
 
     def detect(self, text: str) -> list[Span]:
-        return self.decide(text).spans
+        """Every candidate, tagged with the model's suggestion (Span.decision)."""
+        with self._lock:
+            cached = self._cache.get(text)
+            if cached is not None:
+                self._cache.move_to_end(text)
+                return list(cached)
+        decision = self.decide(text)
+        if not decision.fell_back and self.config.cache_size > 0:  # a failure is retried next time
+            with self._lock:
+                self._cache[text] = decision.tagged
+                while len(self._cache) > self.config.cache_size:
+                    self._cache.popitem(last=False)
+        return list(decision.tagged)
 
     def decide(self, text: str) -> Decision:
-        candidates = self.finder.detect(text)
-        looked_up = [s for s in candidates if _is_lookup_subject(text, s)]
-        candidates = [s for s in candidates if s not in looked_up]
+        found = self.finder.detect(text)
+        looked_up = [s for s in found if _is_lookup_subject(text, s)]
+        candidates = [s for s in found if s not in looked_up]
         lookup_kept = list(dict.fromkeys(text[s.start : s.end] for s in looked_up))
         decision = self._decide(text, candidates)
-        if not lookup_kept:
-            return decision
-        return replace(decision, kept=lookup_kept + decision.kept)
+        masked = {(s.start, s.end) for s in decision.spans}
+        tagged = sorted(
+            [s.model_copy(update={"decision": "clear"}) for s in looked_up]
+            + [_tag(text, s, (s.start, s.end) in masked, decision.fell_back) for s in candidates],
+            key=lambda s: (s.start, s.end),
+        )
+        return replace(decision, kept=lookup_kept + decision.kept, tagged=tagged)
 
     def _decide(self, text: str, candidates: list[Span]) -> Decision:
         asked: dict[str, str] = {}  # normalized spelling -> the text as first found
@@ -200,6 +231,15 @@ class DecisionDetector:
         if len(probs) != len(keys):  # no logprobs, or tokens we can't line up: trust the categories
             return [1.0 if CATEGORIES[str(a)] else 0.0 for a in answers]
         return probs
+
+
+def _tag(text: str, span: Span, masked: bool, fell_back: bool) -> Span:
+    """The candidate with its decision: None if the model is never asked about it."""
+    if not _asks(text, span):
+        return span
+    if fell_back:
+        return span.model_copy(update={"decision": "unavailable"})
+    return span.model_copy(update={"decision": "mask" if masked else "clear"})
 
 
 def _is_lookup_subject(text: str, span: Span) -> bool:

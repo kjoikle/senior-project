@@ -2,6 +2,7 @@
 // it with VITE_API_MODE=http.
 
 import type {
+  AppSettings,
   ChatClient,
   ChatRequest,
   ConversationCreated,
@@ -23,6 +24,12 @@ export class HttpChatClient implements ChatClient {
     } catch {
       return false;
     }
+  }
+
+  async getSettings(): Promise<AppSettings> {
+    const res = await fetch(`${this.baseUrl}/settings`);
+    await ensureOk(res);
+    return (await res.json()) as AppSettings;
   }
 
   async listConversations(): Promise<ConversationSummary[]> {

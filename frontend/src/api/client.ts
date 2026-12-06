@@ -2,6 +2,7 @@
 // depend on this interface and the generated types, never on an implementation.
 
 import type {
+  AppSettings,
   ChatRequest,
   ConversationCreated,
   ConversationSummary,
@@ -12,7 +13,7 @@ import type {
   WireTypes,
 } from "./types.gen";
 
-export type { ChatRequest, ConversationCreated, ConversationSummary, ConversationView, InferenceReport, MaskPreview, PreviewRequest };
+export type { AppSettings, ChatRequest, ConversationCreated, ConversationSummary, ConversationView, InferenceReport, MaskPreview, PreviewRequest };
 export type {
   Finding,
   Inference,
@@ -28,6 +29,9 @@ export class NotFoundError extends Error {}
 
 export interface ChatClient {
   health(): Promise<boolean>;
+  /** GET /settings: what the backend was started with (e.g. whether the
+   * decision detector is wired, so the smart-masking switch applies). */
+  getSettings(): Promise<AppSettings>;
   /** GET /conversations: conversations with at least one turn, most recently
    * active first. Titles are masked text. */
   listConversations(): Promise<ConversationSummary[]>;

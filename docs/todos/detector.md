@@ -22,8 +22,8 @@ levels and conventions are in [README.md](README.md). Initiatives: Tune the Pres
 | DET-20 | GLiNER is also prompted with the regex entity names       | Low      |
 | DET-7  | Hardcoded copy of Presidio's NLP config                   | Low      |
 | DET-8  | `SPACY_SMALL` preset needs an extra model download        | Low      |
-| DET-23 | Decision detector is not wired into the app               | Medium   |
 | DET-24 | Decision detector still masks half the topics             | Medium   |
+| DET-26 | Decision detector is slow on long messages                | Medium   |
 | DET-14 | LLM rewriter and detector see only the current message    | Medium   |
 | DET-15 | LLM mode makes the masking preview slow                   | Medium   |
 | DET-17 | The rewriter still drops values sometimes, reformats code | Medium   |
@@ -170,15 +170,6 @@ Measure precision and recall of masking on a labeled dataset, per entity type an
 Presidio's `return_decision_process=True` and `Span.score` help with error analysis.
 **Status:** planned, out of scope for now.
 
-### DET-23. Decision detector is not wired into the app
-
-`DecisionDetector` (trf spans, then qwen2.5:7b decides each NER spelling) runs only in
-`scripts/eval_pupa.py --detector decision` and `try_mask --decide`. `app.py` can't pick it yet. It
-makes one model call per spelling: median 1.9 s per message on PUPA, but 29 s on a 31-entity resume.
-The preview runs it on every debounced keystroke and the send runs it again (DET-15). **Direction:**
-once the judged run holds up, add `PRIVACY_LAYER_DETECTOR=decision` and cache decisions by
-(message, spelling) in the adapter, so typing only asks about new spellings.
-
 ### DET-24. Decision detector still masks half the topics
 
 On the first 50 PUPA rows (echo), the decision stage cut `topic masked` from 100% (trf) to 56%, with
@@ -210,12 +201,23 @@ can't tell that "she" or "the clinic" refers to something identified earlier, an
 list a name inconsistently across turns. The vault still re-masks spellings caught in earlier turns.
 Passing prior masked turns as context would help, at the cost of a longer prompt per keystroke.
 
+### DET-26. Decision detector is slow on long messages
+
+The decision detector (the app default) makes one model call per distinct NER spelling: median 1.9 s
+per message on PUPA, but 29 s on a 31-entity resume. The two-phase preview shows trf chips first and
+the send reuses the preview's cached decision, but only for the exact text. Any edit asks about every
+spelling again, and a send before the decided preview arrives skips decisions (everything masked).
+**Direction:** reuse a spelling's answer while only text far from it changed (a context-window key,
+not the spelling alone: "Apple" before and after "I work at" was typed must be asked again), or ask
+spellings concurrently if Ollama's `OLLAMA_NUM_PARALLEL` allows it.
+
 ### DET-15. LLM mode makes the masking preview slow
 
 With `PRIVACY_LAYER_DETECTOR=llm` or `PRIVACY_LAYER_REWRITE=llm`, every debounced preview is one or
 two 7B model calls (seconds on a laptop). `Pipeline` caches rewrites by text, so the send reuses the
-preview's rewrite, but detector spans are not cached, so a send runs the LLM detector again after its
-preview. Options: cache detector spans by text, or a longer debounce in LLM mode.
+preview's rewrite, but `OllamaDetector` spans are not cached, so a send runs the LLM detector again after its
+preview. Options: cache spans by exact text in the adapter, as `DecisionDetector` does, and use the
+two-phase preview (`fast_detector`) the decision mode uses.
 
 ### DET-17. The rewriter still drops values sometimes, and reformats code
 

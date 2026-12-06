@@ -33,19 +33,23 @@ the fix applies to that spelling for the rest of the chat.
 The live preview works (`components/chat/PreviewStrip.tsx`), but it isn't pleasant to use. Known
 problems:
 
+Done (2026-11-26): plain-language type labels (`lib/maskChoice.ts`), a visible hint that a click
+switches the item and lasts for the chat, and chips for the decision model's "topic" items, which start
+out sent as is. Still open:
+
 - **Chips are disconnected from the text.** They sit above the text box, so the user has to map
   "Apple · ORGANIZATION" back to where it appears in the draft.
-- **Jargon.** Raw Presidio types (`NRP`, `ORGANIZATION`) and the label "sent as is" don't explain
-  themselves.
 - **Hidden explanations.** The "click to send as is" hint, the placeholder it will be sent as, and
   the "masked earlier in this chat" warning are only in `title` tooltips, so they're
   undiscoverable on hover and invisible on touch.
 - **Jumpy.** The strip appears, fades and reflows as the user types (`pending`), and a chip can
-  vanish mid-sentence when detection changes.
+  vanish mid-sentence when detection changes. With smart masking, topic chips also flip from masked
+  (fast pass) to sent as is (decided) about a second later.
 - **No conversation-level view.** Once the user has unmasked something, the only way to see or
   undo it is to type that word again. `kept_clear` isn't shown anywhere outside the draft.
-- **Unclear consequences.** Nothing says the choice lasts for the whole conversation, or that it
-  applies to every occurrence of the spelling (PIPE-13).
+- **Unclear consequences.** Nothing says a choice applies to every occurrence of the spelling (PIPE-13).
+- **Send during the check.** Sending before the decided preview arrives masks everything detected
+  (so the send never differs from what was shown), which the UI doesn't say.
 
 **Direction (to explore):**
 - highlight detected spans inline in the composer (an overlay behind the textarea) and click

@@ -15,10 +15,10 @@ import { useConversation } from "@/state/useConversation";
 import { useMaskPreview } from "@/state/useMaskPreview";
 
 export function ChatPage({ id }: { id: string }) {
-  const { refreshConversations, setBusy } = useShell();
-  const { cache, loadState, busy, send, keepClear, toggleKeepClear } = useConversation(id, refreshConversations);
+  const { refreshConversations, setBusy, smartMasking } = useShell();
+  const { cache, loadState, busy, send, choices, toggleMasking } = useConversation(id, refreshConversations);
   const [draft, setDraft] = useState("");
-  const preview = useMaskPreview(id, loadState === "ready" ? draft : "", keepClear);
+  const preview = useMaskPreview(id, loadState === "ready" ? draft : "", choices, smartMasking);
 
   // Leaving mid-reply would abort the turn, so the shell blocks switching chats.
   useEffect(() => {
@@ -68,9 +68,15 @@ export function ChatPage({ id }: { id: string }) {
         <Composer
           text={draft}
           onTextChange={setDraft}
-          onSend={send}
+          onSend={(text) => {
+            // Decide only when the user saw the model's preview of exactly this text.
+            // Otherwise (sent mid-check, or the preview failed) mask everything
+            // detected, so a stale preview can only lead to more masking.
+            const shown = preview.preview;
+            void send(text, smartMasking && !!shown?.decided && preview.previewText.trim() === text);
+          }}
           disabled={busy}
-          preview={<PreviewStrip draft={draft} state={preview} keepClear={keepClear} onToggle={toggleKeepClear} />}
+          preview={<PreviewStrip draft={draft} state={preview} choices={choices} onToggle={toggleMasking} />}
         />
       </div>
       <aside className="hidden w-80 shrink-0 overflow-y-auto border-l bg-muted/30 lg:block xl:w-96">{panel}</aside>

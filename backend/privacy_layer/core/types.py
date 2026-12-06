@@ -29,6 +29,7 @@ from privacy_layer.core.vault import Vault
 MaskedText = NewType("MaskedText", str)
 Role = Literal["system", "user", "assistant"]
 Level = Literal["low", "medium", "high"]
+SpanDecision = Literal["mask", "clear", "unavailable"]
 
 
 class OutboundModel(BaseModel):
@@ -52,6 +53,12 @@ class ChatRequest(BaseModel):
     text: str
     # The full set for the conversation, committed with the turn.
     keep_clear: KeepClear = []
+    # Spellings to mask although the detector suggested keeping them clear.
+    # Not stored: once masked, a spelling is in the vault and stays masked.
+    mask_anyway: KeepClear = []
+    # Run the decision detector (when the app has one). False: every detected
+    # span is masked, except keep_clear.
+    decide: bool = True
 
 
 class PreviewRequest(BaseModel):
@@ -59,6 +66,9 @@ class PreviewRequest(BaseModel):
 
     text: str
     keep_clear: KeepClear = []
+    mask_anyway: KeepClear = []
+    # False: the fast pass (the finder only), also used when the user turned decisions off.
+    decide: bool = True
 
 
 # --- Detector -> masking -----------------------------------------------------
@@ -69,6 +79,9 @@ class Span(BaseModel):
     end: int
     entity_type: str
     score: float = 1.0
+    # A deciding detector's suggestion. None: the detector doesn't decide this
+    # span (it is masked). "unavailable": the model failed, so it is masked.
+    decision: SpanDecision | None = None
 
 
 # --- masking -> transforms -> router / risk ----------------------------------
@@ -96,7 +109,9 @@ class PreviewSpan(OutboundModel):
     entity_type: str
     spelling: str  # normalized; what keep_clear matches on
     placeholder: str | None  # None when kept clear
-    kept_clear: bool
+    kept_clear: bool  # the effective state: the user's choice, else the suggestion
+    # The decision detector suggests sending it as is (it looks like the topic).
+    suggested_clear: bool
     # Masked in an earlier turn: sending it as is now lets the provider link
     # the old placeholder to the clear text.
     previously_masked: bool
@@ -107,6 +122,16 @@ class MaskPreview(OutboundModel):
     masked: MaskedText
     # The rephrased draft when a rewriter ran; spans then index into it, not the draft.
     rewritten: str | None = None
+    # Whether the decision detector ran (false for the fast pass or when it's off).
+    decided: bool = False
+    # The decision model failed, so everything detected is masked.
+    decision_unavailable: bool = False
+
+
+class AppSettings(OutboundModel):
+    """What the backend was started with, for the UI's settings."""
+
+    decision_available: bool  # a decision detector is wired, so the toggle applies
 
 
 # --- risk -> UI --------------------------------------------------------------
@@ -172,6 +197,7 @@ class TurnView(OutboundModel):
     unrestored: list[str]  # placeholder-like tokens left in the clear reply
     kept_clear: list[str]  # spellings the user chose to send as is in this message
     risk_unavailable: bool  # the risk analyzer failed for this turn; findings are missing
+    decision_unavailable: bool  # the decision model failed; everything detected was masked
 
 
 class ConversationSummary(OutboundModel):
@@ -224,6 +250,13 @@ class RiskUnavailableEvent(OutboundModel):
     type: Literal["risk_unavailable"] = "risk_unavailable"
 
 
+class DecisionUnavailableEvent(OutboundModel):
+    """The decision model failed for this message, so every detected span was
+    masked (fail closed). Sent right after `masked`."""
+
+    type: Literal["decision_unavailable"] = "decision_unavailable"
+
+
 class ErrorEvent(OutboundModel):
     type: Literal["error"] = "error"
     message: str
@@ -257,6 +290,7 @@ Event = Annotated[
         FindingEvent,
         StatusEvent,
         RiskUnavailableEvent,
+        DecisionUnavailableEvent,
         ErrorEvent,
         UnrestoredEvent,
         MaskedReplyEvent,
@@ -289,6 +323,7 @@ class TurnRecord:
     unrestored: list[str] = field(default_factory=list)
     kept_clear: list[str] = field(default_factory=list)
     risk_unavailable: bool = False
+    decision_unavailable: bool = False
 
 
 @dataclass

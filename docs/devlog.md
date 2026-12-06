@@ -16,6 +16,14 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-11-26: decision detector is the app default, with a two-phase preview and a toggle
+**Issue/test:** wiring trf + the decision model into the UI. The model's topic spans would vanish from the preview, it's
+too slow to run on every keystroke, and it's a 7B model that won't run on every machine.
+**Decision/result:** `detect()` tags every span (`Span.decision`). Topic chips start out "sent as is" and the user can mask them
+(`mask_anyway`). The preview shows the trf pass first, then decisions, and those are cached by text so the send reuses them.
+A "Smart masking" switch (`decide=false`) masks everything trf finds. A send decides only if the user saw the decided
+preview, so a stale preview only masks more. Risk default is now `ollama`.
+
 ## 2026-11-26: decision threshold stays 0.3; lookup rule
 **Issue/test:** threshold sweep replayed from saved p(mask) (50 rows): leaks stay at 6.2–6.9% from 0.05 to 0.4 (mostly words trf
 never flags), topic masking falls from 66% to 53%, and leaks pass 8% from 0.5.

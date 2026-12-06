@@ -153,7 +153,8 @@ on partial overlaps we mask the union instead of splitting it, so no fragment is
 |---|---|
 | `adapters/presidio_detector.py` | `PresidioConfig` and `GlinerConfig` (frozen dataclasses) and `PresidioDetector(config)` |
 | `adapters/presidio_presets.py` | Named configs: `DEFAULT`, `HIGH_RECALL`, `SPACY_SMALL`, `TRF`, `GLINER`, `GLINER_LOW`, plus a `PRESETS` dict |
-| `app.py` | Picks the live preset by name from `PRIVACY_LAYER_PRESIDIO_PRESET` (default `trf`); an unknown name fails startup |
+| `app.py` | Picks the live preset by name from `PRIVACY_LAYER_PRESIDIO_PRESET` (default `trf`); an unknown name fails startup. With the default `PRIVACY_LAYER_DETECTOR=decision`, that Presidio detector is the `DecisionDetector`'s finder and also `Pipeline.fast_detector` (the fast preview pass, and every request when the user turns smart masking off) |
+| `adapters/decision_detector.py` | Wraps the finder: a local model tags each NER span `mask` / `clear` (`Span.decision`); `analyze()` keeps `clear` ones clear unless the user masks them anyway |
 | `steps/masking.py` | Re-masking of known vault spellings, overlap merging, placeholder substitution via `Vault` |
 | `try_mask.py` | Dev CLI: `python -m privacy_layer.try_mask [--preset NAME] "text"` |
 | `scripts/fix_examples.py` | Multi-turn cases with PASS/FAIL checks, one shared vault per case |

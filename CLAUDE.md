@@ -85,7 +85,8 @@ only `MaskedText`). mypy strict mode plus the pydantic plugin's `init_typed` mak
 upstream a type error. Don't weaken this with casts. The one exception is `SYSTEM_PROMPT` in
 `steps/system_prompt.py`, a constant with no user input, which the `add_system_prompt` transform
 prepends to every prompt (never stored in history). `MaskedText` means "approved for upstream":
-`mask()` leaves spellings in the user's `keep_clear` set as is (see below).
+`mask()` leaves spellings in the user's `keep_clear` set, and spans a deciding detector suggests
+keeping clear, as is (see below).
 
 **User-controlled masking.** `steps/masking.py` splits `mask()` into `analyze()` (decide, no vault
 change) and `apply()` (write placeholders). `Pipeline.preview()` runs both on `Vault.copy()` for
@@ -93,6 +94,17 @@ change) and `apply()` (write placeholders). `Pipeline.preview()` runs both on `V
 send. The UI sends `keep_clear` (normalized spellings, `normalize_spelling` in `core/vault.py`) with
 every preview and turn. `handle_turn` commits it to `ConversationState.kept_clear` only on `done`.
 A choice is keyed by spelling and lasts for the conversation.
+- A deciding detector tags spans with `Span.decision` (`mask` / `clear` / `unavailable`). `analyze()`
+  keeps `clear` spans clear unless the spelling is in the request's `mask_anyway` or already in the vault
+  (a suggestion never unmasks a vault entry). A merged span is clear only if every member is.
+  `mask_anyway` isn't stored: once masked, the vault keeps it masked. Auto-kept spellings never go into
+  `ConversationState.kept_clear`.
+- `decide` on both requests (default true) picks `Pipeline.detector`, else `Pipeline.fast_detector`
+  (the finder alone). `GET /settings` reports `decision_available`. The UI previews in two phases
+  (`decide=false` fast pass, then the full one; `useMaskPreview`). It sends `decide=true` only if the
+  shown preview was the decided one for exactly that text, so a stale preview only ever masks more.
+  The detector caches decisions by exact text, so that send reuses the preview's model calls.
+  A model failure masks everything and sets `decision_unavailable` (preview, event, `TurnView`).
 
 **Ports and adapters with one composition root.**
 - `core/ports.py` holds the `Protocol` interfaces: `Detector`, `RiskAnalyzer` (`analyze` one
@@ -141,10 +153,13 @@ render cache.
 - `src/api/index.ts` is the only file choosing a `ChatClient` (`mock` vs. `http` via `VITE_API_MODE`).
 - `src/state/conversation.ts` is a pure reducer from events to UI state.
 - `components/AppShell.tsx` owns the conversation sidebar (`state/useConversations.ts`) and shares
-  `useShell()` (`refreshConversations`, `setBusy`) with pages via the outlet context. While a reply
+  `useShell()` (`refreshConversations`, `setBusy`, `smartMasking`) with pages via the outlet context.
+  The header's Smart masking switch (`state/useSmartMasking.ts`, kept in localStorage, shown only when
+  `decision_available`) turns the decision model off on slower machines. While a reply
   streams, switching chats is blocked. `ChatPage` is keyed on the id, so nothing carries across chats.
-- It holds the user's pending `keepClear` choice (`useConversation`) and shows a live masking preview
-  (`useMaskPreview`, debounced, display only). Sending never waits on the preview.
+- It holds the user's pending `keepClear` / `maskAnyway` choices (`useConversation`, flip logic in
+  `lib/maskChoice.ts`) and shows a live masking preview (`useMaskPreview`, debounced, display only):
+  one chip per spelling, masked, auto-kept ("topic") or kept by the user. Sending never waits on the preview.
 
 ## Current status
 
@@ -156,13 +171,13 @@ Build-order steps are in `docs/handoff.md`:
   masked prompt), `openai` (`adapters/openai_router.py`, direct to any OpenAI-compatible API), or
   `proxy` (`adapters/proxy_router.py` → `router-lambda/`, an AWS Lambda holding the provider key;
   deploy steps in `router-lambda/README.md`). They yield the whole reply as one chunk (PIPE-7).
-- **Risk analysis** is picked by `PRIVACY_LAYER_RISK`: `fake` (default, no findings) or `ollama`
-  (`adapters/ollama_risk.py`, a local model over Ollama's REST API; `PRIVACY_LAYER_RISK_PRESET`
+- **Risk analysis** is picked by `PRIVACY_LAYER_RISK`: `ollama` (default; `adapters/ollama_risk.py`, a
+  local model over Ollama's REST API, which degrades to `risk_unavailable` when Ollama is down) or `fake` (no findings; `PRIVACY_LAYER_RISK_PRESET`
   = `standard` | `small` from `adapters/risk_presets.py`, optional `OLLAMA_BASE_URL`). Open work
   is in `docs/todos/risk.md`.
 - **The LLM baseline** is two independent switches, both local models over Ollama with presets in
   `adapters/llm_presets.py`:
-  - `PRIVACY_LAYER_DETECTOR`: `presidio` (default, preset `PRIVACY_LAYER_PRESIDIO_PRESET`, default `trf`) or `llm` (`adapters/ollama_detector.py`, behind
+  - `PRIVACY_LAYER_DETECTOR`: `decision` (default, below), `presidio` (preset `PRIVACY_LAYER_PRESIDIO_PRESET`, default `trf`) or `llm` (`adapters/ollama_detector.py`, behind
     `Detector`, preset `PRIVACY_LAYER_DETECTOR_PRESET`). It lists values, which become spans by
     whole-word match (`core/text.py::find_whole_word`).
   - `PRIVACY_LAYER_REWRITE`: `off` (default) or `llm` (`adapters/ollama_rewriter.py`, the optional
@@ -178,4 +193,7 @@ Build-order steps are in `docs/handoff.md`:
   request per spelling, read as p(mask) from logprobs. Bare-domain URLs (`gelato.com`) are asked too; other
   pattern spans, full URLs and self-introduced names skip it (always masked), and the subject of a
   message that is only a lookup ("who is X") skips it the other way (kept clear);
-  a model error masks everything. Eval and `try_mask` only so far, not in `app.py` (DET-23).
+  a model error masks everything. **The app default** (`PRIVACY_LAYER_DETECTOR=decision`, preset
+  `PRIVACY_LAYER_DECISION_PRESET`, default `standard` = qwen2.5:7b, threshold 0.3); its Presidio finder
+  is also `fast_detector`. `detect()` returns every candidate tagged; `decide()` returns only the masked
+  spans, for eval.

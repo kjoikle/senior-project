@@ -96,7 +96,8 @@ def detector(
 
 
 def masked_values(text: str, spans: list[Span]) -> list[str]:
-    return [text[s.start : s.end] for s in spans]
+    """The spans that would be masked: detect() also returns ones it suggests keeping clear."""
+    return [text[s.start : s.end] for s in spans if s.decision != "clear"]
 
 
 def test_categories_decide_without_logprobs() -> None:
@@ -289,3 +290,54 @@ def test_lookup_does_not_keep_pattern_spans_clear() -> None:
 
     assert masked_values("who is maya@x.com", model.detect("who is maya@x.com")) == ["maya@x.com"]
     assert requests == []
+
+
+def tags(text: str, spans: list[Span]) -> dict[str, str | None]:
+    return {text[s.start : s.end]: s.decision for s in spans}
+
+
+def test_detect_tags_every_candidate() -> None:
+    model, _ = detector(lambda _: reply({"w1": "users_own_connection", "w2": "topic_only"}))
+
+    assert tags(TEXT, model.detect(TEXT)) == {
+        "Acme": "mask",
+        "Japan": "clear",
+        "Maya Chen": None,  # self-introduced: never asked
+        "maya@x.com": None,  # pattern span: never asked
+    }
+
+
+def test_fallback_tags_asked_spans_unavailable() -> None:
+    model, _ = detector(lambda _: httpx.Response(500))
+
+    found = tags(TEXT, model.detect(TEXT))
+
+    assert found["Acme"] == found["Japan"] == "unavailable"
+    assert found["maya@x.com"] is None
+
+
+def test_lookup_subject_is_tagged_clear() -> None:
+    model, _ = detector(lambda _: reply({}), finder=Finder(("Maya Chen", "PERSON")))
+
+    assert tags("who is Maya Chen?", model.detect("who is Maya Chen?")) == {"Maya Chen": "clear"}
+
+
+def test_detect_reuses_the_decision_for_the_same_text() -> None:
+    model, requests = detector(lambda _: reply({"w1": "users_own_connection", "w2": "topic_only"}))
+
+    first = model.detect(TEXT)
+    second = model.detect(TEXT)
+
+    assert first == second
+    assert len(requests) == 1
+    model.detect(TEXT + " More.")  # any edit asks again
+    assert len(requests) == 2
+
+
+def test_a_failure_is_not_cached() -> None:
+    responses = iter([httpx.Response(500), reply({"w1": "users_own_connection", "w2": "topic_only"})])
+    model, requests = detector(lambda _: next(responses))
+
+    assert tags(TEXT, model.detect(TEXT))["Japan"] == "unavailable"
+    assert tags(TEXT, model.detect(TEXT))["Japan"] == "clear"
+    assert len(requests) == 2

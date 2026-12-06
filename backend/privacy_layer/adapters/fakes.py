@@ -11,21 +11,33 @@ from privacy_layer.core.types import (
     MaskedPrompt,
     MaskedText,
     Span,
+    SpanDecision,
 )
 
 
 class FakeDetector:
-    """Flags every occurrence of the given literal strings."""
+    """Flags every occurrence of the given literal strings. With `decisions`, it
+    tags spans the way a deciding detector does (literal text -> Span.decision)."""
 
-    def __init__(self, entities: dict[str, str]) -> None:
+    def __init__(
+        self, entities: dict[str, str], decisions: dict[str, SpanDecision] | None = None
+    ) -> None:
         self._entities = entities  # literal text -> entity type
+        self._decisions = decisions or {}
 
     def detect(self, text: str) -> list[Span]:
         spans = []
         for literal, entity_type in self._entities.items():
             start = text.find(literal)
             while start != -1:
-                spans.append(Span(start=start, end=start + len(literal), entity_type=entity_type))
+                spans.append(
+                    Span(
+                        start=start,
+                        end=start + len(literal),
+                        entity_type=entity_type,
+                        decision=self._decisions.get(literal),
+                    )
+                )
                 start = text.find(literal, start + 1)
         return spans
 
