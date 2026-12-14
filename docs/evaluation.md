@@ -294,8 +294,10 @@ M-series laptop. Unmasked replies are then cached, so reruns only generate the m
 ```
 
 To measure the noise floor first, `--judge-self-check` sends each unmasked prompt twice and judges
-the two replies against each other. Nothing differs but randomness, so it should read ~100%; a masked
-quality gap smaller than the shortfall here is noise.
+the two replies against each other. Nothing differs but randomness, so ideally it would read 100%;
+a masked quality gap smaller than the shortfall here is noise. With gpt-4o-mini replies and judge it
+read 82% on 50 rows ([results.md](results.md), 2026-12-06). Run it on the same router as the runs it
+calibrates: a local model at temperature 0 mostly repeats itself word for word and reads near 100%.
 
 ```sh
 .venv/bin/python scripts/eval_pupa.py --router ollama --judge-model openai/gpt-4o-mini --judge-self-check --limit 50 -v

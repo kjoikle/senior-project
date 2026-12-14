@@ -16,6 +16,18 @@ Format:
 
 <!-- New entries go below this line. -->
 
+## 2026-12-08: judged decision run redone with the current decision stage
+**Issue/test:** paper's quality table used the 11-26 decision run (55.6% essential masked), older than the detection table's (46.9%).
+**Decision/result:** reran judged: 6.5% / 46.9% / quality 58.0% [44, 71] (was 52.0%). Paper tables and figure updated; caption caveat dropped.
+
+## 2026-12-06: paper tables split detection-only from end-to-end quality
+**Issue/test:** detector numbers mixed label versions (n=22 vs 25) and latency setups (short test messages vs PUPA prompts).
+**Decision/result:** reran every detector on the same 50 rows (echo) for detection and latency; judged runs rescored with current labels. `docs/paper/detector_comparison.tex`.
+
+## 2026-12-06: judge noise ceiling is 82%
+**Issue/test:** `--judge-self-check` with gpt-4o-mini replies and judge, 50 rows: two replies to the same unmasked prompt.
+**Decision/result:** 82% quality (95% CI 69–90%), not ~100%. Read all quality numbers against 82%; gaps under ~18 points are noise.
+
 ## 2026-11-26: decision detector is the app default, with a two-phase preview and a toggle
 **Issue/test:** wiring trf + the decision model into the UI. The model's topic spans would vanish from the preview, it's
 too slow to run on every keystroke, and it's a 7B model that won't run on every machine.

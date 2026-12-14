@@ -1,0 +1,15 @@
+=== masked-trf-dec-standard ===
+  leak (match)      35.2%  (n=50)
+  leak identifying  6.5%  (n=25)
+  topic masked      46.9%  (n=27)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           58.0%  (n=50)  vs unmasked reply
+  quality (masked)  41.7%  (n=36)  rows where masking changed the query
+  unchanged         14 rows (nothing masked; scored 1 without judging)
+  unrestored        4/50 rows
+  detect            median 1.34s, max 19.09s
+  decisions         92 of 215 spellings kept clear (review: decision_* columns)
+  fell back         0 rows (model failed; everything masked)
+  failed           0
+  time              475s
+  results           scripts/data/results/masked-trf-dec-standard-20261208-172353.csv

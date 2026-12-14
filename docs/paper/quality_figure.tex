@@ -1,0 +1,79 @@
+% Figure: end-to-end privacy vs. quality (GPT-4o-mini replies and judge). Leakage rescored
+% with current labels. Same runs as quality_table.tex.
+% Source data: docs/results.md, backend/eval_results/, backend/scripts/data/results/.
+% All runs use the same 50 English PUPA rows and the same unit labels (25 rows with
+% non-essential units, 27 with essential units). In the code and labels file these are
+% "identifying" and "topic" units.
+%
+% Preamble requirements (shared by all three files in docs/paper/):
+%   \usepackage{pgfplots}
+%   \pgfplotsset{compat=1.18}
+%   \usepackage{booktabs}
+%   \usepackage{makecell}
+%   \usepackage{adjustbox}
+%   \usepackage{float}       % for [H]: place each float exactly where it is written
+%
+% Judge noise ceiling: quality when the same unmasked prompt is answered twice
+% (eval_pupa.py --judge-self-check --router openai, 2026-12-06: 82%, 95% CI 69-90%).
+\providecommand{\selfcheckceiling}{82}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.75\linewidth,
+        height=0.55\linewidth,
+        xmin=0, xmax=30,
+        ymin=10, ymax=100,
+        xlabel={Non-essential PII leaked (\%) $\downarrow$},
+        ylabel={Reply quality (\%) $\uparrow$},
+        grid=major,
+        grid style={gray!20},
+        tick label style={font=\small},
+        label style={font=\small},
+        error bars/y dir=both,
+        error bars/y explicit,
+        error bars/error bar style={gray!70},
+      ]
+
+      % Judge noise ceiling
+      \addplot[dashed, gray, domain=0:30, samples=2] {\selfcheckceiling};
+      \node[font=\scriptsize, gray, anchor=north]
+        at (axis cs:14,\selfcheckceiling) {judge ceiling};
+
+      % Detectors alone (95% Wilson intervals on quality)
+      \addplot[only marks, mark=*, mark size=2.2pt, black] coordinates {
+        (5.6,40.0)  += (0,13.8) -= (0,12.4)   % trf
+        (26.7,68.0) += (0,11.2) -= (0,13.8)   % LLM detector
+      };
+      % With the LLM rewriter
+      \addplot[only marks, mark=triangle*, mark size=2.8pt, black] coordinates {
+        (2.8,34.0)  += (0,13.8) -= (0,11.6)   % trf + rewrite
+        (27.0,54.0) += (0,13.0) -= (0,13.6)   % LLM detector + rewrite
+      };
+      % Shipped detector
+      \addplot[only marks, mark=square*, mark size=2.4pt, blue!70!black] coordinates {
+        (6.5,58.0)  += (0,12.6) -= (0,13.8)   % trf + decision (2026-12-08 run)
+      };
+      % Oracle reference
+      \addplot[only marks, mark=o, mark size=2.6pt, black] coordinates {
+        (5.6,64.0)  += (0,11.9) -= (0,13.9)   % trf + oracle essential labels
+      };
+
+      \node[font=\scriptsize, anchor=north west] at (axis cs:0.3,21.5) {\texttt{trf} + rewrite};
+      \node[font=\scriptsize, anchor=west]  at (axis cs:7.3,38.5)  {\texttt{trf}};
+      \node[font=\scriptsize, anchor=west, blue!70!black]
+                                            at (axis cs:7.3,58.0)  {\texttt{trf} + decision};
+      \node[font=\scriptsize, anchor=west]  at (axis cs:6.4,66.5)  {oracle};
+      \node[font=\scriptsize, anchor=east]  at (axis cs:25.9,68.0) {LLM detector};
+      \node[font=\scriptsize, anchor=north east] at (axis cs:29.8,39.0) {LLM + rewrite};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Privacy--utility trade-off on 50 PUPA rows. Quality is the share of rows where
+    GPT-4o-mini judged the reply to the masked prompt at least as good as the reply to the
+    unmasked prompt (both written by GPT-4o-mini); bars are 95\% Wilson intervals. Triangles add
+    a local LLM rewriter before masking. The oracle is given the hand-labelled essential units and
+    keeps them clear. The dashed line is the judge's ceiling (82\%): the same comparison between two
+    replies to the identical unmasked prompt.}
+  \label{fig:detector-tradeoff}
+\end{figure}

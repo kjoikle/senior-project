@@ -1,0 +1,15 @@
+running judge-self-check on 50 rows (replies openai-gpt-4o-mini, judge openai/gpt-4o-mini)...
+
+=== judge-self-check ===
+  leak (match)      96.7%  (n=50)
+  leak identifying  98.7%  (n=25)
+  topic masked      0.0%  (n=27)
+  ambiguous         0 units, 0 leaked (review: ambiguous_* columns)
+  quality           82.0%  (n=50)  vs unmasked reply
+  same text         10/50 rows (the two samples matched exactly)
+  scored 0 on rows  7, 12, 16, 19, 27, 31, 40, 49, 51
+  unrestored        6/50 rows
+  detect            median 0.00s, max 0.00s
+  failed           0
+  time              304s
+  results           /Users/kaitlynoikle/school/senior_fall/CPSC4900-SeniorProject/backend/scripts/data/results/judge-self-check-20261206-112623.csv

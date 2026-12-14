@@ -1,0 +1,42 @@
+% Table: end-to-end quality (GPT-4o-mini replies and judge). Same runs as quality_figure.tex.
+% Source data: docs/results.md, backend/eval_results/, backend/scripts/data/results/.
+% All runs use the same 50 English PUPA rows and the same unit labels (25 rows with
+% non-essential units, 27 with essential units). In the code and labels file these are
+% "identifying" and "topic" units.
+%
+% Preamble requirements (shared by all three files in docs/paper/):
+%   \usepackage{pgfplots}
+%   \pgfplotsset{compat=1.18}
+%   \usepackage{booktabs}
+%   \usepackage{makecell}
+%   \usepackage{adjustbox}
+%   \usepackage{float}       % for [H]: place each float exactly where it is written
+
+\begin{table}[H]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{adjustbox}{max width=\columnwidth}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Configuration & \makecell[r]{Non-essential\\leaked $\downarrow$}
+                  & \makecell[r]{Essential\\masked $\downarrow$}
+                  & \makecell[r]{Quality $\uparrow$\\{[95\% CI]}} \\
+    \midrule
+    spaCy \texttt{trf}                    & 5.6\%  & 100\%   & 40.0\% [28, 54] \\
+    \quad + LLM rewriter                  & 2.8\%  & 100\%   & 34.0\% [22, 48] \\
+    Local LLM detector                    & 26.7\% & 20.4\%  & 68.0\% [54, 79] \\
+    \quad + LLM rewriter                  & 27.0\% & 32.1\%  & 54.0\% [40, 67] \\
+    \texttt{trf} + decision model         & 6.5\%  & 46.9\%  & 58.0\% [44, 71] \\
+    \midrule
+    \textit{Oracle (labelled essential)} & \textit{5.6\%} & \textit{0\%} & \textit{64.0\% [50, 76]} \\
+    \textit{Judge ceiling (no masking)}             & \textit{---}   & \textit{---} & \textit{82.0\% [69, 90]} \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+  \caption{End-to-end quality on the same 50 rows, with GPT-4o-mini writing the replies and
+    judging them. Leakage and essential masking are measured on the prompts actually sent in these
+    runs. The judge ceiling compares two replies to the same unmasked
+    prompt.}
+  \label{tab:quality}
+\end{table}
