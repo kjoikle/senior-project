@@ -25,11 +25,15 @@ dev.sh          Runs backend + frontend together
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -e '.[dev,presidio]'
-.venv/bin/python -m spacy download en_core_web_trf   # default detector model (~460MB)
-.venv/bin/python -m spacy download en_core_web_lg    # `default` preset and the Presidio tests
+source .venv/bin/activate
+pip install -e '.[dev,presidio]'
+python -m spacy download en_core_web_trf   # default detector model (~460MB)
+python -m spacy download en_core_web_lg    # `default` preset and the Presidio tests
 cp .env.example .env                                  # local settings, gitignored
 ```
+
+By default the application is configured to the settings described in the paper (except for the proxy layer).
+You must generate your own OpenAI API token. The proxy must also be set up separately.
 
 **Frontend** (from `frontend/`):
 
@@ -77,20 +81,20 @@ npm run dev                      # UI only, with an in-browser mock backend (dem
 Variables already set in the shell override `.env`. With the defaults, nothing leaves your
 machine: the `echo` router just replies with your masked prompt.
 
-| Variable | Values | What it does |
-| --- | --- | --- |
-| `PRIVACY_LAYER_ROUTER` | `echo` (default), `openai`, `proxy` | Where masked prompts go |
-| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL` | | For `openai`: any OpenAI-compatible API (e.g. OpenRouter via the base URL) |
-| `PRIVACY_LAYER_PROXY_URL`, `PRIVACY_LAYER_PROXY_TOKEN` | | For `proxy`: the deployed Lambda (see [router-lambda/README.md](router-lambda/README.md)) |
-| `PRIVACY_LAYER_DETECTOR` | `presidio` (default), `llm` | How PII is found: Presidio + NER model, or a local Ollama model |
-| `PRIVACY_LAYER_PRESIDIO_PRESET` | `trf` (default), `default`, `high_recall`, `spacy_small`, `gliner`, `gliner_low` | Presidio's model and thresholds (see below) |
-| `PRIVACY_LAYER_DETECTOR_PRESET` | `standard` (default), `small` | Model size for `PRIVACY_LAYER_DETECTOR=llm` |
-| `PRIVACY_LAYER_RISK` | `fake` (default), `ollama` | Inference-risk analysis. `fake` reports nothing |
-| `PRIVACY_LAYER_RISK_PRESET` | `standard` (default), `small` | Model size for `ollama` risk |
-| `PRIVACY_LAYER_REWRITE` | `off` (default), `llm` | Reword the prompt to generalize identifying detail before masking |
-| `PRIVACY_LAYER_REWRITE_PRESET` | `standard` (default), `small` | Model size for the rewriter |
-| `OLLAMA_BASE_URL` | default `http://localhost:11434` | Ollama server for all local-model options |
-| `PRIVACY_LAYER_CORS_ORIGINS` | comma-separated origins | Frontend origins the API accepts (`dev.sh` sets this) |
+| Variable                                               | Values                                                                           | What it does                                                                              |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `PRIVACY_LAYER_ROUTER`                                 | `echo` (default), `openai`, `proxy`                                              | Where masked prompts go                                                                   |
+| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL`    |                                                                                  | For `openai`: any OpenAI-compatible API (e.g. OpenRouter via the base URL)                |
+| `PRIVACY_LAYER_PROXY_URL`, `PRIVACY_LAYER_PROXY_TOKEN` |                                                                                  | For `proxy`: the deployed Lambda (see [router-lambda/README.md](router-lambda/README.md)) |
+| `PRIVACY_LAYER_DETECTOR`                               | `presidio` (default), `llm`                                                      | How PII is found: Presidio + NER model, or a local Ollama model                           |
+| `PRIVACY_LAYER_PRESIDIO_PRESET`                        | `trf` (default), `default`, `high_recall`, `spacy_small`, `gliner`, `gliner_low` | Presidio's model and thresholds (see below)                                               |
+| `PRIVACY_LAYER_DETECTOR_PRESET`                        | `standard` (default), `small`                                                    | Model size for `PRIVACY_LAYER_DETECTOR=llm`                                               |
+| `PRIVACY_LAYER_RISK`                                   | `fake` (default), `ollama`                                                       | Inference-risk analysis. `fake` reports nothing                                           |
+| `PRIVACY_LAYER_RISK_PRESET`                            | `standard` (default), `small`                                                    | Model size for `ollama` risk                                                              |
+| `PRIVACY_LAYER_REWRITE`                                | `off` (default), `llm`                                                           | Reword the prompt to generalize identifying detail before masking                         |
+| `PRIVACY_LAYER_REWRITE_PRESET`                         | `standard` (default), `small`                                                    | Model size for the rewriter                                                               |
+| `OLLAMA_BASE_URL`                                      | default `http://localhost:11434`                                                 | Ollama server for all local-model options                                                 |
+| `PRIVACY_LAYER_CORS_ORIGINS`                           | comma-separated origins                                                          | Frontend origins the API accepts (`dev.sh` sets this)                                     |
 
 Presidio presets:
 
@@ -108,12 +112,12 @@ only starts Ollama for the risk analyzer; if you use the `llm` detector or rewri
 
 ### Frontend (`frontend/.env`)
 
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `VITE_API_MODE` | `mock` | `mock` (in-browser fake backend) or `http` (real backend) |
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Backend URL in `http` mode |
-| `VITE_SHOW_MASKED_REPLIES` | `false` | Debug: show the raw masked reply under each message |
-| `VITE_MOCK_DELAY_MS` | `30` | Mock only: delay between streamed tokens |
+| Variable                   | Default                 | What it does                                              |
+| -------------------------- | ----------------------- | --------------------------------------------------------- |
+| `VITE_API_MODE`            | `mock`                  | `mock` (in-browser fake backend) or `http` (real backend) |
+| `VITE_API_BASE_URL`        | `http://127.0.0.1:8000` | Backend URL in `http` mode                                |
+| `VITE_SHOW_MASKED_REPLIES` | `false`                 | Debug: show the raw masked reply under each message       |
+| `VITE_MOCK_DELAY_MS`       | `30`                    | Mock only: delay between streamed tokens                  |
 
 `dev.sh` sets `VITE_API_MODE=http` and the base URL for you.
 
